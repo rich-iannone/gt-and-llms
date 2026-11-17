@@ -4,8 +4,11 @@ has GT, in a working directory that holds the script's data/:
     console/agent-env/.venv/bin/python harness/score/runner.py SCRIPT OUT_DIR \
         [--truth TRUTH [--intent INTENT]]
 
-Scripts must define `gt_tbl`. Their `gtsave()` calls are skipped, so a script can't write
-outside OUT_DIR. Writes OUT_DIR/table.png and OUT_DIR/result.json:
+Scripts should define `gt_tbl`. Their `gtsave()` calls are skipped, so a script can't write
+outside OUT_DIR. A script without `gt_tbl` is scored on the last GT it saved, with a NoGtTbl
+warning: a skill can name the variable differently (the prose arm's says `gt.gtsave(...)`), and
+the table it saved is the one the agent delivered. Writes OUT_DIR/table.png and
+OUT_DIR/result.json:
 
     error         the exception that stopped the script or the render, or null
     warnings      warnings raised while building or rendering, as "Category: message"
@@ -35,18 +38,31 @@ from harness.score.intent import Table, run_intent  # noqa: E402
 from harness.score.structure import signature  # noqa: E402
 
 
+class NoGtTbl(UserWarning):
+    """The script didn't define `gt_tbl`; the GT it saved was scored instead."""
+
+
 def build(script: Path) -> gt.GT:
-    """Run a table script and return its `gt_tbl`, skipping any gtsave() calls."""
+    """Run a table script and return its `gt_tbl`, or else the last GT it saved, skipping
+    any gtsave() calls."""
     real_gtsave = gt.GT.gtsave
-    gt.GT.gtsave = lambda self, *a, **k: None
+    saved: list[gt.GT] = []
+    gt.GT.gtsave = lambda self, *a, **k: saved.append(self)
     try:
         ns = runpy.run_path(str(script), run_name="__main__")
     finally:
         gt.GT.gtsave = real_gtsave
     tbl = ns.get("gt_tbl")
-    if not isinstance(tbl, gt.GT):
-        raise TypeError(f"gt_tbl is {type(tbl).__name__}, not GT")
-    return tbl
+    if isinstance(tbl, gt.GT):
+        return tbl
+    if saved:
+        warnings.warn(
+            f"no gt_tbl (it's {type(tbl).__name__}); scored the GT saved by gtsave()",
+            NoGtTbl,
+            stacklevel=2,
+        )
+        return saved[-1]
+    raise TypeError(f"gt_tbl is {type(tbl).__name__}, not GT, and no GT was saved")
 
 
 def run(script: Path, out_dir: Path, truth: Path | None, intent: Path | None) -> dict:
