@@ -164,6 +164,16 @@ def test_runner_scores_a_candidate(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     assert [c["passed"] for c in r["intent"]] == [True, False]
     assert bad["error"] and bad["data"] is None and bad["intent"] is None
 
+    # Without gt_tbl, the last GT saved is scored, with a warning
+    named = tmp_path / "named.py"
+    named.write_text(cand.read_text().replace("gt_tbl", "gt"))
+    r = runner.run(named, out, truth, intent)
+    assert r["error"] is None and r["data"]["score"] == 1
+    assert any(w.startswith("NoGtTbl:") for w in r["warnings"])
+    nothing = tmp_path / "nothing.py"
+    nothing.write_text("x = 1\n")
+    assert "no GT was saved" in runner.run(nothing, out, truth, intent)["error"]
+
 
 def _score(l0: bool, l2: float, structure: dict | None, gt_errors: int = 0) -> dict:
     return {
