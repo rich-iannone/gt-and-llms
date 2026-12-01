@@ -1,0 +1,36 @@
+{
+  "rated": 50,
+  "not_judged": [],
+  "agreement": {
+    "answers_prompt": {
+      "spearman": null,
+      "within_1": 1.0,
+      "judge_minus_human": -0.04
+    },
+    "labels": {
+      "spearman": -0.14399431135043889,
+      "within_1": 0.94,
+      "judge_minus_human": 0.2
+    },
+    "hierarchy": {
+      "spearman": -0.0601537086476085,
+      "within_1": 0.98,
+      "judge_minus_human": 0.06
+    },
+    "precision": {
+      "spearman": 0.26111648393354675,
+      "within_1": 1.0,
+      "judge_minus_human": -0.1
+    },
+    "layout": {
+      "spearman": 0.2673703949665616,
+      "within_1": 0.94,
+      "judge_minus_human": 0.28
+    },
+    "mean": {
+      "spearman": 0.11205571750190366,
+      "within_1": 1.0,
+      "judge_minus_human": 0.07999999999999999
+    }
+  }
+}
