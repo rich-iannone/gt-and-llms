@@ -16,10 +16,18 @@ It writes calibration/<name>/:
     tables/       the renders, under blind ids. A pair's tables are put in random order.
     key.json      which trial each id is. Don't open it until the ratings are in.
 
+harness/rate.py fills in ratings.csv from the browser, one table (or pair) at a time.
+
 `agree` reads ratings.csv and the judge's records for the same trials (judge.py must have
 judged them) and reports, per dimension and for the mean, Spearman's rho and the share of
 tables where the two are within a point; for pairs, the share of verdicts that agree, with
 each of the judge's two orders counted separately.
+
+`review` (pairs only) writes review.html: the pairs where the judge didn't agree with the
+rater in both orders, with the arms named and the judge's reasons in each order. Use it only
+once the ratings are in.
+
+    uv run harness/calibrate.py review calibration/<name>
 """
 
 import argparse
@@ -248,6 +256,91 @@ def agree(out: Path) -> dict:
     return agree_absolute(out, data["ids"])
 
 
+def _as_rated(order: dict, entry: dict) -> str:
+    """A judge's verdict in one order, as the table the rater saw it as (A, B or tie)."""
+    if order["verdict"] == "tie":
+        return "tie"
+    chosen = order["a"] if order["verdict"] == "A" else order["b"]
+    return "A" if chosen == entry["A"] else "B"
+
+
+def disagreements(out: Path, key: dict) -> list[dict]:
+    """Each rated, judged pair where the judge didn't agree with the rater in both orders:
+    `opposite` when it chose the other table in both, `partial` otherwise (a tie, or orders
+    that differ)."""
+    found = []
+    for row in _read_ratings(out):
+        verdict = row["verdict"].strip()
+        entry = key[row["id"]]
+        record = REPO / entry["judged"]
+        if verdict not in ("A", "B", "tie") or not record.is_file():
+            continue
+        orders = json.loads(record.read_text())["orders"]
+        judged = [_as_rated(o, entry) for o in orders]
+        if all(j == verdict for j in judged):
+            continue
+        opposite = len(set(judged)) == 1 and judged[0] != "tie" and verdict != "tie"
+        found.append(
+            {
+                "id": row["id"],
+                "human": verdict,
+                "notes": row["notes"],
+                "judge": judged,
+                "kind": "opposite" if opposite else "partial",
+                "orders": orders,
+                "entry": entry,
+            }
+        )
+    return found
+
+
+def _arm(trial: str) -> str:
+    return _trial(REPO / trial)["arm"]
+
+
+def _review_section(out: Path, d: dict) -> str:
+    entry, bid = d["entry"], d["id"]
+    item = corpus.load(_trial(REPO / entry["A"])["prompt_id"])
+    imgs = "".join(
+        f"<h3>Table {s} ({_arm(entry[s])})</h3><img src='tables/{bid}{s}.png'>" for s in "AB"
+    )
+    you = f"<p><b>You:</b> {d['human']}" + (
+        f" ({_arm(entry[d['human']])})" if d["human"] != "tie" else ""
+    )
+    you += f". {html.escape(d['notes'])}</p>" if d["notes"].strip() else "</p>"
+    judged = ""
+    for order, verdict in zip(d["orders"], d["judge"]):
+        first = "A" if order["a"] == entry["A"] else "B"
+        picked = f"{verdict} ({_arm(entry[verdict])})" if verdict != "tie" else "tie"
+        judged += (
+            f"<p><b>Judge, with your Table {first} shown first:</b> {picked}</p>"
+            f"<blockquote>{html.escape(order['rationale'])}</blockquote>"
+        )
+    return f"<section><h2>{bid}</h2>{_request_html(item)}{you}{judged}{imgs}</section>"
+
+
+def review(out: Path) -> Path:
+    """Write review.html: the pairs the judge and the rater disagree on, with the judge's
+    reasons in each order. It names the arms, so it's for after the ratings are in."""
+    data = json.loads((out / "key.json").read_text())
+    if data["meta"]["kind"] != "pairwise":
+        raise SystemExit("review is for pairwise samples")
+    found = disagreements(out, data["ids"])
+    sections = []
+    for kind, heading in (
+        ("opposite", "The judge chose the other table in both orders"),
+        ("partial", "The judge called a tie, or its two orders differ"),
+    ):
+        some = [d for d in found if d["kind"] == kind]
+        sections.append(f"<h1>{heading} ({len(some)})</h1>")
+        sections += [_review_section(out, d) for d in some]
+    page = _page(f"Disagreements: {out.name}", sections).replace(
+        "<style>", "<style>blockquote{border-left:3px solid #bbb;margin:0 0 1em;padding:0 1em}"
+    )
+    (out / "review.html").write_text(page)
+    return out / "review.html"
+
+
 def _fmt(x: float | None, signed: bool = False) -> str:
     return "-" if x is None else (f"{x:+.2f}" if signed else f"{x:.2f}")
 
@@ -266,13 +359,20 @@ def main() -> None:
     s.add_argument("--vs", default="baseline")
     a = sub.add_parser("agree")
     a.add_argument("dir", type=Path)
+    r = sub.add_parser("review")
+    r.add_argument("dir", type=Path)
     args = parser.parse_args()
 
     if args.command == "sample":
         out = sample(args.run_dir.resolve(), args.name, args.n, args.seed, args.arm, args.vs)
-        print(f"Wrote {out.relative_to(REPO)}/: rate {out.relative_to(REPO)}/ratings.csv")
+        rel = out.relative_to(REPO)
+        print(f"Wrote {rel}/: rate it with uv run harness/rate.py {rel}")
         return
     out = args.dir.resolve()
+    if args.command == "review":
+        path = review(out)
+        print(f"Wrote {path.relative_to(REPO)}")
+        return
     result = agree(out)
     (out / "agreement.json").write_text(json.dumps(result, indent=2))
     print(f"{result['rated']} rated and judged")
