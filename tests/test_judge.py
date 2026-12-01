@@ -53,6 +53,21 @@ def test_split_render_keeps_small_renders_whole(tmp_path):
     assert not (tmp_path / "parts").exists()
 
 
+def test_split_render_shrinks_renders_a_little_too_big(tmp_path):
+    # A wide, short table (the size of a 10-row one with several columns)
+    png = _striped(tmp_path / "wide.png", 1767, 990)
+    parts_dir = tmp_path / "parts"
+    parts_dir.mkdir()
+    (parts_dir / "part-1.png").write_bytes(b"stale")
+    [whole] = judge.split_render(png, parts_dir)
+    assert whole == parts_dir / "whole.png"
+    w, h = Image.open(whole).size
+    assert max(w, h) <= judge.MAX_EDGE and w * h <= judge.MAX_PIXELS
+    assert w >= 1767 * judge.MIN_SCALE and abs(w / h - 1767 / 990) < 0.01
+    # Parts from an earlier split are removed
+    assert list(parts_dir.iterdir()) == [whole]
+
+
 def test_split_render_cuts_tall_renders_between_lines(tmp_path):
     png = _striped(tmp_path / "tall.png", 1000, 5000)
     parts = judge.split_render(png, tmp_path / "parts")
@@ -107,6 +122,37 @@ def test_agree_pairwise_counts_each_order(tmp_path, monkeypatch):
     }
     out = calibrate.agree_pairwise(tmp_path, key)
     assert out == {"rated": 1, "not_judged": ["03"], "agreement": 0.5}
+
+
+def test_disagreements_in_the_raters_terms(tmp_path, monkeypatch):
+    monkeypatch.setattr(calibrate, "REPO", tmp_path)
+
+    def record(name, first, second):
+        # The judge's verdict with x, then y, shown as its Table A
+        orders = [
+            {"a": "x", "b": "y", "verdict": first, "rationale": "r1"},
+            {"a": "y", "b": "x", "verdict": second, "rationale": "r2"},
+        ]
+        (tmp_path / name).write_text(json.dumps({"orders": orders}))
+
+    record("x.json", "A", "B")  # x both times
+    record("y.json", "B", "A")  # y both times
+    record("split.json", "A", "tie")
+    (tmp_path / "ratings.csv").write_text("id,verdict,notes\n01,A,\n02,A,hm\n03,B,\n04,A,\n05,,\n")
+    key = {
+        "01": {"A": "x", "B": "y", "judged": "x.json"},
+        # The rater saw y as Table A
+        "02": {"A": "y", "B": "x", "judged": "x.json"},
+        "03": {"A": "x", "B": "y", "judged": "split.json"},
+        "04": {"A": "x", "B": "y", "judged": "y.json"},
+        "05": {"A": "x", "B": "y", "judged": "x.json"},
+    }
+    found = {d["id"]: (d["judge"], d["kind"]) for d in calibrate.disagreements(tmp_path, key)}
+    assert found == {
+        "02": (["B", "B"], "opposite"),
+        "03": (["A", "tie"], "partial"),
+        "04": (["B", "B"], "opposite"),
+    }
 
 
 def test_summarize_judge_metric():
