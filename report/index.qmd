@@ -182,6 +182,7 @@ when.
 |---|---|---|---|
 | `pilot-20261116` | baseline, llms_txt, prose, drafted | 9516ea8 | `prose` beat `baseline` 62% [48, 76] pairwise; `llms_txt` 44% [35, 54]; `drafted` 55% [43, 68], with a GT API error rate of 17% vs 15% and its references opened in 11 of 48 trials |
 | `dev-20261201` | baseline, rich | 4a08253 | `rich` passed every L1 check in 90% of trials vs 81% (+8 [+2, +17]); L2 85% vs 82%; pairwise 53% [42%, 64%]; GT API error rate 10% vs 12%. The agent opened `references/api.md` in 15 of 48 trials, 6 of them reading only its first 3,000 characters |
+| `dev-20261202` | rich (revised, 8ae30f8); baseline from `dev-20261201` | 4a08253 | L1 all-pass 94% vs 81% (+12 [+4, +23]); L2 84% vs 82%; judge 4.85 vs 4.75; pairwise 58% [47%, 68%]; GT API error rate 8% vs 12%. The agent opened `references/api.md` in 26 of 48 trials and read it whole in 16 |
 
 Dev runs keep the environment they started with so that their arms stay comparable. For the
 final run, the agent's Python gets `PYTHONUTF8=1`: under dev conditions its locale is ASCII,
