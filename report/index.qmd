@@ -1,0 +1,239 @@
+---
+title: "Does a skill help a model build better Great Tables?"
+subtitle: "An intent-first evaluation of four ways to teach Sonnet 5 the Great Tables API"
+author: "Rich Iannone"
+date: last-modified
+format:
+  html:
+    toc: true
+    number-sections: true
+---
+
+::: {.callout-note}
+**Draft.** The methods sections are complete as of 2026-12-01. Results, discussion and the
+summary wait for the final run on the test split (plan Phase 8). Placeholders are marked
+**[TBD]**.
+:::
+
+## Summary
+
+**[TBD]** One paragraph: the question, the arms, the headline numbers on the test split (L1
+pass rate, L2 correctness, pairwise win rate vs baseline, GT API error rate, cost per trial)
+with their intervals, and what they mean for shipping the skill in Great Tables.
+
+## The question
+
+Great Tables (GT) builds display tables from Polars and Pandas DataFrames. A coding agent asked
+for "a table of the ten fastest-growing countries" has to do two things well: get the data
+right (filter, compute, sort) and present it (structure, labels, formatting, emphasis) through
+an API it may know only from training data that predates the version installed.
+
+This report asks whether giving the agent a **skill** (a short guide to the API and to table
+design, with reference files it can open) makes its tables do more of what the request asked.
+The main measure is **intent fulfillment**: the right rows, columns and values, the requested
+structure and formatting, and a table that reads well. Matching one house style is deliberately
+not the target. An earlier evaluation (HrudithL/gt-skill) scored conformance to a house style
+that its winning skill also taught, which made part of its reported lift circular.
+
+## Arms
+
+Every trial starts from the same system prompt (`arms/base_prompt.md`). It tells the agent to
+write `table.py`, build the table as `gt_tbl`, save it with `gt_tbl.gtsave("table.png")`, look
+at the render with a helper that returns the image, and revise. The arms differ only in what
+is added to that prompt.
+
+| Arm | What the agent gets in addition to the base prompt |
+|---|---|
+| `baseline` | Nothing |
+| `llms_txt` | GT's `llms.txt`, as great-docs builds it, inside a `<docs>` block. It's an index of links to reference pages, which the agent can't follow (the sandbox has no network), so this arm measures the docs file as shipped |
+| `prose` | The `prose` skill from HrudithL/gt-skill, ported unchanged |
+| `drafted` | A skill drafted by a model and reviewed by Rich (frozen v1), with `references/api.md` and `references/examples.md` |
+| `rich` | The skill shipped in `great-tables/skills/great-tables/`, written by Rich with model assistance; `SKILL.md` plus `references/api.md` and `references/examples.md` |
+
+A skill arm's `SKILL.md` body (frontmatter removed) goes into the system prompt inside a
+`<skill>` block, and the skill's directory is copied to `skill/` in the trial's workspace so
+the agent can open its reference files. This measures what the skill says, not whether an
+agent would load it: chatlas has no skill loader, and whether the skill *triggers* in Claude
+Code is a separate question.
+
+The `rich` and `drafted` skills differ mainly in how they use the reference files. In a dev
+run, the agent opened a `drafted` reference file in 11 of 48 trials, so `rich` makes reading
+`references/api.md` an explicit step of its workflow, and adds the API rules that dev trials
+broke most often.
+
+## Corpus
+
+The corpus has 36 items: 12 easy, 12 medium and 12 hard; 26 *intent-style* prompts (a short
+request in the words of someone who wants a table) and 10 *spec-style* prompts (a list of
+requirements). Each item has a prompt, the data it needs, a reference implementation
+(`truth.py`) and a set of deterministic checks (`intent.py`).
+
+| Source | Items | Notes |
+|---|---|---|
+| HrudithL/gt-skill | 20 | Prompts verbatim; ground truths ported to the pinned GT. gt-skill's 4 airquality/islands items are left out, since those datasets are deprecated in GT |
+| gt-and-llms (2025) | 3 | Rich's spec-style prompts from the earlier `llms.txt` evaluation |
+| New | 13 | Replacements for the dropped items, more intent prompts, and spec prompts on newer features: summary rows, units notation, `cols_merge*`, `fmt_icon`/`fmt_image`, nanoplots, locale formatting |
+
+The data are GT's own datasets plus the CSVs from the 2025 work.
+
+**Split.** `harness/split.py` (seed 23) divides the items into 24 *dev* and 12 *test*,
+stratified by difficulty and style. Dev items could be read while writing and revising the
+skills; the test items were held out until the final run. `corpus/split.json` records each
+item's split and a hash of its files. The dev split has 8 easy, 8 medium and 8 hard items, of
+which 7 are spec-style.
+
+## Harness
+
+Each trial is one arm, one prompt and one repeat:
+
+1. A fresh workspace gets the item's data in `data/` (and `skill/` for a skill arm).
+2. A fresh **mcp-console** server (one isolated Python session per trial) runs in a sandbox
+   that can write only to the workspace and has no network. It denies reads of the eval repo
+   (corpus, other arms, other trials), source checkouts and `~/.claude`; `harness/prepare.py`
+   checks these denials before every run.
+3. **chatlas** drives **Sonnet 5** (`claude-sonnet-5`) with the arm's system prompt. Console's
+   `send` (run Python) is the agent's only tool. A trial has a budget of 30 tool calls.
+4. The agent renders with `gt_tbl.gtsave()`, which uses **nokap** with
+   `chrome-headless-shell` inside the sandbox, and sees each render as an image.
+
+After the trial, the harness re-runs `table.py` in a clean, model-free Console session under
+the same sandbox and inspects the resulting GT object, its HTML and its PNG. Console's
+recordings (journal and transcript) are kept with each trial.
+
+**Pinned versions:**
+
+| Component | Version |
+|---|---|
+| Writer model | `claude-sonnet-5` |
+| Judge model | `claude-opus-5` |
+| Great Tables | `main` at 4a08253 (1.2.1.dev421; 421 commits past v1.2.0) |
+| nokap | 0.2.0 |
+| mcp-console | 0.0.7 |
+| chatlas | 0.23.0 |
+| Chrome for Testing (`chrome-headless-shell`) | 156.0.8078.80 |
+
+The agent's Python environment (`console/agent-env`) is uv-locked; its lock file pins every
+package, including Polars and Pandas.
+
+## Scoring
+
+Scoring works on the GT object the script builds, not on the code's text, so any route to the
+right table counts.
+
+| Layer | Measures | How |
+|---|---|---|
+| L0 Mechanics | `table.py` runs, yields a GT and renders | The clean re-run |
+| L1 Intent | The checks the prompt implies: required columns, row filter and count, sort order, grouping, stub, spanners, title, formats on named columns, highlights on the rows meeting a condition, missing values handled | `intent.py` per item, reading the GT's internals and its rendered cell text through a shared assertion library. Checks accept other reasonable readings of a prompt (a flag as an SVG or an emoji; a range in one column or two) |
+| L2 Data | The displayed values match the reference computation | Each visible column of `truth.py`'s table is matched to a candidate column by its values: numeric tolerance, label synonyms, order ignored unless the prompt asks for one |
+| L3 Judge, absolute | Intent fulfillment and readability on 1/3/5 anchors | Opus 5 sees the prompt, a summary of the data's schema and the candidate's PNG. It never sees the reference table, so it can't reward copying one author's style |
+| L3' Judge, pairwise | Which of two tables for the same prompt and repeat is better | Blind A/B, judged in both orders, ties allowed; win rates and Bradley-Terry scores |
+| Process | Turns, tool calls, Python errors, **GT API errors**, tokens, cost, time | From chatlas and the Console journal. A GT API error is an exception raised by a GT call (an unknown method or argument, a wrong type), a direct measure of what an API guide should fix |
+| Convergence | Agreement across repeats on structure (stub, groups, spanners, formats, visible columns) | From the GT objects |
+
+Before any arm was compared, every truth had to pass its own `intent.py` with L2 = 1.00, and a
+bare table of each truth's data had to fail the spec items' formatting and styling checks
+(`harness/check_corpus.py`).
+
+**Headline metrics** are the L1 pass rate, L2 correctness, the pairwise win rate against
+`baseline` and the GT API error rate, each per arm on the test split with 95% bootstrap
+intervals over prompts, alongside cost per trial.
+
+### Judge calibration
+
+Before the main run, Rich rated 50 dev tables from a sample stratified by arm and difficulty,
+and 46 `prose`-vs-`baseline` pairs, blind to the arm (`harness/calibrate.py`,
+`harness/rate.py`). Agreement with the judge was weak:
+
+- **Absolute:** Spearman 0.11 on the mean grade, though every judge grade was within 1 point of
+  Rich's. Rich gave every table a 5 on "answers the prompt", which leaves that criterion
+  untestable, and the judge is near its ceiling (79% of its grades are 5).
+- **Pairwise:** 46% of the judge's verdicts match Rich's. Rich preferred `prose` in 41 of 46
+  pairs and called no ties; the judge's verdicts were 40 `prose`, 27 `baseline` and 25 ties. On
+  a re-run, the judge repeats 73% of its own verdicts.
+
+The gap is systematic, not noise: the judge understates how much Rich prefers the skill arm.
+Rich chose to go ahead without revising the rubric, so the judge metrics (L3, L3') are reported
+with this agreement next to them, and they read as conservative estimates of a skill's
+advantage. The rubric and judge instructions were frozen after calibration (hashes in
+`PROVENANCE.md`).
+
+## Integrity protocol
+
+1. **Skills never saw the test split.** Skill text could draw on design principles, the GT
+   docs, other skills and dev-split evidence only. Both `rich` and `drafted` were written with
+   model assistance, and the report treats them the same way. Each skill is frozen as a git SHA
+   plus a sha256 of its file tree, and every trial records a hash of everything its arm gave
+   the model (the system prompt plus the skill's files).
+2. **Prompts, checks and truths are human-authored or human-reviewed.** Rich reviewed every
+   prompt, `truth.py` and `intent.py`; model-drafted ones are marked as such. Harness code is
+   model-assisted.
+3. **Dev and test are separate.** Skills were revised on dev results only. The final numbers
+   come from one run on the test split.
+4. **The rubric and calibration were frozen before the main run.**
+5. **Everything is pinned** (models, GT, nokap, Console, Chrome) and recorded in each trial's
+   provenance.
+
+`PROVENANCE.md` records who wrote each skill, prompt, truth, check and judge instruction, and
+when.
+
+## Development history
+
+| Run | Arms (dev × 2 repeats) | GT pin | What it showed |
+|---|---|---|---|
+| `pilot-20261116` | baseline, llms_txt, prose, drafted | 9516ea8 | `prose` beat `baseline` 62% [48, 76] pairwise; `llms_txt` 44% [35, 54]; `drafted` 55% [43, 68], with a GT API error rate of 17% vs 15% and its references opened in 11 of 48 trials |
+| `dev-20261201` | baseline, rich | 4a08253 | **[TBD]** |
+
+Dev runs keep the environment they started with so that their arms stay comparable. For the
+final run, the agent's Python gets `PYTHONUTF8=1`: under dev conditions its locale is ASCII,
+so `exec(open("table.py").read())` failed on any non-ASCII character (in all 48 dev `prose`
+trials, and in about 15 each of `baseline` and `llms_txt`).
+
+## Results
+
+**[TBD]** From the final run: all five arms × 12 test prompts × 5 repeats, plus the ablation
+below.
+
+- Headline table: per arm, L0, L1, L2, judge grade, win rate vs `baseline`, GT API error rate,
+  cost per trial, with intervals.
+- Pairwise: win rates for each skill arm against `baseline`, and `rich` against `prose` and
+  `drafted`; Bradley-Terry scores.
+- Results by difficulty and by prompt style.
+- GT API errors by kind, per arm.
+- Convergence across repeats.
+- A contact sheet of the same prompt across arms.
+
+### Ablation: no visual feedback
+
+**[TBD]** The same trials with the render helper turned off, to measure how much of each arm's
+result comes from seeing and fixing its own table.
+
+## Limitations
+
+- **Small corpus.** Twelve test prompts give wide intervals; the bootstrap is over prompts, not
+  trials, so the repeats don't narrow it.
+- **Weak judge agreement** (see calibration). The judge metrics are reported, but the
+  deterministic layers (L1, L2, GT API errors) carry more weight.
+- **One writer model.** Whether a skill helps a weaker model more is left open (a Haiku 4.5
+  run is cheap to add).
+- **Skill delivery.** The skill is injected into the system prompt rather than loaded by Claude
+  Code, so the results don't cover whether an agent would choose to load it.
+- **Authorship.** Both written skills are model-assisted, and the shipped skill's author is also
+  the evaluator, mitigated by the held-out test split and the frozen rubric.
+- **Dataset drift.** One dataset differs from the pinned GT's copy: GT now keeps Namibia's
+  `country_code_2` as `"NA"` where the eval's `countrypops.csv` has it empty. Every truth passes
+  on the CSV as it is.
+
+## Reproducing
+
+```bash
+uv run python -m harness.run --arm rich --prompt test --repeats 5 --run-id final
+uv run python -m harness.score_trials runs/final
+uv run python -m harness.judge absolute runs/final
+uv run python -m harness.judge pairwise runs/final --arm rich --vs baseline
+uv run python -m harness.summarize runs/final
+```
+
+## Acknowledgments
+
+The intent-style prompts, their ground truths and the `prose` skill come from Hrudith L.'s
+gt-skill project (MIT license). **[TBD: confirm with Hrudith how to credit them (plan §10 Q3).]**

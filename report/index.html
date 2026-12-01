@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Rich Iannone">
+<meta name="dcterms.date" content="2026-12-01">
+
+<title>Does a skill help a model build better Great Tables?</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="index_files/libs/clipboard/clipboard.min.js"></script>
+<script src="index_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="index_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="index_files/libs/quarto-html/popper.min.js"></script>
+<script src="index_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="index_files/libs/quarto-html/anchor.min.js"></script>
+<link href="index_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="index_files/libs/bootstrap/bootstrap-138a6193a3bd40baf1e627da441a4734.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#summary" id="toc-summary" class="nav-link active" data-scroll-target="#summary"><span class="header-section-number">1</span> Summary</a></li>
+  <li><a href="#the-question" id="toc-the-question" class="nav-link" data-scroll-target="#the-question"><span class="header-section-number">2</span> The question</a></li>
+  <li><a href="#arms" id="toc-arms" class="nav-link" data-scroll-target="#arms"><span class="header-section-number">3</span> Arms</a></li>
+  <li><a href="#corpus" id="toc-corpus" class="nav-link" data-scroll-target="#corpus"><span class="header-section-number">4</span> Corpus</a></li>
+  <li><a href="#harness" id="toc-harness" class="nav-link" data-scroll-target="#harness"><span class="header-section-number">5</span> Harness</a></li>
+  <li><a href="#scoring" id="toc-scoring" class="nav-link" data-scroll-target="#scoring"><span class="header-section-number">6</span> Scoring</a>
+  <ul class="collapse">
+  <li><a href="#judge-calibration" id="toc-judge-calibration" class="nav-link" data-scroll-target="#judge-calibration"><span class="header-section-number">6.1</span> Judge calibration</a></li>
+  </ul></li>
+  <li><a href="#integrity-protocol" id="toc-integrity-protocol" class="nav-link" data-scroll-target="#integrity-protocol"><span class="header-section-number">7</span> Integrity protocol</a></li>
+  <li><a href="#development-history" id="toc-development-history" class="nav-link" data-scroll-target="#development-history"><span class="header-section-number">8</span> Development history</a></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results"><span class="header-section-number">9</span> Results</a>
+  <ul class="collapse">
+  <li><a href="#ablation-no-visual-feedback" id="toc-ablation-no-visual-feedback" class="nav-link" data-scroll-target="#ablation-no-visual-feedback"><span class="header-section-number">9.1</span> Ablation: no visual feedback</a></li>
+  </ul></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations"><span class="header-section-number">10</span> Limitations</a></li>
+  <li><a href="#reproducing" id="toc-reproducing" class="nav-link" data-scroll-target="#reproducing"><span class="header-section-number">11</span> Reproducing</a></li>
+  <li><a href="#acknowledgments" id="toc-acknowledgments" class="nav-link" data-scroll-target="#acknowledgments"><span class="header-section-number">12</span> Acknowledgments</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Does a skill help a model build better Great Tables?</h1>
+<p class="subtitle lead">An intent-first evaluation of four ways to teach Sonnet 5 the Great Tables API</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Rich Iannone </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 1, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Draft.</strong> The methods sections are complete as of 2026-12-01. Results, discussion and the summary wait for the final run on the test split (plan Phase 8). Placeholders are marked <strong>[TBD]</strong>.</p>
+</div>
+</div>
+<section id="summary" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="summary"><span class="header-section-number">1</span> Summary</h2>
+<p><strong>[TBD]</strong> One paragraph: the question, the arms, the headline numbers on the test split (L1 pass rate, L2 correctness, pairwise win rate vs baseline, GT API error rate, cost per trial) with their intervals, and what they mean for shipping the skill in Great Tables.</p>
+</section>
+<section id="the-question" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="the-question"><span class="header-section-number">2</span> The question</h2>
+<p>Great Tables (GT) builds display tables from Polars and Pandas DataFrames. A coding agent asked for “a table of the ten fastest-growing countries” has to do two things well: get the data right (filter, compute, sort) and present it (structure, labels, formatting, emphasis) through an API it may know only from training data that predates the version installed.</p>
+<p>This report asks whether giving the agent a <strong>skill</strong> (a short guide to the API and to table design, with reference files it can open) makes its tables do more of what the request asked. The main measure is <strong>intent fulfillment</strong>: the right rows, columns and values, the requested structure and formatting, and a table that reads well. Matching one house style is deliberately not the target. An earlier evaluation (HrudithL/gt-skill) scored conformance to a house style that its winning skill also taught, which made part of its reported lift circular.</p>
+</section>
+<section id="arms" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="arms"><span class="header-section-number">3</span> Arms</h2>
+<p>Every trial starts from the same system prompt (<code>arms/base_prompt.md</code>). It tells the agent to write <code>table.py</code>, build the table as <code>gt_tbl</code>, save it with <code>gt_tbl.gtsave("table.png")</code>, look at the render with a helper that returns the image, and revise. The arms differ only in what is added to that prompt.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Arm</th>
+<th>What the agent gets in addition to the base prompt</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>baseline</code></td>
+<td>Nothing</td>
+</tr>
+<tr class="even">
+<td><code>llms_txt</code></td>
+<td>GT’s <code>llms.txt</code>, as great-docs builds it, inside a <code>&lt;docs&gt;</code> block. It’s an index of links to reference pages, which the agent can’t follow (the sandbox has no network), so this arm measures the docs file as shipped</td>
+</tr>
+<tr class="odd">
+<td><code>prose</code></td>
+<td>The <code>prose</code> skill from HrudithL/gt-skill, ported unchanged</td>
+</tr>
+<tr class="even">
+<td><code>drafted</code></td>
+<td>A skill drafted by a model and reviewed by Rich (frozen v1), with <code>references/api.md</code> and <code>references/examples.md</code></td>
+</tr>
+<tr class="odd">
+<td><code>rich</code></td>
+<td>The skill shipped in <code>great-tables/skills/great-tables/</code>, written by Rich with model assistance; <code>SKILL.md</code> plus <code>references/api.md</code> and <code>references/examples.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>A skill arm’s <code>SKILL.md</code> body (frontmatter removed) goes into the system prompt inside a <code>&lt;skill&gt;</code> block, and the skill’s directory is copied to <code>skill/</code> in the trial’s workspace so the agent can open its reference files. This measures what the skill says, not whether an agent would load it: chatlas has no skill loader, and whether the skill <em>triggers</em> in Claude Code is a separate question.</p>
+<p>The <code>rich</code> and <code>drafted</code> skills differ mainly in how they use the reference files. In a dev run, the agent opened a <code>drafted</code> reference file in 11 of 48 trials, so <code>rich</code> makes reading <code>references/api.md</code> an explicit step of its workflow, and adds the API rules that dev trials broke most often.</p>
+</section>
+<section id="corpus" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="corpus"><span class="header-section-number">4</span> Corpus</h2>
+<p>The corpus has 36 items: 12 easy, 12 medium and 12 hard; 26 <em>intent-style</em> prompts (a short request in the words of someone who wants a table) and 10 <em>spec-style</em> prompts (a list of requirements). Each item has a prompt, the data it needs, a reference implementation (<code>truth.py</code>) and a set of deterministic checks (<code>intent.py</code>).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>Items</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HrudithL/gt-skill</td>
+<td>20</td>
+<td>Prompts verbatim; ground truths ported to the pinned GT. gt-skill’s 4 airquality/islands items are left out, since those datasets are deprecated in GT</td>
+</tr>
+<tr class="even">
+<td>gt-and-llms (2025)</td>
+<td>3</td>
+<td>Rich’s spec-style prompts from the earlier <code>llms.txt</code> evaluation</td>
+</tr>
+<tr class="odd">
+<td>New</td>
+<td>13</td>
+<td>Replacements for the dropped items, more intent prompts, and spec prompts on newer features: summary rows, units notation, <code>cols_merge*</code>, <code>fmt_icon</code>/<code>fmt_image</code>, nanoplots, locale formatting</td>
+</tr>
+</tbody>
+</table>
+<p>The data are GT’s own datasets plus the CSVs from the 2025 work.</p>
+<p><strong>Split.</strong> <code>harness/split.py</code> (seed 23) divides the items into 24 <em>dev</em> and 12 <em>test</em>, stratified by difficulty and style. Dev items could be read while writing and revising the skills; the test items were held out until the final run. <code>corpus/split.json</code> records each item’s split and a hash of its files. The dev split has 8 easy, 8 medium and 8 hard items, of which 7 are spec-style.</p>
+</section>
+<section id="harness" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="harness"><span class="header-section-number">5</span> Harness</h2>
+<p>Each trial is one arm, one prompt and one repeat:</p>
+<ol type="1">
+<li>A fresh workspace gets the item’s data in <code>data/</code> (and <code>skill/</code> for a skill arm).</li>
+<li>A fresh <strong>mcp-console</strong> server (one isolated Python session per trial) runs in a sandbox that can write only to the workspace and has no network. It denies reads of the eval repo (corpus, other arms, other trials), source checkouts and <code>~/.claude</code>; <code>harness/prepare.py</code> checks these denials before every run.</li>
+<li><strong>chatlas</strong> drives <strong>Sonnet 5</strong> (<code>claude-sonnet-5</code>) with the arm’s system prompt. Console’s <code>send</code> (run Python) is the agent’s only tool. A trial has a budget of 30 tool calls.</li>
+<li>The agent renders with <code>gt_tbl.gtsave()</code>, which uses <strong>nokap</strong> with <code>chrome-headless-shell</code> inside the sandbox, and sees each render as an image.</li>
+</ol>
+<p>After the trial, the harness re-runs <code>table.py</code> in a clean, model-free Console session under the same sandbox and inspects the resulting GT object, its HTML and its PNG. Console’s recordings (journal and transcript) are kept with each trial.</p>
+<p><strong>Pinned versions:</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Writer model</td>
+<td><code>claude-sonnet-5</code></td>
+</tr>
+<tr class="even">
+<td>Judge model</td>
+<td><code>claude-opus-5</code></td>
+</tr>
+<tr class="odd">
+<td>Great Tables</td>
+<td><code>main</code> at 4a08253 (1.2.1.dev421; 421 commits past v1.2.0)</td>
+</tr>
+<tr class="even">
+<td>nokap</td>
+<td>0.2.0</td>
+</tr>
+<tr class="odd">
+<td>mcp-console</td>
+<td>0.0.7</td>
+</tr>
+<tr class="even">
+<td>chatlas</td>
+<td>0.23.0</td>
+</tr>
+<tr class="odd">
+<td>Chrome for Testing (<code>chrome-headless-shell</code>)</td>
+<td>156.0.8078.80</td>
+</tr>
+</tbody>
+</table>
+<p>The agent’s Python environment (<code>console/agent-env</code>) is uv-locked; its lock file pins every package, including Polars and Pandas.</p>
+</section>
+<section id="scoring" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="scoring"><span class="header-section-number">6</span> Scoring</h2>
+<p>Scoring works on the GT object the script builds, not on the code’s text, so any route to the right table counts.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Measures</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>L0 Mechanics</td>
+<td><code>table.py</code> runs, yields a GT and renders</td>
+<td>The clean re-run</td>
+</tr>
+<tr class="even">
+<td>L1 Intent</td>
+<td>The checks the prompt implies: required columns, row filter and count, sort order, grouping, stub, spanners, title, formats on named columns, highlights on the rows meeting a condition, missing values handled</td>
+<td><code>intent.py</code> per item, reading the GT’s internals and its rendered cell text through a shared assertion library. Checks accept other reasonable readings of a prompt (a flag as an SVG or an emoji; a range in one column or two)</td>
+</tr>
+<tr class="odd">
+<td>L2 Data</td>
+<td>The displayed values match the reference computation</td>
+<td>Each visible column of <code>truth.py</code>’s table is matched to a candidate column by its values: numeric tolerance, label synonyms, order ignored unless the prompt asks for one</td>
+</tr>
+<tr class="even">
+<td>L3 Judge, absolute</td>
+<td>Intent fulfillment and readability on 1/3/5 anchors</td>
+<td>Opus 5 sees the prompt, a summary of the data’s schema and the candidate’s PNG. It never sees the reference table, so it can’t reward copying one author’s style</td>
+</tr>
+<tr class="odd">
+<td>L3’ Judge, pairwise</td>
+<td>Which of two tables for the same prompt and repeat is better</td>
+<td>Blind A/B, judged in both orders, ties allowed; win rates and Bradley-Terry scores</td>
+</tr>
+<tr class="even">
+<td>Process</td>
+<td>Turns, tool calls, Python errors, <strong>GT API errors</strong>, tokens, cost, time</td>
+<td>From chatlas and the Console journal. A GT API error is an exception raised by a GT call (an unknown method or argument, a wrong type), a direct measure of what an API guide should fix</td>
+</tr>
+<tr class="odd">
+<td>Convergence</td>
+<td>Agreement across repeats on structure (stub, groups, spanners, formats, visible columns)</td>
+<td>From the GT objects</td>
+</tr>
+</tbody>
+</table>
+<p>Before any arm was compared, every truth had to pass its own <code>intent.py</code> with L2 = 1.00, and a bare table of each truth’s data had to fail the spec items’ formatting and styling checks (<code>harness/check_corpus.py</code>).</p>
+<p><strong>Headline metrics</strong> are the L1 pass rate, L2 correctness, the pairwise win rate against <code>baseline</code> and the GT API error rate, each per arm on the test split with 95% bootstrap intervals over prompts, alongside cost per trial.</p>
+<section id="judge-calibration" class="level3" data-number="6.1">
+<h3 data-number="6.1" class="anchored" data-anchor-id="judge-calibration"><span class="header-section-number">6.1</span> Judge calibration</h3>
+<p>Before the main run, Rich rated 50 dev tables from a sample stratified by arm and difficulty, and 46 <code>prose</code>-vs-<code>baseline</code> pairs, blind to the arm (<code>harness/calibrate.py</code>, <code>harness/rate.py</code>). Agreement with the judge was weak:</p>
+<ul>
+<li><strong>Absolute:</strong> Spearman 0.11 on the mean grade, though every judge grade was within 1 point of Rich’s. Rich gave every table a 5 on “answers the prompt”, which leaves that criterion untestable, and the judge is near its ceiling (79% of its grades are 5).</li>
+<li><strong>Pairwise:</strong> 46% of the judge’s verdicts match Rich’s. Rich preferred <code>prose</code> in 41 of 46 pairs and called no ties; the judge’s verdicts were 40 <code>prose</code>, 27 <code>baseline</code> and 25 ties. On a re-run, the judge repeats 73% of its own verdicts.</li>
+</ul>
+<p>The gap is systematic, not noise: the judge understates how much Rich prefers the skill arm. Rich chose to go ahead without revising the rubric, so the judge metrics (L3, L3’) are reported with this agreement next to them, and they read as conservative estimates of a skill’s advantage. The rubric and judge instructions were frozen after calibration (hashes in <code>PROVENANCE.md</code>).</p>
+</section>
+</section>
+<section id="integrity-protocol" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="integrity-protocol"><span class="header-section-number">7</span> Integrity protocol</h2>
+<ol type="1">
+<li><strong>Skills never saw the test split.</strong> Skill text could draw on design principles, the GT docs, other skills and dev-split evidence only. Both <code>rich</code> and <code>drafted</code> were written with model assistance, and the report treats them the same way. Each skill is frozen as a git SHA plus a sha256 of its file tree, and every trial records a hash of everything its arm gave the model (the system prompt plus the skill’s files).</li>
+<li><strong>Prompts, checks and truths are human-authored or human-reviewed.</strong> Rich reviewed every prompt, <code>truth.py</code> and <code>intent.py</code>; model-drafted ones are marked as such. Harness code is model-assisted.</li>
+<li><strong>Dev and test are separate.</strong> Skills were revised on dev results only. The final numbers come from one run on the test split.</li>
+<li><strong>The rubric and calibration were frozen before the main run.</strong></li>
+<li><strong>Everything is pinned</strong> (models, GT, nokap, Console, Chrome) and recorded in each trial’s provenance.</li>
+</ol>
+<p><code>PROVENANCE.md</code> records who wrote each skill, prompt, truth, check and judge instruction, and when.</p>
+</section>
+<section id="development-history" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="development-history"><span class="header-section-number">8</span> Development history</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Run</th>
+<th>Arms (dev × 2 repeats)</th>
+<th>GT pin</th>
+<th>What it showed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pilot-20261116</code></td>
+<td>baseline, llms_txt, prose, drafted</td>
+<td>9516ea8</td>
+<td><code>prose</code> beat <code>baseline</code> 62% [48, 76] pairwise; <code>llms_txt</code> 44% [35, 54]; <code>drafted</code> 55% [43, 68], with a GT API error rate of 17% vs 15% and its references opened in 11 of 48 trials</td>
+</tr>
+<tr class="even">
+<td><code>dev-20261201</code></td>
+<td>baseline, rich</td>
+<td>4a08253</td>
+<td><strong>[TBD]</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Dev runs keep the environment they started with so that their arms stay comparable. For the final run, the agent’s Python gets <code>PYTHONUTF8=1</code>: under dev conditions its locale is ASCII, so <code>exec(open("table.py").read())</code> failed on any non-ASCII character (in all 48 dev <code>prose</code> trials, and in about 15 each of <code>baseline</code> and <code>llms_txt</code>).</p>
+</section>
+<section id="results" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="results"><span class="header-section-number">9</span> Results</h2>
+<p><strong>[TBD]</strong> From the final run: all five arms × 12 test prompts × 5 repeats, plus the ablation below.</p>
+<ul>
+<li>Headline table: per arm, L0, L1, L2, judge grade, win rate vs <code>baseline</code>, GT API error rate, cost per trial, with intervals.</li>
+<li>Pairwise: win rates for each skill arm against <code>baseline</code>, and <code>rich</code> against <code>prose</code> and <code>drafted</code>; Bradley-Terry scores.</li>
+<li>Results by difficulty and by prompt style.</li>
+<li>GT API errors by kind, per arm.</li>
+<li>Convergence across repeats.</li>
+<li>A contact sheet of the same prompt across arms.</li>
+</ul>
+<section id="ablation-no-visual-feedback" class="level3" data-number="9.1">
+<h3 data-number="9.1" class="anchored" data-anchor-id="ablation-no-visual-feedback"><span class="header-section-number">9.1</span> Ablation: no visual feedback</h3>
+<p><strong>[TBD]</strong> The same trials with the render helper turned off, to measure how much of each arm’s result comes from seeing and fixing its own table.</p>
+</section>
+</section>
+<section id="limitations" class="level2" data-number="10">
+<h2 data-number="10" class="anchored" data-anchor-id="limitations"><span class="header-section-number">10</span> Limitations</h2>
+<ul>
+<li><strong>Small corpus.</strong> Twelve test prompts give wide intervals; the bootstrap is over prompts, not trials, so the repeats don’t narrow it.</li>
+<li><strong>Weak judge agreement</strong> (see calibration). The judge metrics are reported, but the deterministic layers (L1, L2, GT API errors) carry more weight.</li>
+<li><strong>One writer model.</strong> Whether a skill helps a weaker model more is left open (a Haiku 4.5 run is cheap to add).</li>
+<li><strong>Skill delivery.</strong> The skill is injected into the system prompt rather than loaded by Claude Code, so the results don’t cover whether an agent would choose to load it.</li>
+<li><strong>Authorship.</strong> Both written skills are model-assisted, and the shipped skill’s author is also the evaluator, mitigated by the held-out test split and the frozen rubric.</li>
+<li><strong>Dataset drift.</strong> One dataset differs from the pinned GT’s copy: GT now keeps Namibia’s <code>country_code_2</code> as <code>"NA"</code> where the eval’s <code>countrypops.csv</code> has it empty. Every truth passes on the CSV as it is.</li>
+</ul>
+</section>
+<section id="reproducing" class="level2" data-number="11">
+<h2 data-number="11" class="anchored" data-anchor-id="reproducing"><span class="header-section-number">11</span> Reproducing</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.run <span class="at">--arm</span> rich <span class="at">--prompt</span> test <span class="at">--repeats</span> 5 <span class="at">--run-id</span> final</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.score_trials runs/final</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.judge absolute runs/final</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.judge pairwise runs/final <span class="at">--arm</span> rich <span class="at">--vs</span> baseline</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.summarize runs/final</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="acknowledgments" class="level2" data-number="12">
+<h2 data-number="12" class="anchored" data-anchor-id="acknowledgments"><span class="header-section-number">12</span> Acknowledgments</h2>
+<p>The intent-style prompts, their ground truths and the <code>prose</code> skill come from Hrudith L.’s gt-skill project (MIT license). <strong>[TBD: confirm with Hrudith how to credit them (plan §10 Q3).]</strong></p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
