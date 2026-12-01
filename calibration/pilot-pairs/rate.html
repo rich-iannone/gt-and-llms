@@ -1,0 +1,744 @@
+<!doctype html><meta charset='utf-8'><title>Calibration: pilot-pairs (46 pairs)</title><style>body{font-family:system-ui,sans-serif;max-width:1100px;margin:2em auto;padding:0 1em}pre{white-space:pre-wrap;background:#f6f6f6;padding:.8em}img{max-width:100%;border:1px solid #ddd}section{margin:3em 0}</style><h1>Calibration: pilot-pairs (46 pairs)</h1><details><summary>Rubric</summary><pre># Rubric
+
+Each table was built with the Great Tables package in Python, in answer to a request. Grade it
+as the person who made the request would read it: someone who wants to learn something from
+the table.
+
+Requests come in two styles. Some say what the reader should learn and leave the design to
+the builder. Others list the features the table should have. For a list, each item the request
+names counts under answers_prompt, and the other dimensions still apply to the whole table.
+
+Some things are checked elsewhere, so leave them out:
+
+- Whether the values are correct. You can&#x27;t recompute them from the image, so don&#x27;t guess. The
+  exception is a value that is visibly impossible, such as a share above 100% or a negative
+  count. Count that under answers_prompt.
+- How the table was built. Two tables that look the same get the same grades.
+
+Some things earn no credit by themselves:
+
+- Size. A table with more rows, columns or notes than the request needs isn&#x27;t better for it.
+- Decoration. Color, borders, bold and icons count only when the request asks for them or
+  when they help the reader find or compare something.
+- A particular style. There are many good ways to present the same data, and no table here is
+  the one right answer.
+
+Judge each dimension on its own, so that a problem counts once, under the dimension it belongs
+to. The anchors describe scores of 1, 3 and 5. Use 2 or 4 when a table falls between two
+anchors.
+
+A tall table may arrive as several images, labeled as parts, in order from top to bottom.
+Read them as one table.
+
+## answers_prompt: Answers the request
+
+Does the table show what was asked for? This covers the subject, the rows (which ones, how
+many, and in what order when the request gives one), the measures, and every feature the
+request names. The reader should be able to find the answer to the request in the table
+without working it out themselves.
+
+- **1:** The table misses the main point of the request. It shows the wrong subject, leaves out
+  a measure the request is about, or shows the wrong rows.
+- **3:** The main point is answered, but something the request asks for is missing or wrong.
+  For example, a requested sort isn&#x27;t applied, one listed feature is absent, or there are 12
+  rows where the request asks for 10.
+- **5:** Everything the request asks for is there and visible, and the answer to the request
+  is easy to find.
+
+## labels: Labels name the right concepts
+
+This covers the title and subtitle, column labels, spanners, row group labels, and notes. Each
+should tell the reader what they&#x27;re looking at, in words the reader would use, with units
+where a number needs them.
+
+- **1:** A label names the wrong concept or misleads, such as a percent change labeled as a
+  count or a median labeled as a mean. Or most labels are raw data names (`p99_ms`,
+  `pop_2021`) that the reader has to decode.
+- **3:** Every label names the right concept, but some are raw data names, units are missing
+  where they matter, or the title is missing or generic (&quot;Data Table&quot;, &quot;Results&quot;).
+- **5:** Every label is clear and accurate, with units where they&#x27;re needed, and the title
+  says what the table shows.
+
+## hierarchy: Sensible hierarchy
+
+This covers how the table is organized: what identifies each row (the stub), row groups,
+spanners over related columns, column order, and row order. Good structure lets the reader
+find a row and make the comparisons the request is about. More structure isn&#x27;t better. A flat
+table that serves the request scores 5.
+
+- **1:** The structure works against the reader. Rows are grouped by something unrelated to
+  the request, the column that identifies each row is buried, related columns are scattered,
+  or rows are in no useful order when the request is about a ranking or a change over time.
+- **3:** The structure is workable but misses something that would clearly help. For example,
+  an obvious grouping is left out, the identifying column isn&#x27;t first, or a spanner sits over
+  columns that don&#x27;t belong together.
+- **5:** The structure fits the request. The reader can find any row and make the comparisons
+  the request is about without hunting. Small differences in column order that cost the reader
+  nothing don&#x27;t count against it.
+
+## precision: Appropriate precision
+
+This covers how values are shown: decimals suited to the measure and the comparison, thousands
+separators (but not in years or IDs), currency and percent signs, readable dates, and missing
+values. Formatting should be consistent within a column.
+
+- **1:** Values are hard to read or misleading. Examples are long raw decimals (0.4736842105),
+  shares shown as fractions under a label that says percent, large numbers without separators
+  throughout, or &quot;None&quot; and &quot;nan&quot; in cells.
+- **3:** Most values read well, but a column or two has too many or too few decimals, lacks
+  separators or currency or percent signs, or mixes formats.
+- **5:** Every column is formatted for its measure. The precision is enough for the comparison
+  and no more, and missing values are shown on purpose (a dash or a word, not &quot;None&quot;).
+
+## layout: Fits the viewport
+
+This covers whether the table can be read as a whole at a normal size: its width and length,
+wrapping, alignment, and contrast. Styling counts here when it helps or hurts legibility.
+
+- **1:** Parts of the table can&#x27;t be read. Text is clipped, overlaps or has poor contrast, or
+  the table is so wide or long that the reader can&#x27;t take it in.
+- **3:** The table is readable but bulkier or busier than it needs to be. Examples are columns
+  the request doesn&#x27;t need that widen it, headers wrapped across several lines, or color and
+  borders that distract from the values.
+- **5:** The table is compact and clean. Everything is legible, numbers line up for
+  comparison, and nothing distracts.
+</pre></details><section><h2>01</h2><pre>Load the reaction rate data from `reactions.csv` using Polars, then create a Great Tables table that:
+- shows the cyclic monoalkenes (cmpd_type is &quot;cyclic monoalkene&quot;) that have room-temperature rate constants for all three of OH, O3 and NO3
+- shows each compound&#x27;s name, and its chemical formula with proper subscripts
+- shows the three rate constants (OH_k298, O3_k298, NO3_k298) in scientific notation with two decimal places
+- puts the rate constants under a spanner labeled &quot;Rate constant at 298 K&quot; that also shows their units, cm³ molecule⁻¹ s⁻¹
+- labels the rate constant columns &quot;OH&quot;, &quot;O₃&quot; and &quot;NO₃&quot;
+- sorts by the OH rate constant, fastest first
+- adds a title &quot;Cyclic Monoalkene Reactivity&quot;
+
+The CSV has columns: cmpd_name, cmpd_mwt, cmpd_formula, cmpd_type, cmpd_smiles, cmpd_inchi, cmpd_inchikey, and for each oxidant X in OH, O3, NO3 and Cl: X_k298, X_uncert, X_u_fac, X_A, X_B, X_n, X_t_low, X_t_high</pre><details><summary>Data</summary><pre>`reactions.csv`: 1683 rows, 39 columns
+- cmpd_name (text): 1683 distinct, e.g. methane, formaldehyde, methanol, fluoromethane
+- cmpd_mwt (number): 16.04 to 582.09
+- cmpd_formula (text): 701 distinct, e.g. CH4, CH2O, CH4O, CH3F
+- cmpd_type (text): 77 distinct, e.g. normal alkane, aldehyde, alcohol or glycol, haloalkane (separated)
+- cmpd_smiles (text): 1683 distinct, e.g. C, C=O, CO, CF
+- cmpd_inchi (text): 1683 distinct, e.g. InChI=1S/CH4/h1H4, InChI=1S/CH2O/c1-2/h1H2, InChI=1S/CH4O/c1-2/h2H,1H3, InChI=1S/CH3F/c1-2/h1H3
+- cmpd_inchikey (text): 1683 distinct, e.g. VNWKTOKETHGBQD-UHFFFAOYSA-N, WSFSSNUMVMOOMR-UHFFFAOYSA-N, OKKJLVBELUTLKV-UHFFFAOYSA-N, NBVXSUQYWXRMNV-UHFFFAOYSA-N
+- OH_k298 (number): 2e-17 to 7.1e-10; 303 missing
+- OH_uncert (number): 0.1 to 0.5; 537 missing
+- OH_u_fac (number): 1.15 to 3.0; 1594 missing
+- OH_A (number): 7.27e-18 to 4.9e-10; 1117 missing
+- OH_B (number): -4133.0 to 2923.0; 1119 missing
+- OH_n (number): -2.46 to 10.06; 1588 missing
+- OH_t_low (number): 165.0 to 363.0; 1117 missing
+- OH_t_high (number): 295.0 to 2025.0; 1117 missing
+- O3_k298 (number): 1.46e-21 to 1.9e-14; 1365 missing
+- O3_uncert (number): 0.1 to 0.5; 1418 missing
+- O3_u_fac (number): 1.4 to 3.0; 1642 missing
+- O3_A (number): 9e-18 to 0.0006; 1623 missing
+- O3_B (number): 218.000000000028 to 14059.8430700212; 1623 missing
+- O3_n (empty): 0 distinct; 1683 missing
+- O3_t_low (number): 180.0 to 369.0; 1623 missing
+- O3_t_high (number): 288.0 to 409.0; 1623 missing
+- NO3_k298 (number): 4.2e-18 to 3.9e-10; 1287 missing
+- NO3_uncert (number): 0.1 to 0.5; 1398 missing
+- NO3_u_fac (number): 1.4 to 3.0; 1574 missing
+- NO3_A (number): 4e-16 to 2e-09; 1636 missing
+- NO3_B (number): -1000.0 to 3800.0; 1636 missing
+- NO3_n (empty): 0 distinct; 1683 missing
+- NO3_t_low (number): 230.0 to 298.0; 1636 missing
+- NO3_t_high (number): 296.0 to 480.0; 1636 missing
+- Cl_k298 (number): 1.3e-18 to 7.55e-10; 933 missing
+- Cl_uncert (number): 0.1 to 0.5; 1017 missing
+- Cl_u_fac (number): 1.3 to 3.0; 1643 missing
+- Cl_A (number): 2.32e-13 to 1.9e-09; 1526 missing
+- Cl_B (number): -1132.0 to 3720.0; 1526 missing
+- Cl_n (number): 0.0 to 2.6; 1677 missing
+- Cl_t_low (number): 190.0 to 503.0; 1526 missing
+- Cl_t_high (number): 296.0 to 950.0; 1526 missing</pre></details><h3>Table A</h3><img src='tables/01A.png'><h3>Table B</h3><img src='tables/01B.png'></section><section><h2>02</h2><pre>Show me the 10 busiest Paris Metro stations by annual passenger count, with which line(s) they serve.</pre><details><summary>Data</summary><pre>`metro.csv`: 314 rows, 11 columns
+- name (text): 314 distinct, e.g. Argentine, Bastille, Bérault, Champs-Élysées—Clemenceau
+- caption (text): 29 distinct, e.g. Grand Palais, Grande Arche, Jardin d&#x27;Acclimatation, Palais des Congrès; 284 missing
+- lines (text): 68 distinct, e.g. 1, 1, 5, 8, 1, 13, 1, 2, 6
+- connect_rer (text): 9 distinct, e.g. A, A, B, D, A, D, A, E; 288 missing
+- connect_tramway (text): 12 distinct, e.g. T2, T3a, T3b, T3b, T3a; 282 missing
+- connect_transilien (text): 7 distinct, e.g. R, L, U, H, K, J, L; 305 missing
+- connect_other (text): 8 distinct, e.g. TGV, TGV Lyria, Renfe-SNCF, OUIGO, Frec…, Funiculaire de Montmartre, TGV, TER, Thalys, Eurostar, TGV, TER, Intercités; 303 missing
+- passengers (number): 124941 to 34503097; 10 missing
+- latitude (number): 8.856 to 48.94583
+- longitude (number): 2.228331 to 2.4815
+- location (text): 89 distinct, e.g. Paris 16th, Paris 17th, Paris 4th, Paris 11th, Paris 12th, Saint-Mandé, Vincennes, Paris 8th</pre></details><h3>Table A</h3><img src='tables/02A.png'><h3>Table B</h3><img src='tables/02B.png'></section><section><h2>03</h2><pre>Summarize daily weather in Gibraltar for the week of May 8 through May 14, 2023 — for each day, show the average temperature, average humidity, peak wind speed, and the dominant weather condition.</pre><details><summary>Data</summary><pre>`gibraltar.csv`: 1431 rows, 10 columns
+- date (date): 2023-05-01 to 2023-05-31
+- time (text): 78 distinct, e.g. 00:20, 00:50, 01:20, 01:50
+- temp (number): 13.9 to 30.0
+- dew_point (number): 3.9 to 17.8
+- humidity (number): 0.24 to 1.0
+- wind_dir (text): 17 distinct, e.g. W, WSW, SW, NE
+- wind_speed (number): 0.0 to 11.2
+- wind_gust (number): 0.0 to 17.4
+- pressure (number): 1007.5 to 1022.4
+- condition (text): 22 distinct, e.g. Fair, Patches of Fog, Partly Cloudy, Mostly Cloudy</pre></details><h3>Table A</h3><img src='tables/03A.png'><h3>Table B</h3><img src='tables/03B.png'></section><section><h2>04</h2><pre>Split Ontario municipalities into five quintiles by 2021 population density; for each quintile, show total 1996 population, total 2021 population, the population growth percentage over the 25-year span, and how many municipalities fall into that quintile.</pre><details><summary>Data</summary><pre>`towny.csv`: 414 rows, 25 columns
+- name (text): 413 distinct, e.g. Addington Highlands, Adelaide Metcalfe, Adjala-Tosorontio, Admaston/Bromley
+- website (text): 410 distinct, e.g. https://addingtonhighlands.ca, https://adelaidemetcalfe.on.ca, https://www.adjtos.ca, https://admastonbromley.com; 4 missing
+- status (text): 2 distinct, e.g. lower-tier, single-tier
+- csd_type (text): 5 distinct, e.g. township, town, municipality, city
+- census_div (text): 49 distinct, e.g. Lennox and Addington, Middlesex, Simcoe, Renfrew
+- latitude (number): 41.775 to 51.466667
+- longitude (number): -94.566667 to -74.5
+- land_area_km2 (number): 1.77 to 3186.26
+- population_1996 (number): 2 to 2385421; 3 missing
+- population_2001 (number): 0 to 2481494; 3 missing
+- population_2006 (number): 10 to 2503281
+- population_2011 (number): 0 to 2615060
+- population_2016 (number): 0 to 2731571
+- population_2021 (number): 16 to 2794356
+- density_1996 (number): 0.01 to 3779.78; 3 missing
+- density_2001 (number): 0.0 to 3932.01; 3 missing
+- density_2006 (number): 0.06 to 3966.54
+- density_2011 (number): 0.0 to 4143.65
+- density_2016 (number): 0.0 to 4328.27
+- density_2021 (number): 0.09 to 4427.75
+- pop_change_1996_2001_pct (number): -0.4201 to 1.2015; 4 missing
+- pop_change_2001_2006_pct (number): -0.3778 to 0.7123; 4 missing
+- pop_change_2006_2011_pct (number): -0.4042 to 0.5655; 1 missing
+- pop_change_2011_2016_pct (number): -0.4499 to 0.4804; 1 missing
+- pop_change_2016_2021_pct (number): -0.1786 to 0.8437; 1 missing</pre></details><h3>Table A</h3><img src='tables/04A.png'><h3>Table B</h3><img src='tables/04B.png'></section><section><h2>05</h2><pre>Load the country populations from `countrypops.csv` using Polars, then create a Great Tables table that:
+- shows the 2022 population of the G7 countries (Canada, France, Germany, Italy, Japan, the United Kingdom and the United States)
+- shows each country&#x27;s flag in a column next to its name, using the two-letter country code
+- formats population in millions with one decimal place (e.g. 38.9M)
+- sorts by population, largest first
+- adds a title &quot;G7 Populations, 2022&quot;
+
+The CSV has columns: country_name, country_code_2, country_code_3, year, population</pre><details><summary>Data</summary><pre>`countrypops.csv`: 13545 rows, 5 columns
+- country_name (text): 215 distinct, e.g. Aruba, Afghanistan, Angola, Albania
+- country_code_2 (text): 214 distinct, e.g. AW, AF, AO, AL; 63 missing
+- country_code_3 (text): 215 distinct, e.g. ABW, AFG, AGO, ALB
+- year (number): 1960 to 2022
+- population (number): 2646 to 1417173173; 30 missing</pre></details><h3>Table A</h3><img src='tables/05A.png'><h3>Table B</h3><img src='tables/05B.png'></section><section><h2>06</h2><pre>Create a table showing population growth trends for the top 15 fastest-growing Ontario towns, comparing their density changes across all census years from 1996 to 2021, with the percentage changes between each period.</pre><details><summary>Data</summary><pre>`towny.csv`: 414 rows, 25 columns
+- name (text): 413 distinct, e.g. Addington Highlands, Adelaide Metcalfe, Adjala-Tosorontio, Admaston/Bromley
+- website (text): 410 distinct, e.g. https://addingtonhighlands.ca, https://adelaidemetcalfe.on.ca, https://www.adjtos.ca, https://admastonbromley.com; 4 missing
+- status (text): 2 distinct, e.g. lower-tier, single-tier
+- csd_type (text): 5 distinct, e.g. township, town, municipality, city
+- census_div (text): 49 distinct, e.g. Lennox and Addington, Middlesex, Simcoe, Renfrew
+- latitude (number): 41.775 to 51.466667
+- longitude (number): -94.566667 to -74.5
+- land_area_km2 (number): 1.77 to 3186.26
+- population_1996 (number): 2 to 2385421; 3 missing
+- population_2001 (number): 0 to 2481494; 3 missing
+- population_2006 (number): 10 to 2503281
+- population_2011 (number): 0 to 2615060
+- population_2016 (number): 0 to 2731571
+- population_2021 (number): 16 to 2794356
+- density_1996 (number): 0.01 to 3779.78; 3 missing
+- density_2001 (number): 0.0 to 3932.01; 3 missing
+- density_2006 (number): 0.06 to 3966.54
+- density_2011 (number): 0.0 to 4143.65
+- density_2016 (number): 0.0 to 4328.27
+- density_2021 (number): 0.09 to 4427.75
+- pop_change_1996_2001_pct (number): -0.4201 to 1.2015; 4 missing
+- pop_change_2001_2006_pct (number): -0.3778 to 0.7123; 4 missing
+- pop_change_2006_2011_pct (number): -0.4042 to 0.5655; 1 missing
+- pop_change_2011_2016_pct (number): -0.4499 to 0.4804; 1 missing
+- pop_change_2016_2021_pct (number): -0.1786 to 0.8437; 1 missing</pre></details><h3>Table A</h3><img src='tables/06A.png'><h3>Table B</h3><img src='tables/06B.png'></section><section><h2>07</h2><pre>For the elements from hydrogen to neon, show the stable isotopes with their natural abundance and atomic mass, including the uncertainty of each, grouped by element.</pre><details><summary>Data</summary><pre>`nuclides.csv`: 3383 rows, 29 columns
+- nuclide (text): 3383 distinct, e.g. ^{1}_{1}H0, ^{2}_{1}H1, ^{3}_{1}H2, ^{4}_{1}H3
+- z (number): 1 to 118
+- n (number): 0 to 178
+- element (text): 118 distinct, e.g. H, He, Li, Be
+- radius (number): 0.8783 to 5.9048; 2475 missing
+- radius_uncert (number): 0.001 to 0.3139; 2475 missing
+- abundance (number): 2e-06 to 1.0; 3095 missing
+- abundance_uncert (number): 1e-06 to 0.07; 3116 missing
+- is_stable (text): 2 distinct, e.g. TRUE, FALSE
+- half_life (number): 8.608258774931799e-23 to 2.42988330004358e+32; 422 missing
+- half_life_uncert (number): 0.0 to 1.26227703898368e+31; 582 missing
+- isospin (text): 9 distinct, e.g. 1, 0, 1/2, 3/2; 3277 missing
+- decay_1 (text): 20 distinct, e.g. B-, N, 2N, P; 278 missing
+- decay_1_pct (number): 0.0 to 1.0; 458 missing
+- decay_1_pct_uncert (number): 3.0000000000000004e-08 to 0.35; 3055 missing
+- decay_2 (text): 27 distinct, e.g. B-N, B-, 2P, B-A; 1923 missing
+- decay_2_pct (number): 0.0 to 1.0; 2374 missing
+- decay_2_pct_uncert (number): 2e-14 to 0.8; 2726 missing
+- decay_3 (text): 29 distinct, e.g. B-P, B-2N, B+A, B-A; 3049 missing
+- decay_3_pct (number): 0.0 to 0.5; 3251 missing
+- decay_3_pct_uncert (number): 6e-15 to 0.14; 3309 missing
+- magnetic_dipole (number): -3.2 to 15.0; 2237 missing
+- magnetic_dipole_uncert (number): 5e-09 to 4.0; 2241 missing
+- electric_quadrupole (number): -3.0 to 6.7; 2619 missing
+- electric_quadrupole_uncert (number): 3e-07 to 9.0; 2620 missing
+- atomic_mass (number): 1007825.031898 to 294213979.0; 27 missing
+- atomic_mass_uncert (number): 0.0 to 1078.0; 27 missing
+- mass_excess (number): -91652.843 to 199320.0; 27 missing
+- mass_excess_uncert (number): 0.0 to 1004.0; 27 missing</pre></details><h3>Table A</h3><img src='tables/07A.png'><h3>Table B</h3><img src='tables/07B.png'></section><section><h2>08</h2><pre>Show the patient&#x27;s lab results from day 3 to day 9 alongside each test&#x27;s normal range, and make it easy to see which results fall outside that range.</pre><details><summary>Data</summary><pre>`illness.csv`: 39 rows, 11 columns
+- test (text): 39 distinct, e.g. Viral load, WBC, Neutrophils, RBC
+- units (text): 18 distinct, e.g. copies per mL, x10^9 / L, x10^12 / L, g / L; 2 missing
+- day_3 (number): 0.026 to 23672.0; 5 missing
+- day_4 (number): 0.041 to 21368.0; 3 missing
+- day_5 (number): 0.046 to 14730.0
+- day_6 (number): 0.164 to 9999.0; 2 missing
+- day_7 (number): 0.141 to 9999.0; 9 missing
+- day_8 (number): 1.57 to 9999.0; 1 missing
+- day_9 (number): 1.63 to 9999.0; 5 missing
+- norm_l (number): 0.0 to 706.0; 5 missing
+- norm_u (number): 0.028 to 1125.0; 1 missing</pre></details><h3>Table A</h3><img src='tables/08A.png'><h3>Table B</h3><img src='tables/08B.png'></section><section><h2>09</h2><pre>Analyze pizzaplace demand patterns by day-part and pizza category — for each combination of day-part (morning, lunch, afternoon, dinner) and pizza category, show total revenue, order count, and average order value.</pre><details><summary>Data</summary><pre>`pizzaplace.csv`: 49574 rows, 7 columns
+- id (text): 21350 distinct, e.g. 2015-000001, 2015-000002, 2015-000003, 2015-000004
+- date (date): 2015-01-01 to 2015-12-31
+- time (text): 16382 distinct, e.g. 11:38:36, 11:57:40, 12:12:28, 12:16:31
+- name (text): 32 distinct, e.g. hawaiian, classic_dlx, mexicana, thai_ckn
+- size (text): 5 distinct, e.g. M, L, S, XL
+- type (text): 4 distinct, e.g. classic, veggie, chicken, supreme
+- price (number): 9.75 to 35.95</pre></details><h3>Table A</h3><img src='tables/09A.png'><h3>Table B</h3><img src='tables/09B.png'></section><section><h2>10</h2><pre>Build a table showing the top 10 most expensive gt cars, grouped by country of origin, including their drivetrain and transmission details.</pre><details><summary>Data</summary><pre>`gtcars.csv`: 47 rows, 15 columns
+- mfr (text): 19 distinct, e.g. Ford, Ferrari, Acura, Nissan
+- model (text): 47 distinct, e.g. GT, 458 Speciale, 458 Spider, 458 Italia
+- year (number): 2014 to 2017
+- trim (text): 26 distinct, e.g. Base Coupe, Base, Base Convertible, Premium Coupe
+- bdy_style (text): 4 distinct, e.g. coupe, convertible, sedan, hatchback
+- hp (number): 259.0 to 949.0
+- hp_rpm (number): 5000.0 to 9000.0
+- trq (number): 243.0 to 664.0
+- trq_rpm (number): 1400.0 to 6750.0; 1 missing
+- mpg_c (number): 11.0 to 28.0; 1 missing
+- mpg_h (number): 16.0 to 30.0; 1 missing
+- drivetrain (text): 2 distinct, e.g. rwd, awd
+- trsmn (text): 10 distinct, e.g. 7a, 9a, 6a, 8am
+- ctry_origin (text): 5 distinct, e.g. United States, Italy, Japan, United Kingdom
+- msrp (number): 53900.0 to 1416362.0</pre></details><h3>Table A</h3><img src='tables/10A.png'><h3>Table B</h3><img src='tables/10B.png'></section><section><h2>11</h2><pre>Make a table of the inorganic photolysis reactions, showing each compound and what it breaks down into.</pre><details><summary>Data</summary><pre>`photolysis.csv`: 34 rows, 10 columns
+- cmpd_name (text): 25 distinct, e.g. ozone, hydrogen peroxide, nitrogen dioxide, nitrate radical
+- cmpd_formula (text): 25 distinct, e.g. O3, H2O2, NO2, NO3
+- products (text): 34 distinct, e.g. -&gt; O(^1D) + O2, -&gt; O(^3P) + O2, -&gt; OH + OH, -&gt; NO + O(^3P)
+- type (text): 5 distinct, e.g. inorganic reactions, carbonyls, :alpha:-dicarbonyls, hydroperoxides
+- l (number): 7.992e-07 to 0.1747
+- m (number): 0.13 to 1.743
+- n (number): 0.08 to 0.474
+- quantum_yield (number): 0.1 to 1.0; 18 missing
+- wavelength_nm (text): 21 distinct, e.g. 290,291,292,293,294,295,296,297,298,299…, 190,195,200,205,210,215,220,225,230,235…, 400,401,402,403,404,405,406,407,408,409…, 290,291,292,293,294,295,296,297,298,299…
+- sigma_298_cm2 (text): 25 distinct, e.g. 1.43E-18,1.27E-18,1.11E-18,9.94E-19,8.6…, 6.72E-19,5.63E-19,4.75E-19,4.08E-19,3.5…, 0,0,0,2.00E-20,0,3.00E-20,2.00E-20,1.00…, 0,0,0,2.00E-22,0,3.00E-22,2.00E-22,1.00…</pre></details><h3>Table A</h3><img src='tables/11A.png'><h3>Table B</h3><img src='tables/11B.png'></section><section><h2>12</h2><pre>Load the S&amp;P 500 data from `sp500.csv` using Polars, then create a Great Tables table that:
+- has one row per month of 2015, with the month&#x27;s average closing price and total trading volume
+- groups the months by quarter (Q1 to Q4)
+- adds a summary row to each quarter with the quarter&#x27;s total volume
+- adds a grand total row at the bottom with the year&#x27;s total volume
+- formats prices as dollars with two decimal places, and volumes in billions (e.g. 65.2B)
+- adds a title &quot;S&amp;P 500 in 2015&quot;
+
+The CSV has columns: date, open, high, low, close, volume, adj_close</pre><details><summary>Data</summary><pre>`sp500.csv`: 16607 rows, 7 columns
+- date (date): 1950-01-03 to 2015-12-31
+- open (number): 16.66 to 2130.3601
+- high (number): 16.66 to 2134.72
+- low (number): 16.66 to 2126.0601
+- close (number): 16.66 to 2130.8201
+- volume (number): 680000.0 to 11456230400.0
+- adj_close (number): 16.66 to 2130.8201</pre></details><h3>Table A</h3><img src='tables/12A.png'><h3>Table B</h3><img src='tables/12B.png'></section><section><h2>13</h2><pre>Using Great Tables, create a table from `tech_salaries.csv` that:
+- Groups rows by role
+- Formats all salary/compensation columns as currency (no cents)
+- Colors the total_comp column using a gradient from white to green, with higher values darker
+- Shows the location in a smaller, gray font
+- Adds column spanners: &quot;Role&quot; for role/level, &quot;Compensation&quot; for the money columns, &quot;Details&quot; for yoe/location
+
+The CSV has columns: role, level, base_salary, bonus, equity, total_comp, yoe, location</pre><details><summary>Data</summary><pre>`tech_salaries.csv`: 10 rows, 8 columns
+- role (text): 7 distinct, e.g. Software Engineer, Senior Engineer, Staff Engineer, Principal Engineer
+- level (text): 5 distinct, e.g. L3, L4, L5, L6
+- base_salary (number): 145000 to 340000
+- bonus (number): 15000 to 75000
+- equity (number): 45000 to 485000
+- total_comp (number): 205000 to 900000
+- yoe (number): 3 to 18
+- location (text): 5 distinct, e.g. San Francisco, New York, Seattle, Austin</pre></details><h3>Table A</h3><img src='tables/13A.png'><h3>Table B</h3><img src='tables/13B.png'></section><section><h2>14</h2><pre>Compare population growth from 2000 to 2020 for the 15 fastest-growing countries in the world (of countries with at least one million residents in 2000).</pre><details><summary>Data</summary><pre>`countrypops.csv`: 13545 rows, 5 columns
+- country_name (text): 215 distinct, e.g. Aruba, Afghanistan, Angola, Albania
+- country_code_2 (text): 214 distinct, e.g. AW, AF, AO, AL; 63 missing
+- country_code_3 (text): 215 distinct, e.g. ABW, AFG, AGO, ALB
+- year (number): 1960 to 2022
+- population (number): 2646 to 1417173173; 30 missing</pre></details><h3>Table A</h3><img src='tables/14A.png'><h3>Table B</h3><img src='tables/14B.png'></section><section><h2>15</h2><pre>Split Ontario municipalities into five quintiles by 2021 population density; for each quintile, show total 1996 population, total 2021 population, the population growth percentage over the 25-year span, and how many municipalities fall into that quintile.</pre><details><summary>Data</summary><pre>`towny.csv`: 414 rows, 25 columns
+- name (text): 413 distinct, e.g. Addington Highlands, Adelaide Metcalfe, Adjala-Tosorontio, Admaston/Bromley
+- website (text): 410 distinct, e.g. https://addingtonhighlands.ca, https://adelaidemetcalfe.on.ca, https://www.adjtos.ca, https://admastonbromley.com; 4 missing
+- status (text): 2 distinct, e.g. lower-tier, single-tier
+- csd_type (text): 5 distinct, e.g. township, town, municipality, city
+- census_div (text): 49 distinct, e.g. Lennox and Addington, Middlesex, Simcoe, Renfrew
+- latitude (number): 41.775 to 51.466667
+- longitude (number): -94.566667 to -74.5
+- land_area_km2 (number): 1.77 to 3186.26
+- population_1996 (number): 2 to 2385421; 3 missing
+- population_2001 (number): 0 to 2481494; 3 missing
+- population_2006 (number): 10 to 2503281
+- population_2011 (number): 0 to 2615060
+- population_2016 (number): 0 to 2731571
+- population_2021 (number): 16 to 2794356
+- density_1996 (number): 0.01 to 3779.78; 3 missing
+- density_2001 (number): 0.0 to 3932.01; 3 missing
+- density_2006 (number): 0.06 to 3966.54
+- density_2011 (number): 0.0 to 4143.65
+- density_2016 (number): 0.0 to 4328.27
+- density_2021 (number): 0.09 to 4427.75
+- pop_change_1996_2001_pct (number): -0.4201 to 1.2015; 4 missing
+- pop_change_2001_2006_pct (number): -0.3778 to 0.7123; 4 missing
+- pop_change_2006_2011_pct (number): -0.4042 to 0.5655; 1 missing
+- pop_change_2011_2016_pct (number): -0.4499 to 0.4804; 1 missing
+- pop_change_2016_2021_pct (number): -0.1786 to 0.8437; 1 missing</pre></details><h3>Table A</h3><img src='tables/15A.png'><h3>Table B</h3><img src='tables/15B.png'></section><section><h2>16</h2><pre>Show S&amp;P 500 yearly performance from 2000 through 2014 — for each year, show the opening price, closing price, overall year percent change, average daily volume, and the best and worst single-day return within that year.</pre><details><summary>Data</summary><pre>`sp500.csv`: 16607 rows, 7 columns
+- date (date): 1950-01-03 to 2015-12-31
+- open (number): 16.66 to 2130.3601
+- high (number): 16.66 to 2134.72
+- low (number): 16.66 to 2126.0601
+- close (number): 16.66 to 2130.8201
+- volume (number): 680000.0 to 11456230400.0
+- adj_close (number): 16.66 to 2130.8201</pre></details><h3>Table A</h3><img src='tables/16A.png'><h3>Table B</h3><img src='tables/16B.png'></section><section><h2>17</h2><pre>Show population trajectories decade-by-decade for the 10 most populous countries in 2020, from 1970 through 2020, with the growth percentage over each decade.</pre><details><summary>Data</summary><pre>`countrypops.csv`: 13545 rows, 5 columns
+- country_name (text): 215 distinct, e.g. Aruba, Afghanistan, Angola, Albania
+- country_code_2 (text): 214 distinct, e.g. AW, AF, AO, AL; 63 missing
+- country_code_3 (text): 215 distinct, e.g. ABW, AFG, AGO, ALB
+- year (number): 1960 to 2022
+- population (number): 2646 to 1417173173; 30 missing</pre></details><h3>Table A</h3><img src='tables/17A.png'><h3>Table B</h3><img src='tables/17B.png'></section><section><h2>18</h2><pre>Make a table of the inorganic photolysis reactions, showing each compound and what it breaks down into.</pre><details><summary>Data</summary><pre>`photolysis.csv`: 34 rows, 10 columns
+- cmpd_name (text): 25 distinct, e.g. ozone, hydrogen peroxide, nitrogen dioxide, nitrate radical
+- cmpd_formula (text): 25 distinct, e.g. O3, H2O2, NO2, NO3
+- products (text): 34 distinct, e.g. -&gt; O(^1D) + O2, -&gt; O(^3P) + O2, -&gt; OH + OH, -&gt; NO + O(^3P)
+- type (text): 5 distinct, e.g. inorganic reactions, carbonyls, :alpha:-dicarbonyls, hydroperoxides
+- l (number): 7.992e-07 to 0.1747
+- m (number): 0.13 to 1.743
+- n (number): 0.08 to 0.474
+- quantum_yield (number): 0.1 to 1.0; 18 missing
+- wavelength_nm (text): 21 distinct, e.g. 290,291,292,293,294,295,296,297,298,299…, 190,195,200,205,210,215,220,225,230,235…, 400,401,402,403,404,405,406,407,408,409…, 290,291,292,293,294,295,296,297,298,299…
+- sigma_298_cm2 (text): 25 distinct, e.g. 1.43E-18,1.27E-18,1.11E-18,9.94E-19,8.6…, 6.72E-19,5.63E-19,4.75E-19,4.08E-19,3.5…, 0,0,0,2.00E-20,0,3.00E-20,2.00E-20,1.00…, 0,0,0,2.00E-22,0,3.00E-22,2.00E-22,1.00…</pre></details><h3>Table A</h3><img src='tables/18A.png'><h3>Table B</h3><img src='tables/18B.png'></section><section><h2>19</h2><pre>Compare the solar zenith angle at solar noon for each month of the year across the four latitudes in the data.</pre><details><summary>Data</summary><pre>`sza.csv`: 816 rows, 4 columns
+- latitude (number): 20 to 50
+- month (text): 12 distinct, e.g. jan, feb, mar, apr
+- tst (number): 0400 to 1200
+- sza (number): 1.9 to 89.7; 215 missing</pre></details><h3>Table A</h3><img src='tables/19A.png'><h3>Table B</h3><img src='tables/19B.png'></section><section><h2>20</h2><pre>Show me the 10 busiest Paris Metro stations by annual passenger count, with which line(s) they serve.</pre><details><summary>Data</summary><pre>`metro.csv`: 314 rows, 11 columns
+- name (text): 314 distinct, e.g. Argentine, Bastille, Bérault, Champs-Élysées—Clemenceau
+- caption (text): 29 distinct, e.g. Grand Palais, Grande Arche, Jardin d&#x27;Acclimatation, Palais des Congrès; 284 missing
+- lines (text): 68 distinct, e.g. 1, 1, 5, 8, 1, 13, 1, 2, 6
+- connect_rer (text): 9 distinct, e.g. A, A, B, D, A, D, A, E; 288 missing
+- connect_tramway (text): 12 distinct, e.g. T2, T3a, T3b, T3b, T3a; 282 missing
+- connect_transilien (text): 7 distinct, e.g. R, L, U, H, K, J, L; 305 missing
+- connect_other (text): 8 distinct, e.g. TGV, TGV Lyria, Renfe-SNCF, OUIGO, Frec…, Funiculaire de Montmartre, TGV, TER, Thalys, Eurostar, TGV, TER, Intercités; 303 missing
+- passengers (number): 124941 to 34503097; 10 missing
+- latitude (number): 8.856 to 48.94583
+- longitude (number): 2.228331 to 2.4815
+- location (text): 89 distinct, e.g. Paris 16th, Paris 17th, Paris 4th, Paris 11th, Paris 12th, Saint-Mandé, Vincennes, Paris 8th</pre></details><h3>Table A</h3><img src='tables/20A.png'><h3>Table B</h3><img src='tables/20B.png'></section><section><h2>21</h2><pre>Load the country populations from `countrypops.csv` using Polars, then create a Great Tables table that:
+- shows the 2022 population of the G7 countries (Canada, France, Germany, Italy, Japan, the United Kingdom and the United States)
+- shows each country&#x27;s flag in a column next to its name, using the two-letter country code
+- formats population in millions with one decimal place (e.g. 38.9M)
+- sorts by population, largest first
+- adds a title &quot;G7 Populations, 2022&quot;
+
+The CSV has columns: country_name, country_code_2, country_code_3, year, population</pre><details><summary>Data</summary><pre>`countrypops.csv`: 13545 rows, 5 columns
+- country_name (text): 215 distinct, e.g. Aruba, Afghanistan, Angola, Albania
+- country_code_2 (text): 214 distinct, e.g. AW, AF, AO, AL; 63 missing
+- country_code_3 (text): 215 distinct, e.g. ABW, AFG, AGO, ALB
+- year (number): 1960 to 2022
+- population (number): 2646 to 1417173173; 30 missing</pre></details><h3>Table A</h3><img src='tables/21A.png'><h3>Table B</h3><img src='tables/21B.png'></section><section><h2>22</h2><pre>Show me the 15 most populous countries in 2021 with their populations.</pre><details><summary>Data</summary><pre>`countrypops.csv`: 13545 rows, 5 columns
+- country_name (text): 215 distinct, e.g. Aruba, Afghanistan, Angola, Albania
+- country_code_2 (text): 214 distinct, e.g. AW, AF, AO, AL; 63 missing
+- country_code_3 (text): 215 distinct, e.g. ABW, AFG, AGO, ALB
+- year (number): 1960 to 2022
+- population (number): 2646 to 1417173173; 30 missing</pre></details><h3>Table A</h3><img src='tables/22A.png'><h3>Table B</h3><img src='tables/22B.png'></section><section><h2>23</h2><pre>Load the exibble data from `exibble.csv` using Polars, then create a Great Tables table that:
+- shows the char, num, currency and date columns
+- formats num with two decimal places, using German number conventions
+- formats currency in euros, also using German conventions
+- formats date as a long date in German (e.g. &quot;15 Januar 2015&quot;)
+- shows missing values as an em dash
+- adds a title &quot;Exibble auf Deutsch&quot;
+
+The CSV has columns: num, char, fctr, date, time, datetime, currency, row, group</pre><details><summary>Data</summary><pre>`exibble.csv`: 8 rows, 9 columns
+- num (number): 0.1111 to 8880000.0; 1 missing
+- char (text): 7 distinct, e.g. apricot, banana, coconut, durian; 1 missing
+- fctr (text): 8 distinct, e.g. one, two, three, four
+- date (date): 2015-01-15 to 2015-08-15; 1 missing
+- time (text): 7 distinct, e.g. 13:35, 14:40, 15:45, 16:50; 1 missing
+- datetime (date): 2018-01-01 02:22 to 2018-07-07 05:22; 1 missing
+- currency (number): 0.44 to 65100.0; 1 missing
+- row (text): 8 distinct, e.g. row_1, row_2, row_3, row_4
+- group (text): 2 distinct, e.g. grp_a, grp_b</pre></details><h3>Table A</h3><img src='tables/23A.png'><h3>Table B</h3><img src='tables/23B.png'></section><section><h2>24</h2><pre>Show the 10 tallest people in the peeps data with their height, weight, and the country they live in.</pre><details><summary>Data</summary><pre>`peeps.csv`: 100 rows, 14 columns
+- name_given (text): 99 distinct, e.g. Ruth, Peter, Fanette, Judyta
+- name_family (text): 98 distinct, e.g. Conte, Möller, Gadbois, Borkowska
+- address (text): 100 distinct, e.g. 4299 Bobcat Drive, 3705 Hidden Pond Road, 4200 Swick Hill Street, 2287 Cherry Ridge Drive
+- city (text): 92 distinct, e.g. Baileys Crossroads, Red Boiling Springs, New Orleans, Oakfield
+- state_prov (text): 20 distinct, e.g. MD, TN, LA, NY; 70 missing
+- postcode (text): 100 distinct, e.g. 22041, 37150, 70112, 14125
+- country (text): 10 distinct, e.g. USA, BEL, POL, GBR
+- email_addr (text): 100 distinct, e.g. rcconte@example.com, pmoeller@example.com, fan_gadbois@example.com, jdtabork@example.com
+- phone_number (text): 100 distinct, e.g. 240-783-7630, 615-699-3517, 985-205-2970, 585-948-7790
+- country_code (number): 1 to 386
+- gender (text): 2 distinct, e.g. female, male
+- dob (date): 1939-11-22 to 2003-08-28
+- height_cm (number): 151 to 192
+- weight_kg (number): 49.9 to 113.2</pre></details><h3>Table A</h3><img src='tables/24A.png'><h3>Table B</h3><img src='tables/24B.png'></section><section><h2>25</h2><pre>Show S&amp;P 500 yearly performance from 2000 through 2014 — for each year, show the opening price, closing price, overall year percent change, average daily volume, and the best and worst single-day return within that year.</pre><details><summary>Data</summary><pre>`sp500.csv`: 16607 rows, 7 columns
+- date (date): 1950-01-03 to 2015-12-31
+- open (number): 16.66 to 2130.3601
+- high (number): 16.66 to 2134.72
+- low (number): 16.66 to 2126.0601
+- close (number): 16.66 to 2130.8201
+- volume (number): 680000.0 to 11456230400.0
+- adj_close (number): 16.66 to 2130.8201</pre></details><h3>Table A</h3><img src='tables/25A.png'><h3>Table B</h3><img src='tables/25B.png'></section><section><h2>26</h2><pre>Summarize daily weather in Gibraltar for the week of May 8 through May 14, 2023 — for each day, show the average temperature, average humidity, peak wind speed, and the dominant weather condition.</pre><details><summary>Data</summary><pre>`gibraltar.csv`: 1431 rows, 10 columns
+- date (date): 2023-05-01 to 2023-05-31
+- time (text): 78 distinct, e.g. 00:20, 00:50, 01:20, 01:50
+- temp (number): 13.9 to 30.0
+- dew_point (number): 3.9 to 17.8
+- humidity (number): 0.24 to 1.0
+- wind_dir (text): 17 distinct, e.g. W, WSW, SW, NE
+- wind_speed (number): 0.0 to 11.2
+- wind_gust (number): 0.0 to 17.4
+- pressure (number): 1007.5 to 1022.4
+- condition (text): 22 distinct, e.g. Fair, Patches of Fog, Partly Cloudy, Mostly Cloudy</pre></details><h3>Table A</h3><img src='tables/26A.png'><h3>Table B</h3><img src='tables/26B.png'></section><section><h2>27</h2><pre>Load the API latency data from `api_latency.csv` using Polars, then create a Great Tables table that:
+- formats the millisecond columns with comma separators
+- formats the requests column with comma separators
+- formats the errors column with comma separators
+- highlights rows where p99_ms is over 1000ms in light red
+- adds a title &quot;API Performance Dashboard&quot;
+- sorts by p99_ms descending
+- puts the endpoint column in the stub
+
+The CSV has columns: endpoint, method, avg_ms, p95_ms, p99_ms, requests, errors</pre><details><summary>Data</summary><pre>`api_latency.csv`: 6 rows, 7 columns
+- endpoint (text): 6 distinct, e.g. /api/users, /api/posts, /api/auth/login, /api/search
+- method (text): 2 distinct, e.g. GET, POST
+- avg_ms (number): 32 to 1243
+- p95_ms (number): 67 to 2456
+- p99_ms (number): 112 to 4321
+- requests (number): 8934 to 125043
+- errors (number): 3 to 456</pre></details><h3>Table A</h3><img src='tables/27A.png'><h3>Table B</h3><img src='tables/27B.png'></section><section><h2>28</h2><pre>Load the API latency data from `api_latency.csv` using Polars, then create a Great Tables table that:
+- formats the millisecond columns with comma separators
+- formats the requests column with comma separators
+- formats the errors column with comma separators
+- highlights rows where p99_ms is over 1000ms in light red
+- adds a title &quot;API Performance Dashboard&quot;
+- sorts by p99_ms descending
+- puts the endpoint column in the stub
+
+The CSV has columns: endpoint, method, avg_ms, p95_ms, p99_ms, requests, errors</pre><details><summary>Data</summary><pre>`api_latency.csv`: 6 rows, 7 columns
+- endpoint (text): 6 distinct, e.g. /api/users, /api/posts, /api/auth/login, /api/search
+- method (text): 2 distinct, e.g. GET, POST
+- avg_ms (number): 32 to 1243
+- p95_ms (number): 67 to 2456
+- p99_ms (number): 112 to 4321
+- requests (number): 8934 to 125043
+- errors (number): 3 to 456</pre></details><h3>Table A</h3><img src='tables/28A.png'><h3>Table B</h3><img src='tables/28B.png'></section><section><h2>29</h2><pre>Compare population growth from 2000 to 2020 for the 15 fastest-growing countries in the world (of countries with at least one million residents in 2000).</pre><details><summary>Data</summary><pre>`countrypops.csv`: 13545 rows, 5 columns
+- country_name (text): 215 distinct, e.g. Aruba, Afghanistan, Angola, Albania
+- country_code_2 (text): 214 distinct, e.g. AW, AF, AO, AL; 63 missing
+- country_code_3 (text): 215 distinct, e.g. ABW, AFG, AGO, ALB
+- year (number): 1960 to 2022
+- population (number): 2646 to 1417173173; 30 missing</pre></details><h3>Table A</h3><img src='tables/29A.png'><h3>Table B</h3><img src='tables/29B.png'></section><section><h2>30</h2><pre>Compare the solar zenith angle at solar noon for each month of the year across the four latitudes in the data.</pre><details><summary>Data</summary><pre>`sza.csv`: 816 rows, 4 columns
+- latitude (number): 20 to 50
+- month (text): 12 distinct, e.g. jan, feb, mar, apr
+- tst (number): 0400 to 1200
+- sza (number): 1.9 to 89.7; 215 missing</pre></details><h3>Table A</h3><img src='tables/30A.png'><h3>Table B</h3><img src='tables/30B.png'></section><section><h2>31</h2><pre>Create a table showing population growth trends for the top 15 fastest-growing Ontario towns, comparing their density changes across all census years from 1996 to 2021, with the percentage changes between each period.</pre><details><summary>Data</summary><pre>`towny.csv`: 414 rows, 25 columns
+- name (text): 413 distinct, e.g. Addington Highlands, Adelaide Metcalfe, Adjala-Tosorontio, Admaston/Bromley
+- website (text): 410 distinct, e.g. https://addingtonhighlands.ca, https://adelaidemetcalfe.on.ca, https://www.adjtos.ca, https://admastonbromley.com; 4 missing
+- status (text): 2 distinct, e.g. lower-tier, single-tier
+- csd_type (text): 5 distinct, e.g. township, town, municipality, city
+- census_div (text): 49 distinct, e.g. Lennox and Addington, Middlesex, Simcoe, Renfrew
+- latitude (number): 41.775 to 51.466667
+- longitude (number): -94.566667 to -74.5
+- land_area_km2 (number): 1.77 to 3186.26
+- population_1996 (number): 2 to 2385421; 3 missing
+- population_2001 (number): 0 to 2481494; 3 missing
+- population_2006 (number): 10 to 2503281
+- population_2011 (number): 0 to 2615060
+- population_2016 (number): 0 to 2731571
+- population_2021 (number): 16 to 2794356
+- density_1996 (number): 0.01 to 3779.78; 3 missing
+- density_2001 (number): 0.0 to 3932.01; 3 missing
+- density_2006 (number): 0.06 to 3966.54
+- density_2011 (number): 0.0 to 4143.65
+- density_2016 (number): 0.0 to 4328.27
+- density_2021 (number): 0.09 to 4427.75
+- pop_change_1996_2001_pct (number): -0.4201 to 1.2015; 4 missing
+- pop_change_2001_2006_pct (number): -0.3778 to 0.7123; 4 missing
+- pop_change_2006_2011_pct (number): -0.4042 to 0.5655; 1 missing
+- pop_change_2011_2016_pct (number): -0.4499 to 0.4804; 1 missing
+- pop_change_2016_2021_pct (number): -0.1786 to 0.8437; 1 missing</pre></details><h3>Table A</h3><img src='tables/31A.png'><h3>Table B</h3><img src='tables/31B.png'></section><section><h2>32</h2><pre>Show me the 15 most populous countries in 2021 with their populations.</pre><details><summary>Data</summary><pre>`countrypops.csv`: 13545 rows, 5 columns
+- country_name (text): 215 distinct, e.g. Aruba, Afghanistan, Angola, Albania
+- country_code_2 (text): 214 distinct, e.g. AW, AF, AO, AL; 63 missing
+- country_code_3 (text): 215 distinct, e.g. ABW, AFG, AGO, ALB
+- year (number): 1960 to 2022
+- population (number): 2646 to 1417173173; 30 missing</pre></details><h3>Table A</h3><img src='tables/32A.png'><h3>Table B</h3><img src='tables/32B.png'></section><section><h2>33</h2><pre>Show me a table of the gt cars with their horsepower and price.</pre><details><summary>Data</summary><pre>`gtcars.csv`: 47 rows, 15 columns
+- mfr (text): 19 distinct, e.g. Ford, Ferrari, Acura, Nissan
+- model (text): 47 distinct, e.g. GT, 458 Speciale, 458 Spider, 458 Italia
+- year (number): 2014 to 2017
+- trim (text): 26 distinct, e.g. Base Coupe, Base, Base Convertible, Premium Coupe
+- bdy_style (text): 4 distinct, e.g. coupe, convertible, sedan, hatchback
+- hp (number): 259.0 to 949.0
+- hp_rpm (number): 5000.0 to 9000.0
+- trq (number): 243.0 to 664.0
+- trq_rpm (number): 1400.0 to 6750.0; 1 missing
+- mpg_c (number): 11.0 to 28.0; 1 missing
+- mpg_h (number): 16.0 to 30.0; 1 missing
+- drivetrain (text): 2 distinct, e.g. rwd, awd
+- trsmn (text): 10 distinct, e.g. 7a, 9a, 6a, 8am
+- ctry_origin (text): 5 distinct, e.g. United States, Italy, Japan, United Kingdom
+- msrp (number): 53900.0 to 1416362.0</pre></details><h3>Table A</h3><img src='tables/33A.png'><h3>Table B</h3><img src='tables/33B.png'></section><section><h2>34</h2><pre>Analyze pizzaplace demand patterns by day-part and pizza category — for each combination of day-part (morning, lunch, afternoon, dinner) and pizza category, show total revenue, order count, and average order value.</pre><details><summary>Data</summary><pre>`pizzaplace.csv`: 49574 rows, 7 columns
+- id (text): 21350 distinct, e.g. 2015-000001, 2015-000002, 2015-000003, 2015-000004
+- date (date): 2015-01-01 to 2015-12-31
+- time (text): 16382 distinct, e.g. 11:38:36, 11:57:40, 12:12:28, 12:16:31
+- name (text): 32 distinct, e.g. hawaiian, classic_dlx, mexicana, thai_ckn
+- size (text): 5 distinct, e.g. M, L, S, XL
+- type (text): 4 distinct, e.g. classic, veggie, chicken, supreme
+- price (number): 9.75 to 35.95</pre></details><h3>Table A</h3><img src='tables/34A.png'><h3>Table B</h3><img src='tables/34B.png'></section><section><h2>35</h2><pre>For each decade from the 1950s through the 2010s in the films dataset, show total film count, dominant country of origin, average runtime, and the longest film of the decade with its title and runtime.</pre><details><summary>Data</summary><pre>`films.csv`: 1851 rows, 8 columns
+- year (number): 1946 to 2024
+- title (text): 1842 distinct, e.g. The Lovers, Anna and the King of Siam, Blood and Fire, Letter from the Dead
+- original_title (text): 898 distinct, e.g. Amanti in fuga, Blod och eld, Brevet fra afdøde, Chelovek No. 217; 952 missing
+- director (text): 1035 distinct, e.g. Giacomo Gentilomo, John Cromwell, Anders Henrikson, Johan Jacobsen
+- languages (text): 397 distinct, e.g. it, en, sv, da; 3 missing
+- countries_of_origin (text): 496 distinct, e.g. IT, US, SE, DK
+- run_time (text): 139 distinct, e.g. 1h 30m, 2h 8m, 1h 40m, 1h 18m
+- imdb_url (text): 1851 distinct, e.g. https://www.imdb.com/title/tt0038297/, https://www.imdb.com/title/tt0038303/, https://www.imdb.com/title/tt0037544/, https://www.imdb.com/title/tt0124300/</pre></details><h3>Table A</h3><img src='tables/35A.png'><h3>Table B</h3><img src='tables/35B.png'></section><section><h2>36</h2><pre>Load the people data from `peeps.csv` using Polars, then create a Great Tables table that:
+- shows only the people who live in Canada (country is &quot;CAN&quot;)
+- combines name_given and name_family into a single &quot;Name&quot; column
+- combines city and state_prov into a single &quot;Location&quot; column, as &quot;City, Province&quot;
+- makes each email address a clickable link
+- shows gender as an icon of a woman or a man instead of as text
+- sorts by family name
+- adds a title &quot;Canadian Contacts&quot;
+
+The CSV has columns: name_given, name_family, address, city, state_prov, postcode, country, email_addr, phone_number, country_code, gender, dob, height_cm, weight_kg</pre><details><summary>Data</summary><pre>`peeps.csv`: 100 rows, 14 columns
+- name_given (text): 99 distinct, e.g. Ruth, Peter, Fanette, Judyta
+- name_family (text): 98 distinct, e.g. Conte, Möller, Gadbois, Borkowska
+- address (text): 100 distinct, e.g. 4299 Bobcat Drive, 3705 Hidden Pond Road, 4200 Swick Hill Street, 2287 Cherry Ridge Drive
+- city (text): 92 distinct, e.g. Baileys Crossroads, Red Boiling Springs, New Orleans, Oakfield
+- state_prov (text): 20 distinct, e.g. MD, TN, LA, NY; 70 missing
+- postcode (text): 100 distinct, e.g. 22041, 37150, 70112, 14125
+- country (text): 10 distinct, e.g. USA, BEL, POL, GBR
+- email_addr (text): 100 distinct, e.g. rcconte@example.com, pmoeller@example.com, fan_gadbois@example.com, jdtabork@example.com
+- phone_number (text): 100 distinct, e.g. 240-783-7630, 615-699-3517, 985-205-2970, 585-948-7790
+- country_code (number): 1 to 386
+- gender (text): 2 distinct, e.g. female, male
+- dob (date): 1939-11-22 to 2003-08-28
+- height_cm (number): 151 to 192
+- weight_kg (number): 49.9 to 113.2</pre></details><h3>Table A</h3><img src='tables/36A.png'><h3>Table B</h3><img src='tables/36B.png'></section><section><h2>37</h2><pre>Show the 10 tallest people in the peeps data with their height, weight, and the country they live in.</pre><details><summary>Data</summary><pre>`peeps.csv`: 100 rows, 14 columns
+- name_given (text): 99 distinct, e.g. Ruth, Peter, Fanette, Judyta
+- name_family (text): 98 distinct, e.g. Conte, Möller, Gadbois, Borkowska
+- address (text): 100 distinct, e.g. 4299 Bobcat Drive, 3705 Hidden Pond Road, 4200 Swick Hill Street, 2287 Cherry Ridge Drive
+- city (text): 92 distinct, e.g. Baileys Crossroads, Red Boiling Springs, New Orleans, Oakfield
+- state_prov (text): 20 distinct, e.g. MD, TN, LA, NY; 70 missing
+- postcode (text): 100 distinct, e.g. 22041, 37150, 70112, 14125
+- country (text): 10 distinct, e.g. USA, BEL, POL, GBR
+- email_addr (text): 100 distinct, e.g. rcconte@example.com, pmoeller@example.com, fan_gadbois@example.com, jdtabork@example.com
+- phone_number (text): 100 distinct, e.g. 240-783-7630, 615-699-3517, 985-205-2970, 585-948-7790
+- country_code (number): 1 to 386
+- gender (text): 2 distinct, e.g. female, male
+- dob (date): 1939-11-22 to 2003-08-28
+- height_cm (number): 151 to 192
+- weight_kg (number): 49.9 to 113.2</pre></details><h3>Table A</h3><img src='tables/37A.png'><h3>Table B</h3><img src='tables/37B.png'></section><section><h2>38</h2><pre>Load the people data from `peeps.csv` using Polars, then create a Great Tables table that:
+- shows only the people who live in Canada (country is &quot;CAN&quot;)
+- combines name_given and name_family into a single &quot;Name&quot; column
+- combines city and state_prov into a single &quot;Location&quot; column, as &quot;City, Province&quot;
+- makes each email address a clickable link
+- shows gender as an icon of a woman or a man instead of as text
+- sorts by family name
+- adds a title &quot;Canadian Contacts&quot;
+
+The CSV has columns: name_given, name_family, address, city, state_prov, postcode, country, email_addr, phone_number, country_code, gender, dob, height_cm, weight_kg</pre><details><summary>Data</summary><pre>`peeps.csv`: 100 rows, 14 columns
+- name_given (text): 99 distinct, e.g. Ruth, Peter, Fanette, Judyta
+- name_family (text): 98 distinct, e.g. Conte, Möller, Gadbois, Borkowska
+- address (text): 100 distinct, e.g. 4299 Bobcat Drive, 3705 Hidden Pond Road, 4200 Swick Hill Street, 2287 Cherry Ridge Drive
+- city (text): 92 distinct, e.g. Baileys Crossroads, Red Boiling Springs, New Orleans, Oakfield
+- state_prov (text): 20 distinct, e.g. MD, TN, LA, NY; 70 missing
+- postcode (text): 100 distinct, e.g. 22041, 37150, 70112, 14125
+- country (text): 10 distinct, e.g. USA, BEL, POL, GBR
+- email_addr (text): 100 distinct, e.g. rcconte@example.com, pmoeller@example.com, fan_gadbois@example.com, jdtabork@example.com
+- phone_number (text): 100 distinct, e.g. 240-783-7630, 615-699-3517, 985-205-2970, 585-948-7790
+- country_code (number): 1 to 386
+- gender (text): 2 distinct, e.g. female, male
+- dob (date): 1939-11-22 to 2003-08-28
+- height_cm (number): 151 to 192
+- weight_kg (number): 49.9 to 113.2</pre></details><h3>Table A</h3><img src='tables/38A.png'><h3>Table B</h3><img src='tables/38B.png'></section><section><h2>39</h2><pre>Load the S&amp;P 500 data from `sp500.csv` using Polars, then create a Great Tables table that:
+- has one row per month of 2015, with the month&#x27;s average closing price and total trading volume
+- groups the months by quarter (Q1 to Q4)
+- adds a summary row to each quarter with the quarter&#x27;s total volume
+- adds a grand total row at the bottom with the year&#x27;s total volume
+- formats prices as dollars with two decimal places, and volumes in billions (e.g. 65.2B)
+- adds a title &quot;S&amp;P 500 in 2015&quot;
+
+The CSV has columns: date, open, high, low, close, volume, adj_close</pre><details><summary>Data</summary><pre>`sp500.csv`: 16607 rows, 7 columns
+- date (date): 1950-01-03 to 2015-12-31
+- open (number): 16.66 to 2130.3601
+- high (number): 16.66 to 2134.72
+- low (number): 16.66 to 2126.0601
+- close (number): 16.66 to 2130.8201
+- volume (number): 680000.0 to 11456230400.0
+- adj_close (number): 16.66 to 2130.8201</pre></details><h3>Table A</h3><img src='tables/39A.png'><h3>Table B</h3><img src='tables/39B.png'></section><section><h2>40</h2><pre>Show population trajectories decade-by-decade for the 10 most populous countries in 2020, from 1970 through 2020, with the growth percentage over each decade.</pre><details><summary>Data</summary><pre>`countrypops.csv`: 13545 rows, 5 columns
+- country_name (text): 215 distinct, e.g. Aruba, Afghanistan, Angola, Albania
+- country_code_2 (text): 214 distinct, e.g. AW, AF, AO, AL; 63 missing
+- country_code_3 (text): 215 distinct, e.g. ABW, AFG, AGO, ALB
+- year (number): 1960 to 2022
+- population (number): 2646 to 1417173173; 30 missing</pre></details><h3>Table A</h3><img src='tables/40A.png'><h3>Table B</h3><img src='tables/40B.png'></section><section><h2>41</h2><pre>Show me a table of the gt cars with their horsepower and price.</pre><details><summary>Data</summary><pre>`gtcars.csv`: 47 rows, 15 columns
+- mfr (text): 19 distinct, e.g. Ford, Ferrari, Acura, Nissan
+- model (text): 47 distinct, e.g. GT, 458 Speciale, 458 Spider, 458 Italia
+- year (number): 2014 to 2017
+- trim (text): 26 distinct, e.g. Base Coupe, Base, Base Convertible, Premium Coupe
+- bdy_style (text): 4 distinct, e.g. coupe, convertible, sedan, hatchback
+- hp (number): 259.0 to 949.0
+- hp_rpm (number): 5000.0 to 9000.0
+- trq (number): 243.0 to 664.0
+- trq_rpm (number): 1400.0 to 6750.0; 1 missing
+- mpg_c (number): 11.0 to 28.0; 1 missing
+- mpg_h (number): 16.0 to 30.0; 1 missing
+- drivetrain (text): 2 distinct, e.g. rwd, awd
+- trsmn (text): 10 distinct, e.g. 7a, 9a, 6a, 8am
+- ctry_origin (text): 5 distinct, e.g. United States, Italy, Japan, United Kingdom
+- msrp (number): 53900.0 to 1416362.0</pre></details><h3>Table A</h3><img src='tables/41A.png'><h3>Table B</h3><img src='tables/41B.png'></section><section><h2>42</h2><pre>Build a table showing the top 10 most expensive gt cars, grouped by country of origin, including their drivetrain and transmission details.</pre><details><summary>Data</summary><pre>`gtcars.csv`: 47 rows, 15 columns
+- mfr (text): 19 distinct, e.g. Ford, Ferrari, Acura, Nissan
+- model (text): 47 distinct, e.g. GT, 458 Speciale, 458 Spider, 458 Italia
+- year (number): 2014 to 2017
+- trim (text): 26 distinct, e.g. Base Coupe, Base, Base Convertible, Premium Coupe
+- bdy_style (text): 4 distinct, e.g. coupe, convertible, sedan, hatchback
+- hp (number): 259.0 to 949.0
+- hp_rpm (number): 5000.0 to 9000.0
+- trq (number): 243.0 to 664.0
+- trq_rpm (number): 1400.0 to 6750.0; 1 missing
+- mpg_c (number): 11.0 to 28.0; 1 missing
+- mpg_h (number): 16.0 to 30.0; 1 missing
+- drivetrain (text): 2 distinct, e.g. rwd, awd
+- trsmn (text): 10 distinct, e.g. 7a, 9a, 6a, 8am
+- ctry_origin (text): 5 distinct, e.g. United States, Italy, Japan, United Kingdom
+- msrp (number): 53900.0 to 1416362.0</pre></details><h3>Table A</h3><img src='tables/42A.png'><h3>Table B</h3><img src='tables/42B.png'></section><section><h2>43</h2><pre>Show the patient&#x27;s lab results from day 3 to day 9 alongside each test&#x27;s normal range, and make it easy to see which results fall outside that range.</pre><details><summary>Data</summary><pre>`illness.csv`: 39 rows, 11 columns
+- test (text): 39 distinct, e.g. Viral load, WBC, Neutrophils, RBC
+- units (text): 18 distinct, e.g. copies per mL, x10^9 / L, x10^12 / L, g / L; 2 missing
+- day_3 (number): 0.026 to 23672.0; 5 missing
+- day_4 (number): 0.041 to 21368.0; 3 missing
+- day_5 (number): 0.046 to 14730.0
+- day_6 (number): 0.164 to 9999.0; 2 missing
+- day_7 (number): 0.141 to 9999.0; 9 missing
+- day_8 (number): 1.57 to 9999.0; 1 missing
+- day_9 (number): 1.63 to 9999.0; 5 missing
+- norm_l (number): 0.0 to 706.0; 5 missing
+- norm_u (number): 0.028 to 1125.0; 1 missing</pre></details><h3>Table A</h3><img src='tables/43A.png'><h3>Table B</h3><img src='tables/43B.png'></section><section><h2>44</h2><pre>For each decade from the 1950s through the 2010s in the films dataset, show total film count, dominant country of origin, average runtime, and the longest film of the decade with its title and runtime.</pre><details><summary>Data</summary><pre>`films.csv`: 1851 rows, 8 columns
+- year (number): 1946 to 2024
+- title (text): 1842 distinct, e.g. The Lovers, Anna and the King of Siam, Blood and Fire, Letter from the Dead
+- original_title (text): 898 distinct, e.g. Amanti in fuga, Blod och eld, Brevet fra afdøde, Chelovek No. 217; 952 missing
+- director (text): 1035 distinct, e.g. Giacomo Gentilomo, John Cromwell, Anders Henrikson, Johan Jacobsen
+- languages (text): 397 distinct, e.g. it, en, sv, da; 3 missing
+- countries_of_origin (text): 496 distinct, e.g. IT, US, SE, DK
+- run_time (text): 139 distinct, e.g. 1h 30m, 2h 8m, 1h 40m, 1h 18m
+- imdb_url (text): 1851 distinct, e.g. https://www.imdb.com/title/tt0038297/, https://www.imdb.com/title/tt0038303/, https://www.imdb.com/title/tt0037544/, https://www.imdb.com/title/tt0124300/</pre></details><h3>Table A</h3><img src='tables/44A.png'><h3>Table B</h3><img src='tables/44B.png'></section><section><h2>45</h2><pre>Using Great Tables, create a table from `tech_salaries.csv` that:
+- Groups rows by role
+- Formats all salary/compensation columns as currency (no cents)
+- Colors the total_comp column using a gradient from white to green, with higher values darker
+- Shows the location in a smaller, gray font
+- Adds column spanners: &quot;Role&quot; for role/level, &quot;Compensation&quot; for the money columns, &quot;Details&quot; for yoe/location
+
+The CSV has columns: role, level, base_salary, bonus, equity, total_comp, yoe, location</pre><details><summary>Data</summary><pre>`tech_salaries.csv`: 10 rows, 8 columns
+- role (text): 7 distinct, e.g. Software Engineer, Senior Engineer, Staff Engineer, Principal Engineer
+- level (text): 5 distinct, e.g. L3, L4, L5, L6
+- base_salary (number): 145000 to 340000
+- bonus (number): 15000 to 75000
+- equity (number): 45000 to 485000
+- total_comp (number): 205000 to 900000
+- yoe (number): 3 to 18
+- location (text): 5 distinct, e.g. San Francisco, New York, Seattle, Austin</pre></details><h3>Table A</h3><img src='tables/45A.png'><h3>Table B</h3><img src='tables/45B.png'></section><section><h2>46</h2><pre>For the elements from hydrogen to neon, show the stable isotopes with their natural abundance and atomic mass, including the uncertainty of each, grouped by element.</pre><details><summary>Data</summary><pre>`nuclides.csv`: 3383 rows, 29 columns
+- nuclide (text): 3383 distinct, e.g. ^{1}_{1}H0, ^{2}_{1}H1, ^{3}_{1}H2, ^{4}_{1}H3
+- z (number): 1 to 118
+- n (number): 0 to 178
+- element (text): 118 distinct, e.g. H, He, Li, Be
+- radius (number): 0.8783 to 5.9048; 2475 missing
+- radius_uncert (number): 0.001 to 0.3139; 2475 missing
+- abundance (number): 2e-06 to 1.0; 3095 missing
+- abundance_uncert (number): 1e-06 to 0.07; 3116 missing
+- is_stable (text): 2 distinct, e.g. TRUE, FALSE
+- half_life (number): 8.608258774931799e-23 to 2.42988330004358e+32; 422 missing
+- half_life_uncert (number): 0.0 to 1.26227703898368e+31; 582 missing
+- isospin (text): 9 distinct, e.g. 1, 0, 1/2, 3/2; 3277 missing
+- decay_1 (text): 20 distinct, e.g. B-, N, 2N, P; 278 missing
+- decay_1_pct (number): 0.0 to 1.0; 458 missing
+- decay_1_pct_uncert (number): 3.0000000000000004e-08 to 0.35; 3055 missing
+- decay_2 (text): 27 distinct, e.g. B-N, B-, 2P, B-A; 1923 missing
+- decay_2_pct (number): 0.0 to 1.0; 2374 missing
+- decay_2_pct_uncert (number): 2e-14 to 0.8; 2726 missing
+- decay_3 (text): 29 distinct, e.g. B-P, B-2N, B+A, B-A; 3049 missing
+- decay_3_pct (number): 0.0 to 0.5; 3251 missing
+- decay_3_pct_uncert (number): 6e-15 to 0.14; 3309 missing
+- magnetic_dipole (number): -3.2 to 15.0; 2237 missing
+- magnetic_dipole_uncert (number): 5e-09 to 4.0; 2241 missing
+- electric_quadrupole (number): -3.0 to 6.7; 2619 missing
+- electric_quadrupole_uncert (number): 3e-07 to 9.0; 2620 missing
+- atomic_mass (number): 1007825.031898 to 294213979.0; 27 missing
+- atomic_mass_uncert (number): 0.0 to 1078.0; 27 missing
+- mass_excess (number): -91652.843 to 199320.0; 27 missing
+- mass_excess_uncert (number): 0.0 to 1004.0; 27 missing</pre></details><h3>Table A</h3><img src='tables/46A.png'><h3>Table B</h3><img src='tables/46B.png'></section>
