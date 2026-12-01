@@ -1,15 +1,16 @@
 # Provenance
 
-Who wrote what, and when (plan §4). Skill text is written by Rich without model assistance,
-except the `drafted` arm (below). Prompts, assertions and ground truths are human-authored or human-reviewed. Harness code can
+Who wrote what, and when (plan §4). Skill text was to be written by Rich without model
+assistance; since 2026-11-30 the `rich` and `drafted` skills are both model-assisted, and no skill
+text draws on `corpus/test/`. Prompts, assertions and ground truths are human-authored or human-reviewed. Harness code can
 be model-assisted.
 
 ## Skills
 
 | Arm | Version (SHA + tree sha256) | Author | Date | Notes |
 |---|---|---|---|---|
-| rich | not yet frozen | Rich Iannone | | |
-| drafted | `arms/drafted/skill/` (uncommitted at sign-off; base 5eaa1d7); tree sha256 `3ef8ab84496b294e583c3c85f588f26a3cc048d91604c10de2fb832fdd7afd88` | Model-drafted (Claude Opus 5), reviewed by Rich (signed off 2026-11-30) | 2026-11-30 | **Exception to §4.1**, kept as its own arm so `rich` stays human-written. Drafted from the prose skill, Rich's January `feat-claude-skill` SKILL.md and dev-split evidence from `runs/pilot-20261116` only (GT API errors, L1/L2 misses, judge rationales, Rich's calibration notes); `corpus/test/` not read. Files: `SKILL.md`, plus on-demand `references/api.md` (methods by task) and `references/examples.md` (six complete scripts on made-up inline data; ASCII-only, since the agent's Python has an ASCII locale). Each API claim was run against the pinned GT and every example script renders; `check_skill.py`: 0 problems |
+| rich | not yet frozen | Rich Iannone, with model assistance (Claude Opus 5) | 2026-11-30 (started) | Written in great-tables `skills/great-tables/` on `feat/skill`, from Rich's January `feat-claude-skill` SKILL.md, table-design principles, the GT docs, the drafted skill and dev-split evidence; `corpus/test/` not read |
+| drafted | `arms/drafted/skill/` (uncommitted at sign-off; base 5eaa1d7); tree sha256 `3ef8ab84496b294e583c3c85f588f26a3cc048d91604c10de2fb832fdd7afd88` | Model-drafted (Claude Opus 5), reviewed by Rich (signed off 2026-11-30) | 2026-11-30 | Written as an exception to §4.1 as it then stood; now the frozen v1 kept for comparison with `rich`. Drafted from the prose skill, Rich's January `feat-claude-skill` SKILL.md and dev-split evidence from `runs/pilot-20261116` only (GT API errors, L1/L2 misses, judge rationales, Rich's calibration notes); `corpus/test/` not read. Files: `SKILL.md`, plus on-demand `references/api.md` (methods by task) and `references/examples.md` (six complete scripts on made-up inline data; ASCII-only, since the agent's Python has an ASCII locale). Each API claim was run against the pinned GT and every example script renders; `check_skill.py`: 0 problems |
 | prose | HrudithL/gt-skill@d1ed4e6, `.claude/skills/great-tables/`; tree sha256 `978f0dd97f92f9eff94231c31bd0465a649b260531d37038f5a913fa63a5a2e9` | Hrudith L. (HrudithL/gt-skill) | 2026-08-14 (commit); ported 2026-11-16 | ported unchanged (`diff -r` against the source is clean); MIT licence in `arms/prose/LICENSE` |
 
 ## Corpus
@@ -26,7 +27,10 @@ field, and each `truth.py` starts with a header saying where it came from.
 
 gt-skill's 4 airquality/islands items aren't ported (plan §7). The datasets come from GT
 0.22.0 (`harness/export_data.py`); the 8 that gt-skill's truths use are byte-identical to the
-pinned GT's, so the ported truths' values and source notes still hold.
+pinned GT's, so the ported truths' values and source notes still hold. Since the re-pin to
+4a08253 (2026-11-30) one exception: GT now keeps Namibia's `country_code_2` as `"NA"`
+(210176b) where `data/countrypops.csv` has it empty (63 rows, nothing else differs); every
+truth still passes on the CSV as it is.
 
 ## Harness text
 
