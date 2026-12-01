@@ -9,8 +9,9 @@ The judge sees the request, a summary of its data files, and the render that sco
 made (score/table.png), never the code, the arm or the truth. Its instructions are
 judge/absolute.md or judge/pairwise.md followed by judge/rubric.md. Each record holds a hash
 of those instructions, so results from a changed rubric can't be mixed with frozen ones
-(summarize.py warns). A render taller than the model takes in one image is sent as parts, cut
-between lines of text; the parts go in <trial>/judge/parts/.
+(summarize.py warns). A render bigger than the model takes in one image is shrunk to fit if
+it stays legible (<trial>/judge/parts/whole.png); a taller one is sent as parts, cut between
+lines of text (<trial>/judge/parts/part-<n>.png).
 
 Absolute grades go to <trial>/judge/absolute.json. A trial without a render (it failed L0)
 gets no call and no grades. Pairwise verdicts go to
@@ -47,9 +48,12 @@ MAX_TOKENS = 4000
 DIMENSIONS = ("answers_prompt", "labels", "hierarchy", "precision", "layout")
 
 # Anthropic scales an image down until its long edge is at most 1568px and it has at most
-# about 1.15 megapixels. Parts are cut to fit both, so a tall table's text stays legible.
+# about 1.15 megapixels. A render that fits once shrunk to MIN_SCALE is sent whole, shrunk
+# here; renders are made at gtsave()'s zoom of 2, so its text stays legible. Only a taller one
+# is cut into parts, which the judge can take for a fault of the table's layout.
 MAX_EDGE = 1568
 MAX_PIXELS = 1_150_000
+MIN_SCALE = 0.7
 # A cut moves up by at most this share of a part's height to fall between lines of text
 CUT_SEARCH = 0.25
 
@@ -147,12 +151,26 @@ def _cut(img: Image.Image, y: int, floor: int) -> int:
 
 def split_render(png: Path, out_dir: Path) -> list[Path]:
     """The render as images the model reads without scaling it down past legibility:
-    the PNG itself if it fits, or parts of it, top to bottom, written to out_dir."""
+    the PNG itself if it fits, the PNG shrunk (out_dir/whole.png) if it fits at MIN_SCALE or
+    more, or else parts of it, top to bottom, written to out_dir."""
     img = Image.open(png).convert("RGB")
     w, h = img.size
+    if out_dir.exists():
+        for old in [*out_dir.glob("part-*.png"), out_dir / "whole.png"]:
+            old.unlink(missing_ok=True)
+    whole = min(1.0, MAX_EDGE / max(w, h), (MAX_PIXELS / (w * h)) ** 0.5)
+    if whole == 1.0:
+        return [png]
+    if whole >= MIN_SCALE:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        path = out_dir / "whole.png"
+        size = (int(w * whole), int(h * whole))
+        img.resize(size, Image.Resampling.LANCZOS).save(path)
+        return [path]
     scale = min(1.0, MAX_EDGE / w)
     part_h = int(min(MAX_EDGE, MAX_PIXELS / (w * scale)) / scale)
     if h <= part_h:
+        # Too wide to cut into parts that help: Anthropic shrinks it
         return [png]
     cuts = [0]
     while h - cuts[-1] > part_h:
@@ -160,8 +178,6 @@ def split_render(png: Path, out_dir: Path) -> list[Path]:
         cuts.append(_cut(img, y, y - int(CUT_SEARCH * part_h)))
     cuts.append(h)
     out_dir.mkdir(parents=True, exist_ok=True)
-    for old in out_dir.glob("part-*.png"):
-        old.unlink()
     parts = []
     for n, (top, bottom) in enumerate(zip(cuts, cuts[1:]), start=1):
         path = out_dir / f"part-{n}.png"
