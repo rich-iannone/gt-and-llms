@@ -25,3 +25,11 @@ rich:
 prose:
   description: HrudithL/gt-skill `prose` variant, ported unchanged
   skill: arms/prose/skill
+
+drafted:
+  description: Model-drafted skill, reviewed by Rich
+  # An exception to plan §4.1 (skills written without model assistance), as its own arm so
+  # `rich` stays human-written. Drafted 2026-11-30 from the prose skill, Rich's January
+  # feat-claude-skill SKILL.md and the dev pilot (runs/pilot-20261116, dev split only: GT API
+  # errors, L1/L2 misses, judge rationales, Rich's calibration notes). Never from corpus/test/.
+  skill: arms/drafted/skill
