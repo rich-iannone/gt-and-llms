@@ -1,0 +1,51 @@
+id,answers_prompt,labels,hierarchy,precision,layout,notes
+01,5,4,5,5,5,Population (2022) as a column label seems redundant.
+02,5,5,5,5,5,
+03,5,5,5,4,4,
+04,5,5,5,5,4,Last item in Zahl column looks misaligned.
+05,5,5,5,5,4,First `#` column looks a little too wide for its content.
+06,5,5,5,5,3,Values probably shouldn't all be centered.
+07,5,5,4,5,4,Column label background looks odd set against spanners.
+08,5,5,5,5,5,
+09,5,5,5,5,5,
+10,5,3,4,5,4,Unfortunate line breaks in stub. NO3 in subtitle doesn't have a subscripted 3.
+11,5,4,5,5,4,
+12,5,4,5,5,5,Should abbreviate long labels in stub so all rows are single line.
+13,5,5,5,5,4,Should use cols_width() to have more even negative space between columns of values.
+14,5,4,4,5,3,"Too much negative space. Subtitle has orphan, no period."
+15,5,4,5,5,3,Way to much negative space.
+16,5,4,5,4,4,"Don't need year in Date column. Dominant Condition an overlong column label, creates negative space."
+17,5,4,3,4,3,Don't center numerical figures. Use stub 'Day' and numbers of days for column labels.
+18,5,4,5,5,5,"`---`  is ugly, should use em dash."
+19,5,5,5,5,5,
+20,5,5,5,4,3,+/- 0.0000 looks wrong. Too much space. Centered values bad for comparison.
+21,5,5,5,5,5,
+22,5,5,5,5,4,method column might actually look better with centered values.
+23,5,5,5,5,4,Bit too much empty space in the center.
+24,5,5,5,5,5,
+25,5,4,5,5,5,Gender symbol is a little unorthodox.
+26,5,5,5,5,5,
+27,5,4,5,5,5,Orphan word in source note.
+28,5,5,5,5,3,First column far too wide for its content.
+29,5,5,5,5,5,
+30,5,5,5,5,5,
+31,5,3,5,5,5,Source notes should be smaller (lots of content). Stub labels should have same line-breaking pattern.
+32,5,5,5,5,4,First column too wide.
+33,5,5,5,5,5,
+34,5,4,5,5,5,Could utilize footnotes for stub labels.
+35,5,4,5,5,4,Don't use centered values. Use formatting for Units (I see umol/L).
+36,5,5,5,5,4,Weight values should be right aligned.
+37,5,3,5,4,4,Avoid centered values (ranges are fine). Use footnotes for details in stub labels. 
+38,5,4,5,5,5,"Could shorten some country names (UAE, Congo)."
+39,5,5,5,5,5,
+40,5,5,5,5,4,Little too much empty space center-left in table.
+41,5,5,5,5,5,
+42,5,5,5,5,5,
+43,5,5,5,5,4,Tighten up column widths to better space out column data.
+44,5,5,5,5,5,
+45,5,5,5,5,5,
+46,5,5,5,5,5,
+47,5,4,5,5,5,Should use real em dash instead of `---`.
+48,5,5,5,5,5,
+49,5,5,5,5,5,
+50,5,4,5,5,5,Odd choice of symbol perhaps. Should use nicer underline color.
