@@ -69,8 +69,11 @@ def extract(repo: Path, sha: str, source: str, out: Path) -> None:
 
 def provenance_row(sha: str, source: str, tree: str, committed: str, frozen: str) -> str:
     return (
-        f"| rich | {UPSTREAM}@{sha[:7]}, `{source}/`; tree sha256 `{tree}` | Rich Iannone | "
-        f"{committed} (commit); frozen {frozen} | copied unchanged by `harness/freeze_skill.py` |"
+        f"| rich | {UPSTREAM}@{sha[:7]}, `{source}/`; tree sha256 `{tree}` | "
+        f"Rich Iannone, with model assistance (Claude Opus 5) | {committed} (commit); "
+        f"frozen {frozen} | copied unchanged by `harness/freeze_skill.py`. Written from Rich's "
+        "January `feat-claude-skill` SKILL.md, table-design principles, the GT docs, the "
+        "drafted skill and dev-split evidence; `corpus/test/` not read |"
     )
 
 
