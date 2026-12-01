@@ -74,12 +74,19 @@ baseline, and convergence across repeats, then each pairwise comparison's win ra
 ```bash
 uv run harness/calibrate.py sample runs/<run-id> --name pilot --seed 1
 uv run harness/calibrate.py sample runs/<run-id> --name pilot-pairs --seed 1 --arm rich --vs baseline
+uv run harness/rate.py calibration/pilot
 uv run harness/calibrate.py agree calibration/pilot
 ```
 
 `sample` draws about 50 rendered trials (or pairs), evenly across arms and difficulties, into
-`calibration/<name>/`. Open `rate.html`, fill in `ratings.csv` without looking at `key.json`,
-then run the judge on the same run and `agree` to compare its grades with yours.
+`calibration/<name>/`. `rate.py` opens them in the browser one at a time, with the request,
+the data summary and the rubric, and saves each score (or verdict) into `ratings.csv` as it's
+given, so a session can be stopped and picked up again. It never serves `key.json`; don't open
+it either. (`rate.html` shows the same tables on one page, for filling in `ratings.csv` by
+hand.) Then run the judge on the same run and `agree` to compare its grades with yours.
+For pairs, `uv run harness/calibrate.py review calibration/<name>` then writes `review.html`:
+the pairs the judge didn't agree with you on, with the arms named and its reasons in each
+order.
 
 ## The corpus
 
@@ -98,12 +105,12 @@ uv run harness/check_corpus.py               # every truth renders; every intent
 uv run harness/check_corpus.py peeps_tallest
 uv run harness/split.py --seed N             # dry run of the stratified dev/test split
 VIRTUAL_ENV= uv run --project console/agent-env --with pytest pytest tests -q
-uv run --with pytest pytest tests/test_judge.py -q
+uv run --with pytest pytest tests/test_judge.py tests/test_rate.py -q
 ```
 
 The tests run in the agent's environment because they need GT. Run them from the repo root.
 The judge's tests need chatlas, so they run in the harness environment instead (the agent's
-environment skips them).
+environment skips them), as do the rating app's.
 
 ### Writing an intent.py
 
@@ -172,7 +179,7 @@ write `opt_row_striping(color=...)`") are listed apart and don't fail the check.
 | `harness/` | The trial runner, corpus tools, scoring (`score/`), the judge and calibration |
 | `judge/` | The judge's instructions and rubric |
 | `calibration/` | Calibration samples and their ratings (`harness/calibrate.py`) |
-| `tests/` | Tests of the scoring library, the judge's offline parts and the skill tools |
+| `tests/` | Tests of the scoring library, the judge's offline parts, the rating app and the skill tools |
 | `spikes/phase0/` | Phase 0 feasibility spikes and findings |
 | `archive/2025-llms-txt/` | The 2025 Inspect eval of `llms.txt` and its write-ups |
 
