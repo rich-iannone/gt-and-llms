@@ -1,7 +1,7 @@
 # Provenance
 
-Who wrote what, and when (plan §4). Skill text is written by Rich without model assistance.
-Prompts, assertions and ground truths are human-authored or human-reviewed. Harness code can
+Who wrote what, and when (plan §4). Skill text is written by Rich without model assistance,
+except the `drafted` arm (below). Prompts, assertions and ground truths are human-authored or human-reviewed. Harness code can
 be model-assisted.
 
 ## Skills
@@ -9,6 +9,7 @@ be model-assisted.
 | Arm | Version (SHA + tree sha256) | Author | Date | Notes |
 |---|---|---|---|---|
 | rich | not yet frozen | Rich Iannone | | |
+| drafted | `arms/drafted/skill/` (uncommitted at sign-off; base 5eaa1d7); tree sha256 `3ef8ab84496b294e583c3c85f588f26a3cc048d91604c10de2fb832fdd7afd88` | Model-drafted (Claude Opus 5), reviewed by Rich (signed off 2026-11-30) | 2026-11-30 | **Exception to §4.1**, kept as its own arm so `rich` stays human-written. Drafted from the prose skill, Rich's January `feat-claude-skill` SKILL.md and dev-split evidence from `runs/pilot-20261116` only (GT API errors, L1/L2 misses, judge rationales, Rich's calibration notes); `corpus/test/` not read. Files: `SKILL.md`, plus on-demand `references/api.md` (methods by task) and `references/examples.md` (six complete scripts on made-up inline data; ASCII-only, since the agent's Python has an ASCII locale). Each API claim was run against the pinned GT and every example script renders; `check_skill.py`: 0 problems |
 | prose | HrudithL/gt-skill@d1ed4e6, `.claude/skills/great-tables/`; tree sha256 `978f0dd97f92f9eff94231c31bd0465a649b260531d37038f5a913fa63a5a2e9` | Hrudith L. (HrudithL/gt-skill) | 2026-08-14 (commit); ported 2026-11-16 | ported unchanged (`diff -r` against the source is clean); MIT licence in `arms/prose/LICENSE` |
 
 ## Corpus
