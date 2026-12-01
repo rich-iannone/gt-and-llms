@@ -1,0 +1,288 @@
+{
+  "meta": {
+    "run": "runs/pilot-20261116",
+    "kind": "pairwise",
+    "seed": 1,
+    "n": 46,
+    "sampled_at": "2026-11-17T13:02:56.453143+00:00",
+    "rubric_sha256": "789ad57a9e70820512414fe1cb6360b784035cbee84e497168243c9a175684d4"
+  },
+  "ids": {
+    "01": {
+      "A": "runs/pilot-20261116/prose/reactions_cyclic_alkenes/r1",
+      "B": "runs/pilot-20261116/baseline/reactions_cyclic_alkenes/r1",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/reactions_cyclic_alkenes/r1.json"
+    },
+    "02": {
+      "A": "runs/pilot-20261116/prose/metro_busiest_stations/r1",
+      "B": "runs/pilot-20261116/baseline/metro_busiest_stations/r1",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/metro_busiest_stations/r1.json"
+    },
+    "03": {
+      "A": "runs/pilot-20261116/baseline/gibraltar_weekly_summary/r2",
+      "B": "runs/pilot-20261116/prose/gibraltar_weekly_summary/r2",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/gibraltar_weekly_summary/r2.json"
+    },
+    "04": {
+      "A": "runs/pilot-20261116/prose/towny_density_quintiles/r1",
+      "B": "runs/pilot-20261116/baseline/towny_density_quintiles/r1",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/towny_density_quintiles/r1.json"
+    },
+    "05": {
+      "A": "runs/pilot-20261116/baseline/countrypops_g7_flags/r1",
+      "B": "runs/pilot-20261116/prose/countrypops_g7_flags/r1",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/countrypops_g7_flags/r1.json"
+    },
+    "06": {
+      "A": "runs/pilot-20261116/prose/towny_growth_trends/r1",
+      "B": "runs/pilot-20261116/baseline/towny_growth_trends/r1",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/towny_growth_trends/r1.json"
+    },
+    "07": {
+      "A": "runs/pilot-20261116/prose/nuclides_stable_isotopes/r2",
+      "B": "runs/pilot-20261116/baseline/nuclides_stable_isotopes/r2",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/nuclides_stable_isotopes/r2.json"
+    },
+    "08": {
+      "A": "runs/pilot-20261116/baseline/illness_lab_results/r1",
+      "B": "runs/pilot-20261116/prose/illness_lab_results/r1",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/illness_lab_results/r1.json"
+    },
+    "09": {
+      "A": "runs/pilot-20261116/baseline/pizzaplace_daypart_by_category/r2",
+      "B": "runs/pilot-20261116/prose/pizzaplace_daypart_by_category/r2",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/pizzaplace_daypart_by_category/r2.json"
+    },
+    "10": {
+      "A": "runs/pilot-20261116/baseline/gtcars_top10_by_country/r2",
+      "B": "runs/pilot-20261116/prose/gtcars_top10_by_country/r2",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/gtcars_top10_by_country/r2.json"
+    },
+    "11": {
+      "A": "runs/pilot-20261116/baseline/photolysis_inorganic/r2",
+      "B": "runs/pilot-20261116/prose/photolysis_inorganic/r2",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/photolysis_inorganic/r2.json"
+    },
+    "12": {
+      "A": "runs/pilot-20261116/baseline/sp500_quarterly_summaries/r1",
+      "B": "runs/pilot-20261116/prose/sp500_quarterly_summaries/r1",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/sp500_quarterly_summaries/r1.json"
+    },
+    "13": {
+      "A": "runs/pilot-20261116/baseline/tech_salaries/r2",
+      "B": "runs/pilot-20261116/prose/tech_salaries/r2",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/tech_salaries/r2.json"
+    },
+    "14": {
+      "A": "runs/pilot-20261116/prose/countrypops_fastest_growing/r1",
+      "B": "runs/pilot-20261116/baseline/countrypops_fastest_growing/r1",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/countrypops_fastest_growing/r1.json"
+    },
+    "15": {
+      "A": "runs/pilot-20261116/prose/towny_density_quintiles/r2",
+      "B": "runs/pilot-20261116/baseline/towny_density_quintiles/r2",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/towny_density_quintiles/r2.json"
+    },
+    "16": {
+      "A": "runs/pilot-20261116/prose/sp500_yearly_summary/r1",
+      "B": "runs/pilot-20261116/baseline/sp500_yearly_summary/r1",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/sp500_yearly_summary/r1.json"
+    },
+    "17": {
+      "A": "runs/pilot-20261116/prose/countrypops_decade_growth/r2",
+      "B": "runs/pilot-20261116/baseline/countrypops_decade_growth/r2",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/countrypops_decade_growth/r2.json"
+    },
+    "18": {
+      "A": "runs/pilot-20261116/prose/photolysis_inorganic/r1",
+      "B": "runs/pilot-20261116/baseline/photolysis_inorganic/r1",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/photolysis_inorganic/r1.json"
+    },
+    "19": {
+      "A": "runs/pilot-20261116/baseline/sza_noon_by_latitude/r2",
+      "B": "runs/pilot-20261116/prose/sza_noon_by_latitude/r2",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/sza_noon_by_latitude/r2.json"
+    },
+    "20": {
+      "A": "runs/pilot-20261116/prose/metro_busiest_stations/r2",
+      "B": "runs/pilot-20261116/baseline/metro_busiest_stations/r2",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/metro_busiest_stations/r2.json"
+    },
+    "21": {
+      "A": "runs/pilot-20261116/baseline/countrypops_g7_flags/r2",
+      "B": "runs/pilot-20261116/prose/countrypops_g7_flags/r2",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/countrypops_g7_flags/r2.json"
+    },
+    "22": {
+      "A": "runs/pilot-20261116/baseline/countrypops_most_populous_2021/r1",
+      "B": "runs/pilot-20261116/prose/countrypops_most_populous_2021/r1",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/countrypops_most_populous_2021/r1.json"
+    },
+    "23": {
+      "A": "runs/pilot-20261116/prose/exibble_german_locale/r2",
+      "B": "runs/pilot-20261116/baseline/exibble_german_locale/r2",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/exibble_german_locale/r2.json"
+    },
+    "24": {
+      "A": "runs/pilot-20261116/baseline/peeps_tallest/r1",
+      "B": "runs/pilot-20261116/prose/peeps_tallest/r1",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/peeps_tallest/r1.json"
+    },
+    "25": {
+      "A": "runs/pilot-20261116/prose/sp500_yearly_summary/r2",
+      "B": "runs/pilot-20261116/baseline/sp500_yearly_summary/r2",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/sp500_yearly_summary/r2.json"
+    },
+    "26": {
+      "A": "runs/pilot-20261116/prose/gibraltar_weekly_summary/r1",
+      "B": "runs/pilot-20261116/baseline/gibraltar_weekly_summary/r1",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/gibraltar_weekly_summary/r1.json"
+    },
+    "27": {
+      "A": "runs/pilot-20261116/baseline/api_latency/r2",
+      "B": "runs/pilot-20261116/prose/api_latency/r2",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/api_latency/r2.json"
+    },
+    "28": {
+      "A": "runs/pilot-20261116/prose/api_latency/r1",
+      "B": "runs/pilot-20261116/baseline/api_latency/r1",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/api_latency/r1.json"
+    },
+    "29": {
+      "A": "runs/pilot-20261116/prose/countrypops_fastest_growing/r2",
+      "B": "runs/pilot-20261116/baseline/countrypops_fastest_growing/r2",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/countrypops_fastest_growing/r2.json"
+    },
+    "30": {
+      "A": "runs/pilot-20261116/prose/sza_noon_by_latitude/r1",
+      "B": "runs/pilot-20261116/baseline/sza_noon_by_latitude/r1",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/sza_noon_by_latitude/r1.json"
+    },
+    "31": {
+      "A": "runs/pilot-20261116/prose/towny_growth_trends/r2",
+      "B": "runs/pilot-20261116/baseline/towny_growth_trends/r2",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/towny_growth_trends/r2.json"
+    },
+    "32": {
+      "A": "runs/pilot-20261116/prose/countrypops_most_populous_2021/r2",
+      "B": "runs/pilot-20261116/baseline/countrypops_most_populous_2021/r2",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/countrypops_most_populous_2021/r2.json"
+    },
+    "33": {
+      "A": "runs/pilot-20261116/baseline/gtcars_hp_price/r2",
+      "B": "runs/pilot-20261116/prose/gtcars_hp_price/r2",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/gtcars_hp_price/r2.json"
+    },
+    "34": {
+      "A": "runs/pilot-20261116/prose/pizzaplace_daypart_by_category/r1",
+      "B": "runs/pilot-20261116/baseline/pizzaplace_daypart_by_category/r1",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/pizzaplace_daypart_by_category/r1.json"
+    },
+    "35": {
+      "A": "runs/pilot-20261116/prose/films_by_decade/r2",
+      "B": "runs/pilot-20261116/baseline/films_by_decade/r2",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/films_by_decade/r2.json"
+    },
+    "36": {
+      "A": "runs/pilot-20261116/baseline/peeps_canada_directory/r1",
+      "B": "runs/pilot-20261116/prose/peeps_canada_directory/r1",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/peeps_canada_directory/r1.json"
+    },
+    "37": {
+      "A": "runs/pilot-20261116/baseline/peeps_tallest/r2",
+      "B": "runs/pilot-20261116/prose/peeps_tallest/r2",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/peeps_tallest/r2.json"
+    },
+    "38": {
+      "A": "runs/pilot-20261116/baseline/peeps_canada_directory/r2",
+      "B": "runs/pilot-20261116/prose/peeps_canada_directory/r2",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/peeps_canada_directory/r2.json"
+    },
+    "39": {
+      "A": "runs/pilot-20261116/baseline/sp500_quarterly_summaries/r2",
+      "B": "runs/pilot-20261116/prose/sp500_quarterly_summaries/r2",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/sp500_quarterly_summaries/r2.json"
+    },
+    "40": {
+      "A": "runs/pilot-20261116/baseline/countrypops_decade_growth/r1",
+      "B": "runs/pilot-20261116/prose/countrypops_decade_growth/r1",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/countrypops_decade_growth/r1.json"
+    },
+    "41": {
+      "A": "runs/pilot-20261116/prose/gtcars_hp_price/r1",
+      "B": "runs/pilot-20261116/baseline/gtcars_hp_price/r1",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/gtcars_hp_price/r1.json"
+    },
+    "42": {
+      "A": "runs/pilot-20261116/baseline/gtcars_top10_by_country/r1",
+      "B": "runs/pilot-20261116/prose/gtcars_top10_by_country/r1",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/gtcars_top10_by_country/r1.json"
+    },
+    "43": {
+      "A": "runs/pilot-20261116/baseline/illness_lab_results/r2",
+      "B": "runs/pilot-20261116/prose/illness_lab_results/r2",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/illness_lab_results/r2.json"
+    },
+    "44": {
+      "A": "runs/pilot-20261116/baseline/films_by_decade/r1",
+      "B": "runs/pilot-20261116/prose/films_by_decade/r1",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/films_by_decade/r1.json"
+    },
+    "45": {
+      "A": "runs/pilot-20261116/baseline/tech_salaries/r1",
+      "B": "runs/pilot-20261116/prose/tech_salaries/r1",
+      "arm_side": "B",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/tech_salaries/r1.json"
+    },
+    "46": {
+      "A": "runs/pilot-20261116/prose/nuclides_stable_isotopes/r1",
+      "B": "runs/pilot-20261116/baseline/nuclides_stable_isotopes/r1",
+      "arm_side": "A",
+      "judged": "runs/pilot-20261116/pairwise/prose-vs-baseline/nuclides_stable_isotopes/r1.json"
+    }
+  }
+}
