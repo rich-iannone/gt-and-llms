@@ -35,6 +35,7 @@ jobs:
           mkdir _site
           cp report/index.html _site/
           cp -r report/index_files _site/
+          cp -r report/figures _site/
 
       - uses: actions/upload-pages-artifact@v3
         with:
