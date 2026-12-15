@@ -37,6 +37,7 @@ truth still passes on the CSV as it is.
 | Item | Origin | Reviewed by Rich |
 |---|---|---|
 | `arms/base_prompt.md` | Model-drafted for the Phase 0 spike (2026-10-30), unchanged since | yes, 2026-11-05 ("The system prompt looks good") |
+| `arms/base_prompt_norender.md` (the ablation's prompt) | Model-drafted 2026-12-14 from `base_prompt.md`, with the render-helper sentences replaced by "Images can't be shown in this session." The harness also replaces any image in a tool result with a text note (`harness/trial.py`) | yes, 2026-12-14, as written |
 | Skill/docs wrapper sentences in `harness/arms.py` | Model-drafted, 2026-11-05 | yes, 2026-11-05 |
 | The judge's rubric and instructions (`judge/rubric.md`, `absolute.md`, `pairwise.md`) | Model-drafted 2026-11-05 from plan §6, with gt-skill's `runner/judge_rubric.py` as a reference for format. Frozen as reviewed: sha256 `rubric.md` `789ad57a9e70820512414fe1cb6360b784035cbee84e497168243c9a175684d4`, `absolute.md` `5e9a85c023685fdbe14b1c6e4cbd2d0321eda8a013f3d3c78b340eeac34d3d06`, `pairwise.md` `47164e47965353cc6fa2d5473dbc351bf6148eb327ecfc7e17932f4c7bb31552` | yes, 2026-11-30, unchanged (read in full; signed off after calibration, plan Phase 4) |
 
