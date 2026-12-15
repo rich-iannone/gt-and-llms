@@ -3,6 +3,8 @@ difference from the baseline, and convergence across repeats.
 
     uv run harness/summarize.py runs/<run-id>
     uv run harness/summarize.py runs/<run-id> --split dev
+    uv run harness/summarize.py runs/<run-id> --split test --vs rich        # vs another arm
+    uv run harness/summarize.py runs/<run-id> --split test --by difficulty  # or --by style
 
 Each prompt counts once: a metric is averaged over a prompt's repeats, then over prompts, and
 the CI resamples prompts. "vs baseline" is the mean difference over the prompts both arms ran,
@@ -25,7 +27,11 @@ share of pairs where the judge's two orders agreed. With two or more comparisons
 Bradley-Terry fit to all of them gives each arm's probability of beating the baseline, so arms
 never compared directly can be ranked too.
 
-Writes runs/<run-id>/summary.json. Trials without a score.json, scored with different intent
+--vs takes the differences from another arm (the ablation's rich_norender from rich, say). --by
+prints the tables once for each value of a corpus item's field (difficulty: easy, medium, hard;
+style: intent, spec), with intervals over that stratum's prompts only.
+
+Writes runs/<run-id>/summary.json (not with --vs or --by, which only print). Trials without a score.json, scored with different intent
 files or scoring code, or judged with different judge instructions, are reported.
 """
 
@@ -225,7 +231,8 @@ def bradley_terry(pairs: dict[str, list[dict]], seed: int = 0) -> dict | None:
     return out
 
 
-def summarize(trials: list[dict], seed: int = 0) -> dict:
+def summarize(trials: list[dict], seed: int = 0, ref: str = "baseline") -> dict:
+    """Each arm's metrics, and their differences from the `ref` arm (as vs_<ref>)."""
     rng = random.Random(seed)
     # arm -> prompt -> [trial metrics], and the structures for convergence
     by_arm: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
@@ -248,17 +255,17 @@ def summarize(trials: list[dict], seed: int = 0) -> dict:
         row: dict = {"trials": sum(len(v) for v in by_arm[arm].values())}
         for metric in METRICS:
             row[metric] = bootstrap(per_prompt(arm, metric), rng)
-            if arm != "baseline" and "baseline" in by_arm:
-                mine, base = per_prompt(arm, metric), per_prompt("baseline", metric)
+            if arm != ref and ref in by_arm:
+                mine, base = per_prompt(arm, metric), per_prompt(ref, metric)
                 diffs = {p: mine[p] - base[p] for p in mine.keys() & base.keys()}
-                row[metric]["vs_baseline"] = bootstrap(diffs, rng)
+                row[metric][f"vs_{ref}"] = bootstrap(diffs, rng)
         conv = {p: c for p, s in structures[arm].items() if (c := convergence(s)) is not None}
         row["convergence"] = bootstrap(conv, rng)
         out[arm] = row
     return out
 
 
-# How to show a metric and its difference from baseline
+# How to show a metric and its difference from the reference arm
 FORMATS = {
     "pct": (lambda x: f"{100 * x:.0f}%", lambda x: f"{100 * x:+.0f}"),
     "usd": (lambda x: f"${x:.3f}", lambda x: f"{x:+.3f}"),
@@ -267,51 +274,25 @@ FORMATS = {
 KIND = {"cost_usd": "usd", "judge": "grade"}
 
 
-def _fmt(cell: dict, kind: str) -> str:
+def _fmt(cell: dict, kind: str, ref: str = "baseline") -> str:
     if cell["mean"] is None:
         return "-"
     f, g = FORMATS[kind]
     text = f"{f(cell['mean'])} [{f(cell['ci'][0])}, {f(cell['ci'][1])}]"
-    if "vs_baseline" in cell and cell["vs_baseline"]["mean"] is not None:
-        d = cell["vs_baseline"]
+    if f"vs_{ref}" in cell and cell[f"vs_{ref}"]["mean"] is not None:
+        d = cell[f"vs_{ref}"]
         text += f" ({g(d['mean'])} [{g(d['ci'][0])}, {g(d['ci'][1])}])"
     return text
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("run_dir", type=Path)
-    parser.add_argument("--split", choices=["dev", "test", "unsplit"])
-    args = parser.parse_args()
-    trials, problems = load(args.run_dir, args.split)
-    summary = summarize(trials)
-    records = load_pairs(args.run_dir, args.split)
-    pairs, bt = pairwise(records), bradley_terry(records)
-    for comp, row in pairs.items():
-        if row["instructions"] > 1:
-            problems.append(
-                f"{comp}: pairs judged with {row['instructions']} different judge instructions"
-            )
-    (args.run_dir / "summary.json").write_text(
-        json.dumps(
-            {
-                "split": args.split,
-                "summary": summary,
-                "pairwise": pairs,
-                "bradley_terry": bt,
-                "problems": problems,
-            },
-            indent=2,
-        )
-    )
-
+def print_tables(summary: dict, pairs: dict, bt: dict | None, ref: str = "baseline") -> None:
     cols = [*METRICS, "convergence"]
     print("| arm | trials | " + " | ".join(cols) + " |")
     print("|---|---|" + "---|" * len(cols))
     for arm, row in summary.items():
-        cells = [_fmt(row[c], KIND.get(c, "pct")) for c in cols]
+        cells = [_fmt(row[c], KIND.get(c, "pct"), ref) for c in cols]
         print(f"| {arm} | {row['trials']} | " + " | ".join(cells) + " |")
-    print("\nMeans over prompts with 95% bootstrap CIs; (differences from baseline, in points).")
+    print(f"\nMeans over prompts with 95% bootstrap CIs; (differences from {ref}, in points).")
     if pairs:
         print("\n| comparison | pairs | win rate | orders agree |\n|---|---|---|---|")
         for comp, row in pairs.items():
@@ -319,12 +300,60 @@ def main() -> None:
             print(f"| {comp} | {row['pairs']} | {_fmt(row, 'pct')} | {agree} |")
         print("\nWin rate: the arm's, a tie counting half; 50% is no difference.")
     if bt:
-        ref = bt["reference"]
-        print(f"\n| arm | P(beats {ref}) |\n|---|---|")
+        bt_ref = bt["reference"]
+        print(f"\n| arm | P(beats {bt_ref}) |\n|---|---|")
         for arm, cell in bt["arms"].items():
-            if arm != ref:
+            if arm != bt_ref:
                 print(f"| {arm} | {_fmt(cell, 'pct')} |")
         print(f"\nBradley-Terry, fitted to all {len(pairs)} comparisons at once.")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("run_dir", type=Path)
+    parser.add_argument("--split", choices=["dev", "test", "unsplit"])
+    parser.add_argument("--vs", default="baseline", help="the arm differences are taken from")
+    parser.add_argument("--by", choices=["difficulty", "style"], help="one table per stratum")
+    args = parser.parse_args()
+    trials, problems = load(args.run_dir, args.split)
+    records = load_pairs(args.run_dir, args.split)
+    if args.by:
+        field = {
+            pid: corpus.load(pid).meta[args.by] for pid in {t["trial"]["prompt_id"] for t in trials}
+        }
+        for value in sorted(set(field.values())):
+            mine = [t for t in trials if field[t["trial"]["prompt_id"]] == value]
+            recs = {
+                c: [r for r in rs if field.get(r["prompt"]) == value] for c, rs in records.items()
+            }
+            n = sum(1 for v in field.values() if v == value)
+            print(f"## {args.by}: {value} ({n} prompts)\n")
+            print_tables(summarize(mine, ref=args.vs), pairwise(recs), bradley_terry(recs), args.vs)
+            print()
+        for p in problems:
+            print(f"warning: {p}")
+        return
+    summary = summarize(trials, ref=args.vs)
+    pairs, bt = pairwise(records), bradley_terry(records)
+    for comp, row in pairs.items():
+        if row["instructions"] > 1:
+            problems.append(
+                f"{comp}: pairs judged with {row['instructions']} different judge instructions"
+            )
+    if args.vs == "baseline":
+        (args.run_dir / "summary.json").write_text(
+            json.dumps(
+                {
+                    "split": args.split,
+                    "summary": summary,
+                    "pairwise": pairs,
+                    "bradley_terry": bt,
+                    "problems": problems,
+                },
+                indent=2,
+            )
+        )
+    print_tables(summary, pairs, bt, args.vs)
     for p in problems:
         print(f"warning: {p}")
 
