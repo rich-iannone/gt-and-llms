@@ -99,7 +99,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#development-history" id="toc-development-history" class="nav-link" data-scroll-target="#development-history"><span class="header-section-number">8</span> Development history</a></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results"><span class="header-section-number">9</span> Results</a>
   <ul class="collapse">
-  <li><a href="#ablation-no-visual-feedback" id="toc-ablation-no-visual-feedback" class="nav-link" data-scroll-target="#ablation-no-visual-feedback"><span class="header-section-number">9.1</span> Ablation: no visual feedback</a></li>
+  <li><a href="#pairwise-comparisons" id="toc-pairwise-comparisons" class="nav-link" data-scroll-target="#pairwise-comparisons"><span class="header-section-number">9.1</span> Pairwise comparisons</a></li>
+  <li><a href="#by-difficulty-and-prompt-style" id="toc-by-difficulty-and-prompt-style" class="nav-link" data-scroll-target="#by-difficulty-and-prompt-style"><span class="header-section-number">9.2</span> By difficulty and prompt style</a></li>
+  <li><a href="#gt-api-errors-by-kind" id="toc-gt-api-errors-by-kind" class="nav-link" data-scroll-target="#gt-api-errors-by-kind"><span class="header-section-number">9.3</span> GT API errors by kind</a></li>
+  <li><a href="#convergence" id="toc-convergence" class="nav-link" data-scroll-target="#convergence"><span class="header-section-number">9.4</span> Convergence</a></li>
+  <li><a href="#the-same-prompt-across-arms" id="toc-the-same-prompt-across-arms" class="nav-link" data-scroll-target="#the-same-prompt-across-arms"><span class="header-section-number">9.5</span> The same prompt across arms</a></li>
+  <li><a href="#ablation-no-visual-feedback" id="toc-ablation-no-visual-feedback" class="nav-link" data-scroll-target="#ablation-no-visual-feedback"><span class="header-section-number">9.6</span> Ablation: no visual feedback</a></li>
   </ul></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations"><span class="header-section-number">10</span> Limitations</a></li>
   <li><a href="#reproducing" id="toc-reproducing" class="nav-link" data-scroll-target="#reproducing"><span class="header-section-number">11</span> Reproducing</a></li>
@@ -151,25 +156,12 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Draft.</strong> The methods sections are complete as of 2026-12-01. The summary gives interim results from the dev split; results and discussion wait for the final run on the test split (plan Phase 8). Placeholders are marked <strong>[TBD]</strong>.</p>
+<p><strong>Draft.</strong> Results are from the final run on the test split (<code>final-20261214</code>, 2026-12-14). Placeholders are marked <strong>[TBD]</strong>.</p>
 </div>
 </div>
 <section id="summary" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="summary"><span class="header-section-number">1</span> Summary</h2>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Warning
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><strong>Interim summary, from the dev split.</strong> The skill was revised on these prompts, so the numbers below are likely to overstate its effect. The final run on the held-out test split will replace them.</p>
-</div>
-</div>
-<p>We asked whether a skill (a short guide to the Great Tables API and to table design, with reference files) helps Sonnet 5 build tables that do what a request asked. We compared it with no help at all (<code>baseline</code>), with GT’s <code>llms.txt</code>, and with two other skills. On the 24 dev prompts (2 repeats each), the skill that ships in Great Tables (<code>rich</code>) passed every intent check in 94% of trials against 81% for <code>baseline</code> (+12 points [+4, +23]). Its displayed values matched the reference computation about as often (84% vs 82%, +2 [−6, +10]). Its tables won 58% [47%, 68%] of blind pairwise comparisons with <code>baseline</code>‘s. Its GT API error rate was 8% vs 12% (−4 [−15, +6]). It cost $0.068 per trial against $0.051 (+$0.018 [+$0.006, +$0.031]). So the skill mainly helps the agent get the requested structure and formatting right, at about a third more cost per trial. The tables’ data and the judge’s grades barely change. The skill is already in Great Tables (<code>skills/great-tables/</code>); the test-split run decides whether this report recommends it.</p>
+<p>We asked whether a skill (a short guide to the Great Tables API and to table design, with reference files) helps Sonnet 5 build tables that do what a request asked. We compared it with no help at all (<code>baseline</code>), with GT’s <code>llms.txt</code>, and with two other skills. On the 12 held-out test prompts (5 repeats each), the skill that ships in Great Tables (<code>rich</code>) made no GT API errors in 60 trials, against 13% of trials for <code>baseline</code> (−13 points [−27, −3]). Its tables won 65% [53%, 75%] of blind pairwise comparisons with <code>baseline</code>’s. They passed every intent check in 95% of trials against 90% (+5 [−3, +17]), and their displayed values matched the reference computation in 87% against 81% (+6 [+0, +15]). The judge’s grades barely differ (4.83 vs 4.80). The skill cost $0.060 per trial against $0.039 (+$0.021 [+$0.009, +$0.038]), about half as much again. So the skill’s clearest effect is that the agent uses GT’s API correctly the first time, and its tables are preferred more often than not. The other changes point the same way but are within the noise of 12 prompts. The model-drafted skill (<code>drafted</code>) did as well: <code>rich</code> against <code>drafted</code> was an even 50% [40%, 60%]. GT’s <code>llms.txt</code> barely helped, and the <code>prose</code> skill cost seven times as much as <code>baseline</code> for no clear gain. Taking away the agent’s view of its rendered table didn’t hurt <code>rich</code> at all. These results support keeping the skill in Great Tables (<code>skills/great-tables/</code>).</p>
 </section>
 <section id="the-question" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="the-question"><span class="header-section-number">2</span> The question</h2>
@@ -197,7 +189,7 @@ Warning
 </tr>
 <tr class="even">
 <td><code>llms_txt</code></td>
-<td>GT’s <code>llms.txt</code>, as great-docs builds it, inside a <code>&lt;docs&gt;</code> block. It’s an index of links to reference pages, which the agent can’t follow (the sandbox has no network), so this arm measures the docs file as shipped</td>
+<td>GT’s <code>llms.txt</code>, as great-docs builds it at the pinned GT (the docs site’s own copy), inside a <code>&lt;docs&gt;</code> block. It’s an index of links to reference pages, which the agent can’t follow (the sandbox has no network), so this arm measures the docs file as shipped</td>
 </tr>
 <tr class="odd">
 <td><code>prose</code></td>
@@ -423,29 +415,457 @@ Warning
 </tr>
 </tbody>
 </table>
-<p>Dev runs keep the environment they started with so that their arms stay comparable. For the final run, the agent’s Python gets <code>PYTHONUTF8=1</code>: under dev conditions its locale is ASCII, so <code>exec(open("table.py").read())</code> failed on any non-ASCII character (in all 48 dev <code>prose</code> trials, and in about 15 each of <code>baseline</code> and <code>llms_txt</code>).</p>
+<p>Dev runs keep the environment they started with so that their arms stay comparable. For the final run, the agent’s Python gets <code>LANG=en_US.UTF-8</code>: under dev conditions its locale is ASCII, so <code>exec(open("table.py").read())</code> failed on any non-ASCII character (in all 48 dev <code>prose</code> trials, and in about 15 each of <code>baseline</code> and <code>llms_txt</code>). <code>harness/prepare.py</code> now checks this before every run.</p>
 </section>
 <section id="results" class="level2" data-number="9">
 <h2 data-number="9" class="anchored" data-anchor-id="results"><span class="header-section-number">9</span> Results</h2>
-<p><strong>[TBD]</strong> From the final run: all five arms × 12 test prompts × 5 repeats, plus the ablation below.</p>
+<p>The final run (<code>final-20261214</code>, 2026-12-14) had all five arms on the 12 test prompts with 5 repeats each, plus the ablation below: 420 trials. Every trial ran, and the clean re-run rendered every <code>table.py</code>. The judge graded all 420 tables, and judged 60 pairs (12 prompts × 5 repeats) for each of six comparisons. The run cost $78.64: $34.83 for the trials, $15.27 for the absolute judge and $28.53 for the pairwise judge. The records are in <code>results/final-20261214/</code>.</p>
+<p>Each metric is averaged over a prompt’s repeats and then over prompts, and the intervals are 95% bootstrap intervals over prompts. L1 is reported as the share of trials that passed every intent check (“all-pass”).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Arm</th>
+<th>L1 all-pass</th>
+<th>L2 data</th>
+<th>GT API errors</th>
+<th>Judge (1–5)</th>
+<th>Win rate vs <code>baseline</code></th>
+<th>Cost per trial</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>baseline</code></td>
+<td>90% [73%, 100%]</td>
+<td>81% [67%, 93%]</td>
+<td>13% [3%, 27%]</td>
+<td>4.80 [4.68, 4.89]</td>
+<td>—</td>
+<td>$0.039 [$0.031, $0.047]</td>
+</tr>
+<tr class="even">
+<td><code>llms_txt</code></td>
+<td>92% [80%, 100%]</td>
+<td>84% [72%, 94%]</td>
+<td>13% [2%, 28%]</td>
+<td>4.79 [4.70, 4.88]</td>
+<td>56% [49%, 63%]</td>
+<td>$0.053 [$0.045, $0.062]</td>
+</tr>
+<tr class="odd">
+<td><code>prose</code></td>
+<td>83% [63%, 100%]</td>
+<td>91% [82%, 98%]</td>
+<td>15% [3%, 28%]</td>
+<td>4.84 [4.80, 4.87]</td>
+<td>58% [47%, 68%]</td>
+<td>$0.271 [$0.233, $0.312]</td>
+</tr>
+<tr class="even">
+<td><code>drafted</code></td>
+<td>90% [77%, 100%]</td>
+<td>83% [70%, 94%]</td>
+<td>3% [0%, 8%]</td>
+<td>4.82 [4.74, 4.89]</td>
+<td>72% [60%, 82%]</td>
+<td>$0.051 [$0.039, $0.065]</td>
+</tr>
+<tr class="odd">
+<td><code>rich</code></td>
+<td>95% [87%, 100%]</td>
+<td>87% [78%, 95%]</td>
+<td>0% [0%, 0%]</td>
+<td>4.83 [4.76, 4.89]</td>
+<td>65% [53%, 75%]</td>
+<td>$0.060 [$0.042, $0.084]</td>
+</tr>
+</tbody>
+</table>
+<p>Differences from <code>baseline</code>, in points, over the prompts both arms ran (paired bootstrap):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Arm</th>
+<th>L1 all-pass</th>
+<th>L2 data</th>
+<th>GT API errors</th>
+<th>Judge</th>
+<th>Cost per trial</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>llms_txt</code></td>
+<td>+2 [−8, +12]</td>
+<td>+3 [−1, +8]</td>
+<td>+0 [−7, +7]</td>
+<td>−0.01 [−0.03, +0.02]</td>
+<td>+$0.014 [+$0.009, +$0.017]</td>
+</tr>
+<tr class="even">
+<td><code>prose</code></td>
+<td>−7 [−32, +17]</td>
+<td>+10 [−0, +25]</td>
+<td>+2 [−12, +17]</td>
+<td>+0.04 [−0.05, +0.13]</td>
+<td>+$0.233 [+$0.200, +$0.271]</td>
+</tr>
+<tr class="odd">
+<td><code>drafted</code></td>
+<td>+0 [−5, +5]</td>
+<td>+2 [−0, +6]</td>
+<td>−10 [−22, −2]</td>
+<td>+0.02 [−0.05, +0.10]</td>
+<td>+$0.012 [+$0.005, +$0.021]</td>
+</tr>
+<tr class="even">
+<td><code>rich</code></td>
+<td>+5 [−3, +17]</td>
+<td>+6 [+0, +15]</td>
+<td>−13 [−27, −3]</td>
+<td>+0.03 [−0.05, +0.11]</td>
+<td>+$0.021 [+$0.009, +$0.038]</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li>Headline table: per arm, L0, L1, L2, judge grade, win rate vs <code>baseline</code>, GT API error rate, cost per trial, with intervals.</li>
-<li>Pairwise: win rates for each skill arm against <code>baseline</code>, and <code>rich</code> against <code>prose</code> and <code>drafted</code>; Bradley-Terry scores.</li>
-<li>Results by difficulty and by prompt style.</li>
-<li>GT API errors by kind, per arm.</li>
-<li>Convergence across repeats.</li>
-<li>A contact sheet of the same prompt across arms.</li>
+<li><strong>GT API errors</strong> are where the written skills differ most clearly from <code>baseline</code>. <code>rich</code> had none in 60 trials and <code>drafted</code> had 2, against 8 for <code>baseline</code>. <code>llms_txt</code> (8) and <code>prose</code> (9) made as many as <code>baseline</code>.</li>
+<li><strong>Intent checks</strong> are near their ceiling on the test split: <code>baseline</code> already passes every check in 90% of trials, so L1 separates the arms less than it did on dev (81%).</li>
+<li><strong><code>prose</code></strong> has the best L2 (91%) but the lowest L1 all-pass (83%). All 10 of its trials that missed a check were on the 3 spec-style prompts; on <code>github_repos</code> it didn’t color the last-commit column by age in any of its 5 trials. It also took 19 tool calls per trial, against 5 to 7 for the other arms, which is most of its cost.</li>
+<li><strong>The judge</strong> is at its ceiling (4.79 to 4.84 for the five arms), as in calibration, so its grades separate nothing. The deterministic layers carry the comparison.</li>
 </ul>
-<section id="ablation-no-visual-feedback" class="level3" data-number="9.1">
-<h3 data-number="9.1" class="anchored" data-anchor-id="ablation-no-visual-feedback"><span class="header-section-number">9.1</span> Ablation: no visual feedback</h3>
-<p><strong>[TBD]</strong> The same trials with the render helper turned off, to measure how much of each arm’s result comes from seeing and fixing its own table.</p>
+<p><strong>On dev and test.</strong> The skill was revised on the dev prompts, so dev results were expected to overstate it. They didn’t, overall: on test, <code>rich</code>’s L1 all-pass gain is smaller (+5 vs +12 on dev), but its L2 gain (+6 vs +2), pairwise win rate (65% vs 58%) and drop in GT API errors (−13 vs −4) are all larger.</p>
+<p><strong>Reading the reference file.</strong> The agent opened <code>references/api.md</code> in 36 of 60 <code>rich</code> trials (26 of 48 on dev), and a <code>drafted</code> reference file in 20 of 60.</p>
+<section id="pairwise-comparisons" class="level3" data-number="9.1">
+<h3 data-number="9.1" class="anchored" data-anchor-id="pairwise-comparisons"><span class="header-section-number">9.1</span> Pairwise comparisons</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Comparison</th>
+<th>Pairs</th>
+<th>Win rate</th>
+<th>The judge’s two orders agree</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>llms_txt</code> vs <code>baseline</code></td>
+<td>60</td>
+<td>56% [49%, 63%]</td>
+<td>77%</td>
+</tr>
+<tr class="even">
+<td><code>prose</code> vs <code>baseline</code></td>
+<td>60</td>
+<td>58% [47%, 68%]</td>
+<td>78%</td>
+</tr>
+<tr class="odd">
+<td><code>drafted</code> vs <code>baseline</code></td>
+<td>60</td>
+<td>72% [60%, 82%]</td>
+<td>78%</td>
+</tr>
+<tr class="even">
+<td><code>rich</code> vs <code>baseline</code></td>
+<td>60</td>
+<td>65% [53%, 75%]</td>
+<td>77%</td>
+</tr>
+<tr class="odd">
+<td><code>rich</code> vs <code>drafted</code></td>
+<td>60</td>
+<td>50% [40%, 60%]</td>
+<td>75%</td>
+</tr>
+<tr class="even">
+<td><code>rich</code> vs <code>prose</code></td>
+<td>60</td>
+<td>54% [43%, 65%]</td>
+<td>72%</td>
+</tr>
+</tbody>
+</table>
+<p>A tie counts as half a win; 50% is no difference. A Bradley-Terry fit to all six comparisons gives each arm’s probability of beating <code>baseline</code>: <code>drafted</code> 68% [58%, 78%], <code>rich</code> 66% [55%, 75%], <code>prose</code> 60% [49%, 71%] and <code>llms_txt</code> 56% [49%, 63%]. The two written skills can’t be told apart, and both are ahead of <code>prose</code> and <code>llms_txt</code>.</p>
+</section>
+<section id="by-difficulty-and-prompt-style" class="level3" data-number="9.2">
+<h3 data-number="9.2" class="anchored" data-anchor-id="by-difficulty-and-prompt-style"><span class="header-section-number">9.2</span> By difficulty and prompt style</h3>
+<p>The test split has 4 prompts at each difficulty and 9 intent-style and 3 spec-style prompts, so these are indications only. Win rates are against <code>baseline</code>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stratum</th>
+<th>Prompts</th>
+<th><code>rich</code> win rate</th>
+<th><code>drafted</code></th>
+<th><code>prose</code></th>
+<th><code>llms_txt</code></th>
+<th><code>rich</code> L1 all-pass (<code>baseline</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Easy</td>
+<td>4</td>
+<td>55% [31%, 76%]</td>
+<td>66%</td>
+<td>61%</td>
+<td>64%</td>
+<td>100% (95%)</td>
+</tr>
+<tr class="even">
+<td>Medium</td>
+<td>4</td>
+<td>65% [50%, 80%]</td>
+<td>71%</td>
+<td>42%</td>
+<td>49%</td>
+<td>95% (100%)</td>
+</tr>
+<tr class="odd">
+<td>Hard</td>
+<td>4</td>
+<td>75% [62%, 88%]</td>
+<td>79%</td>
+<td>69%</td>
+<td>56%</td>
+<td>90% (75%)</td>
+</tr>
+<tr class="even">
+<td>Intent-style</td>
+<td>9</td>
+<td>63% [49%, 76%]</td>
+<td>66%</td>
+<td>53%</td>
+<td>57%</td>
+<td>96% (89%)</td>
+</tr>
+<tr class="odd">
+<td>Spec-style</td>
+<td>3</td>
+<td>70% [50%, 80%]</td>
+<td>90%</td>
+<td>72%</td>
+<td>53%</td>
+<td>93% (93%)</td>
+</tr>
+</tbody>
+</table>
+<p>The written skills help more as prompts get harder: <code>rich</code> wins 55% of easy pairs and 75% of hard ones, and its L1 all-pass gain is +15 points on hard prompts. On spec-style prompts, <code>prose</code> passed every intent check in only 33% of trials (<code>baseline</code> 93%).</p>
+</section>
+<section id="gt-api-errors-by-kind" class="level3" data-number="9.3">
+<h3 data-number="9.3" class="anchored" data-anchor-id="gt-api-errors-by-kind"><span class="header-section-number">9.3</span> GT API errors by kind</h3>
+<p>Counts are trials (an error a trial hit several times counts once).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Trials</th>
+<th>Arms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NotImplementedError: Currently, rows can only be selected using these approaches:</code></td>
+<td>14</td>
+<td><code>llms_txt</code> 6, <code>baseline_norender</code> 4, <code>baseline</code> 3, <code>rich_norender</code> 1</td>
+</tr>
+<tr class="even">
+<td><code>NotImplementedError: Currently, fmt_nanoplot() only supports a single column name as a string.</code></td>
+<td>6</td>
+<td><code>prose</code> 6</td>
+</tr>
+<tr class="odd">
+<td><code>TypeError: fmt_number() got an unexpected keyword argument 'suffix'</code></td>
+<td>5</td>
+<td><code>baseline</code> 2, <code>baseline_norender</code> 1, <code>drafted</code> 1, <code>llms_txt</code> 1</td>
+</tr>
+<tr class="even">
+<td><code>ValueError: Result must be a pandas Series. Received &lt;class 'numpy.ndarray'&gt;</code></td>
+<td>3</td>
+<td><code>baseline</code> 2, <code>baseline_norender</code> 1</td>
+</tr>
+<tr class="odd">
+<td><code>NotImplementedError: Currently, grand_summary_rows() does not support column selection.</code></td>
+<td>2</td>
+<td><code>llms_txt</code> 2</td>
+</tr>
+<tr class="even">
+<td>Eight others, one or two trials each</td>
+<td>9</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Neither <code>rich</code> nor <code>drafted</code> hit the most common error, selecting rows in a way GT doesn’t support; both skills list what <code>rows=</code> accepts. <code>prose</code>’s errors are mostly from passing several columns to <code>fmt_nanoplot()</code>.</p>
+</section>
+<section id="convergence" class="level3" data-number="9.4">
+<h3 data-number="9.4" class="anchored" data-anchor-id="convergence"><span class="header-section-number">9.4</span> Convergence</h3>
+<p>Repeats of the same prompt agreed on 69% to 73% of structure fields (stub, groups, spanners, formats, visible columns) in every arm. No arm makes the agent’s tables more alike from one repeat to the next.</p>
+</section>
+<section id="the-same-prompt-across-arms" class="level3" data-number="9.5">
+<h3 data-number="9.5" class="anchored" data-anchor-id="the-same-prompt-across-arms"><span class="header-section-number">9.5</span> The same prompt across arms</h3>
+<p>The first repeat of <code>github_repos</code> (a hard, spec-style prompt from the 2025 evaluation), chosen as the first hard test prompt by name rather than for how it came out.</p>
+<div class="quarto-layout-panel" data-layout-ncol="1">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/github_repos-r1-baseline.png" class="img-fluid figure-img"></p>
+<figcaption><code>baseline</code></figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/github_repos-r1-llms_txt.png" class="img-fluid figure-img"></p>
+<figcaption><code>llms_txt</code></figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/github_repos-r1-prose.png" class="img-fluid figure-img"></p>
+<figcaption><code>prose</code></figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/github_repos-r1-drafted.png" class="img-fluid figure-img"></p>
+<figcaption><code>drafted</code></figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/github_repos-r1-rich.png" class="img-fluid figure-img"></p>
+<figcaption><code>rich</code></figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="ablation-no-visual-feedback" class="level3" data-number="9.6">
+<h3 data-number="9.6" class="anchored" data-anchor-id="ablation-no-visual-feedback"><span class="header-section-number">9.6</span> Ablation: no visual feedback</h3>
+<p>To measure how much of a result comes from the agent seeing and fixing its own table, <code>baseline</code> and <code>rich</code> are also run without visual feedback (<code>baseline_norender</code>, <code>rich_norender</code>) on the same test prompts and repeats. Their system prompt has no render helper and says that images can’t be shown. Since the agent could still display the PNG another way (Console returns any pyplot figure as an image), the harness replaces every image in a tool result with a text note; each trial records how many it withheld. The skill’s text is unchanged, including its advice to look at the render.</p>
+<p>Each arm without visual feedback is compared with the same arm with it (paired over prompts):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><code>baseline_norender</code></th>
+<th>vs <code>baseline</code></th>
+<th><code>rich_norender</code></th>
+<th>vs <code>rich</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>L1 all-pass</td>
+<td>83% [65%, 97%]</td>
+<td>−7 [−18, +0]</td>
+<td>100% [100%, 100%]</td>
+<td>+5 [+0, +13]</td>
+</tr>
+<tr class="even">
+<td>L2 data</td>
+<td>80% [63%, 92%]</td>
+<td>−1 [−5, +2]</td>
+<td>90% [82%, 97%]</td>
+<td>+2 [−2, +10]</td>
+</tr>
+<tr class="odd">
+<td>GT API errors</td>
+<td>10% [0%, 25%]</td>
+<td>−3 [−8, +0]</td>
+<td>3% [0%, 8%]</td>
+<td>+3 [+0, +8]</td>
+</tr>
+<tr class="even">
+<td>Judge (1–5)</td>
+<td>4.72 [4.61, 4.82]</td>
+<td>−0.08 [−0.16, −0.01]</td>
+<td>4.85 [4.78, 4.90]</td>
+<td>+0.02 [−0.05, +0.11]</td>
+</tr>
+<tr class="odd">
+<td>Cost per trial</td>
+<td>$0.039 [$0.030, $0.048]</td>
+<td>−$0.000 [−$0.005, +$0.004]</td>
+<td>$0.068 [$0.046, $0.096]</td>
+<td>+$0.007 [+$0.001, +$0.015]</td>
+</tr>
+<tr class="even">
+<td>Tool calls per trial</td>
+<td>5.8</td>
+<td>(5.4)</td>
+<td>8.3</td>
+<td>(6.9)</td>
+</tr>
+</tbody>
+</table>
+<p>Seeing the render didn’t help <code>rich</code>. Without it, <code>rich_norender</code> passed every intent check in all 60 trials, at about one more tool call and $0.007 more per trial. <code>baseline</code> lost a little without it: its judge grade fell by 0.08 [0.01, 0.16], and its L1 all-pass fell by 7 points, mostly on spec-style prompts (67% vs 93%). So visual feedback appears to stand in, in part, for guidance that a skill already gives; with the skill, the agent gets the table right without looking at it. The agent tried to show an image in only 2 of the 120 trials without visual feedback, and opened <code>references/api.md</code> in 38 of 60 <code>rich_norender</code> trials (36 of 60 for <code>rich</code>).</p>
 </section>
 </section>
 <section id="limitations" class="level2" data-number="10">
 <h2 data-number="10" class="anchored" data-anchor-id="limitations"><span class="header-section-number">10</span> Limitations</h2>
 <ul>
 <li><strong>Small corpus.</strong> Twelve test prompts give wide intervals; the bootstrap is over prompts, not trials, so the repeats don’t narrow it.</li>
+<li><strong>Ceilings.</strong> <code>baseline</code> already passes every intent check in 90% of test trials, and the judge gives nearly every table a 5 on most criteria, so neither leaves much room to show a gain. Harder prompts, or checks for more of what a prompt implies, would separate the arms more.</li>
 <li><strong>Weak judge agreement</strong> (see calibration). The judge metrics are reported, but the deterministic layers (L1, L2, GT API errors) carry more weight.</li>
+<li><strong>The ablation covers two arms.</strong> Whether visual feedback matters for <code>prose</code>, <code>drafted</code> or <code>llms_txt</code> wasn’t measured.</li>
 <li><strong>One writer model.</strong> Whether a skill helps a weaker model more is left open (a Haiku 4.5 run is cheap to add).</li>
 <li><strong>Skill delivery.</strong> The skill is injected into the system prompt rather than loaded by Claude Code, so the results don’t cover whether an agent would choose to load it.</li>
 <li><strong>Authorship.</strong> Both written skills are model-assisted, and the shipped skill’s author is also the evaluator, mitigated by the held-out test split and the frozen rubric.</li>
@@ -454,11 +874,18 @@ Warning
 </section>
 <section id="reproducing" class="level2" data-number="11">
 <h2 data-number="11" class="anchored" data-anchor-id="reproducing"><span class="header-section-number">11</span> Reproducing</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.run <span class="at">--arm</span> rich <span class="at">--prompt</span> test <span class="at">--repeats</span> 5 <span class="at">--run-id</span> final</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.score_trials runs/final</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.judge absolute runs/final</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.judge pairwise runs/final <span class="at">--arm</span> rich <span class="at">--vs</span> baseline</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.summarize runs/final</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The final run, for each arm (<code>baseline</code>, <code>llms_txt</code>, <code>prose</code>, <code>drafted</code>, <code>rich</code>, <code>baseline_norender</code>, <code>rich_norender</code>), after <code>harness/prepare.py</code> passes its sandbox checks:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.prepare</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.run <span class="at">--arm</span> rich <span class="at">--prompt</span> test <span class="at">--repeats</span> 5 <span class="at">--run-id</span> final-20261214</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.score_trials runs/final-20261214</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.judge absolute runs/final-20261214</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.judge pairwise runs/final-20261214 <span class="at">--arm</span> rich <span class="at">--vs</span> baseline</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.summarize runs/final-20261214 <span class="at">--split</span> test</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.summarize runs/final-20261214 <span class="at">--split</span> test <span class="at">--vs</span> rich   <span class="co"># the ablation</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.summarize runs/final-20261214 <span class="at">--split</span> test <span class="at">--by</span> difficulty</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.api_errors runs/final-20261214 <span class="at">--split</span> test</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> harness.snapshot runs/final-20261214 <span class="at">--split</span> test</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The pairwise comparisons are <code>llms_txt</code>, <code>prose</code>, <code>drafted</code> and <code>rich</code> against <code>baseline</code>, and <code>rich</code> against <code>drafted</code> and <code>prose</code>. <code>results/final-20261214/</code> has every trial’s record, score and grades (<code>results.jsonl</code>), every pairwise verdict (<code>pairwise.jsonl</code>), the summary tables and the run’s provenance.</p>
 </section>
 <section id="acknowledgments" class="level2" data-number="12">
 <h2 data-number="12" class="anchored" data-anchor-id="acknowledgments"><span class="header-section-number">12</span> Acknowledgments</h2>
