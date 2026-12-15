@@ -20,15 +20,20 @@ class Arm:
     description: str
     system_prompt: str
     skill_dir: Path | None
+    # False for the ablation: images in tool results are replaced (harness/trial.py)
+    render: bool = True
 
     @property
     def hash(self) -> str:
-        """Hash of everything the arm gives the model: system prompt plus the skill tree."""
+        """Hash of everything the arm gives the model: system prompt plus the skill tree (and,
+        for the ablation, that renders are withheld)."""
         h = hashlib.sha256(self.system_prompt.encode())
         if self.skill_dir:
             for path in sorted(p for p in self.skill_dir.rglob("*") if p.is_file()):
                 h.update(path.relative_to(self.skill_dir).as_posix().encode())
                 h.update(path.read_bytes())
+        if not self.render:
+            h.update(b"render: false")
         return h.hexdigest()
 
     def populate(self, workspace: Path) -> None:
@@ -47,7 +52,8 @@ def load(name: str) -> Arm:
     if name not in arms:
         raise SystemExit(f"unknown arm {name!r}; arms.yaml defines {', '.join(arms)}")
     spec = arms[name] or {}
-    system_prompt = (ARMS / "base_prompt.md").read_text()
+    render = spec.get("render", True)
+    system_prompt = (ARMS / ("base_prompt.md" if render else "base_prompt_norender.md")).read_text()
     skill_dir = None
 
     if "context" in spec:
@@ -61,4 +67,4 @@ def load(name: str) -> Arm:
             "are in `skill/` in the working directory.\n"
             f'<skill name="{name}">\n{body.strip()}\n</skill>\n'
         )
-    return Arm(name, spec.get("description", ""), system_prompt, skill_dir)
+    return Arm(name, spec.get("description", ""), system_prompt, skill_dir, render)
