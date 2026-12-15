@@ -4,6 +4,9 @@
 #   skill:   a skill directory. SKILL.md's body (frontmatter stripped) is appended inside a
 #            <skill> block, and the directory is copied to skill/ in the workspace so the agent
 #            can read references/ through Console (plan D2).
+#   render: false, for the no-visual-feedback ablation (plan D3). The arm uses
+#            arms/base_prompt_norender.md, which has no render helper, and the harness replaces
+#            any image in a tool result with a text note, so the agent can't see its table.
 # Paths are relative to the repo root. An arm whose files don't exist yet can't be run.
 
 baseline:
@@ -11,8 +14,10 @@ baseline:
 
 llms_txt:
   description: Great Tables llms.txt in context
-  # Snapshot taken from the GT version pinned in console/agent-env: great-docs/llms.txt as
-  # great-docs builds it at 9516ea8 (2026-11-16), unedited. It's an index of links to the
+  # Snapshot taken from the GT version pinned in console/agent-env: llms.txt as the docs CI
+  # built and deployed it at 4a08253 (posit-dev/great-tables gh-pages f37363fd6, 2026-12-01),
+  # unedited. Taken 2026-12-14 for the final run; dev runs used the 9516ea8 build (gh-pages
+  # 489b1555f), which lacked the one-line descriptions of each reference page. It's an index of links to the
   # reference pages, which the agent can't follow (the sandbox has no network), so this arm
   # measures the docs as shipped rather than their full content.
   context: arms/llms_txt/llms.txt
@@ -34,3 +39,13 @@ drafted:
   # feat-claude-skill SKILL.md and the dev pilot (runs/pilot-20261116, dev split only: GT API
   # errors, L1/L2 misses, judge rationales, Rich's calibration notes). Never from corpus/test/.
   skill: arms/drafted/skill
+
+# The ablation (plan D3; Rich chose these two arms, 2026-12-14)
+baseline_norender:
+  description: Base prompt only, without visual feedback
+  render: false
+
+rich_norender:
+  description: Rich's skill, without visual feedback
+  skill: arms/rich/skill
+  render: false
