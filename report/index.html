@@ -400,7 +400,13 @@ Note
 <td><code>dev-20261201</code></td>
 <td>baseline, rich</td>
 <td>4a08253</td>
-<td><strong>[TBD]</strong></td>
+<td><code>rich</code> passed every L1 check in 90% of trials vs 81% (+8 [+2, +17]); L2 85% vs 82%; pairwise 53% [42%, 64%]; GT API error rate 10% vs 12%. The agent opened <code>references/api.md</code> in 15 of 48 trials, 6 of them reading only its first 3,000 characters</td>
+</tr>
+<tr class="odd">
+<td><code>dev-20261202</code></td>
+<td>rich (revised, 8ae30f8); baseline from <code>dev-20261201</code></td>
+<td>4a08253</td>
+<td>L1 all-pass 94% vs 81% (+12 [+4, +23]); L2 84% vs 82%; judge 4.85 vs 4.75; pairwise 58% [47%, 68%]; GT API error rate 8% vs 12%. The agent opened <code>references/api.md</code> in 26 of 48 trials and read it whole in 16</td>
 </tr>
 </tbody>
 </table>
