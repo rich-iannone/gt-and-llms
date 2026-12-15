@@ -21,6 +21,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from chatlas import ChatAnthropic
+from chatlas.types import ContentText
 
 from harness import console
 from harness.arms import Arm
@@ -37,6 +38,25 @@ class Settings:
 
 class BudgetExceeded(Exception):
     pass
+
+
+# What the agent gets instead of an image in an arm with `render: false`
+WITHHELD = "[An image was produced, but images can't be shown in this session.]"
+
+
+def _is_image(value) -> bool:
+    return type(value).__name__.startswith("ContentImage")
+
+
+def withhold_images(result) -> int:
+    """Replace the images in a tool result with a text note; return how many there were.
+    chatlas sends the same result object on to the model after the result callbacks run."""
+    value = getattr(result, "value", None)
+    values = value if isinstance(value, list) else [value]
+    n = sum(_is_image(v) for v in values)
+    if n:
+        result.value = [ContentText(text=WITHHELD) if _is_image(v) else v for v in values]
+    return n
 
 
 def _setup(arm: Arm, item: Item) -> Path:
@@ -59,6 +79,7 @@ async def run(
     )
     tool_calls = 0
     images = 0
+    images_withheld = 0
 
     def on_request(_req):
         nonlocal tool_calls
@@ -67,10 +88,13 @@ async def run(
             raise BudgetExceeded(f"tool-call budget of {settings.max_tool_calls} exceeded")
 
     def on_result(res):
-        nonlocal images
+        nonlocal images, images_withheld
+        if not arm.render:
+            images_withheld += withhold_images(res)
+            return
         value = getattr(res, "value", None)
         values = value if isinstance(value, list) else [value]
-        images += sum(type(v).__name__.startswith("ContentImage") for v in values)
+        images += sum(_is_image(v) for v in values)
 
     chat.on_tool_request(on_request)
     chat.on_tool_result(on_result)
@@ -115,6 +139,7 @@ async def run(
         "budget_exceeded": error is not None and error.startswith("BudgetExceeded"),
         "tool_calls": tool_calls,
         "images_returned": images,
+        "images_withheld": images_withheld,
         "cost_usd": chat.get_cost(),
         "tokens": chat.get_tokens(),
         "table_py": (workspace / "table.py").is_file(),
