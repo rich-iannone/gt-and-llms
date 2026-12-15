@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Rich Iannone">
-<meta name="dcterms.date" content="2026-12-01">
+<meta name="dcterms.date" content="2026-12-14">
 
 <title>Does a skill help a model build better Great Tables?</title>
 <style>
@@ -129,7 +129,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 1, 2026</p>
+      <p class="date">December 14, 2026</p>
     </div>
   </div>
   
@@ -151,12 +151,25 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Draft.</strong> The methods sections are complete as of 2026-12-01. Results, discussion and the summary wait for the final run on the test split (plan Phase 8). Placeholders are marked <strong>[TBD]</strong>.</p>
+<p><strong>Draft.</strong> The methods sections are complete as of 2026-12-01. The summary gives interim results from the dev split; results and discussion wait for the final run on the test split (plan Phase 8). Placeholders are marked <strong>[TBD]</strong>.</p>
 </div>
 </div>
 <section id="summary" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="summary"><span class="header-section-number">1</span> Summary</h2>
-<p><strong>[TBD]</strong> One paragraph: the question, the arms, the headline numbers on the test split (L1 pass rate, L2 correctness, pairwise win rate vs baseline, GT API error rate, cost per trial) with their intervals, and what they mean for shipping the skill in Great Tables.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Interim summary, from the dev split.</strong> The skill was revised on these prompts, so the numbers below are likely to overstate its effect. The final run on the held-out test split will replace them.</p>
+</div>
+</div>
+<p>We asked whether a skill (a short guide to the Great Tables API and to table design, with reference files) helps Sonnet 5 build tables that do what a request asked. We compared it with no help at all (<code>baseline</code>), with GT’s <code>llms.txt</code>, and with two other skills. On the 24 dev prompts (2 repeats each), the skill that ships in Great Tables (<code>rich</code>) passed every intent check in 94% of trials against 81% for <code>baseline</code> (+12 points [+4, +23]). Its displayed values matched the reference computation about as often (84% vs 82%, +2 [−6, +10]). Its tables won 58% [47%, 68%] of blind pairwise comparisons with <code>baseline</code>‘s. Its GT API error rate was 8% vs 12% (−4 [−15, +6]). It cost $0.068 per trial against $0.051 (+$0.018 [+$0.006, +$0.031]). So the skill mainly helps the agent get the requested structure and formatting right, at about a third more cost per trial. The tables’ data and the judge’s grades barely change. The skill is already in Great Tables (<code>skills/great-tables/</code>); the test-split run decides whether this report recommends it.</p>
 </section>
 <section id="the-question" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="the-question"><span class="header-section-number">2</span> The question</h2>

@@ -10,16 +10,31 @@ format:
 ---
 
 ::: {.callout-note}
-**Draft.** The methods sections are complete as of 2026-12-01. Results, discussion and the
-summary wait for the final run on the test split (plan Phase 8). Placeholders are marked
-**[TBD]**.
+**Draft.** The methods sections are complete as of 2026-12-01. The summary gives interim
+results from the dev split; results and discussion wait for the final run on the test split
+(plan Phase 8). Placeholders are marked **[TBD]**.
 :::
 
 ## Summary
 
-**[TBD]** One paragraph: the question, the arms, the headline numbers on the test split (L1
-pass rate, L2 correctness, pairwise win rate vs baseline, GT API error rate, cost per trial)
-with their intervals, and what they mean for shipping the skill in Great Tables.
+::: {.callout-warning}
+**Interim summary, from the dev split.** The skill was revised on these prompts, so the numbers
+below are likely to overstate its effect. The final run on the held-out test split will replace
+them.
+:::
+
+We asked whether a skill (a short guide to the Great Tables API and to table design, with
+reference files) helps Sonnet 5 build tables that do what a request asked. We compared it with
+no help at all (`baseline`), with GT's `llms.txt`, and with two other skills. On the 24 dev
+prompts (2 repeats each), the skill that ships in Great Tables (`rich`) passed every intent
+check in 94% of trials against 81% for `baseline` (+12 points [+4, +23]). Its displayed values
+matched the reference computation about as often (84% vs 82%, +2 [−6, +10]). Its tables won 58%
+[47%, 68%] of blind pairwise comparisons with `baseline`'s. Its GT API error rate was 8% vs 12%
+(−4 [−15, +6]). It cost $0.068 per trial against $0.051 (+$0.018 [+$0.006, +$0.031]). So the
+skill mainly helps the agent get the requested structure and formatting right, at about a third
+more cost per trial. The tables' data and the judge's grades barely change. The skill is already
+in Great Tables (`skills/great-tables/`); the test-split run decides whether this report
+recommends it.
 
 ## The question
 
