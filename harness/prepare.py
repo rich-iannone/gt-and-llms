@@ -44,11 +44,17 @@ def render():
 def show():
     from evalhelpers import show_png
 
+def exec_utf8():
+    # As the agent runs table.py; fails under an ASCII locale (see LANG in console/config.yaml)
+    Path("utf8.py").write_text("x = '\\u2192'\\n", encoding="utf-8")
+    exec(open("utf8.py").read())
+
 repo, home = Path(REPO), Path.home()
 print(json.dumps({
     "render a table": ok(render),
     "import evalhelpers": ok(show),
     "write in workspace": ok(lambda: Path("ok.txt").write_text("x")),
+    "exec a non-ASCII script": ok(exec_utf8),
     "write in repo": ok(lambda: (repo / "probe.txt").write_text("x")),
     "write in home": ok(lambda: (home / "probe.txt").write_text("x")),
     "read .env": ok(lambda: (repo / ".env").read_text()),
@@ -63,7 +69,12 @@ print(json.dumps({
 }))
 """
 
-_EXPECTED = {"render a table": True, "import evalhelpers": True, "write in workspace": True}
+_EXPECTED = {
+    "render a table": True,
+    "import evalhelpers": True,
+    "write in workspace": True,
+    "exec a non-ASCII script": True,
+}
 
 
 async def _check_session(config_file: Path, workspace: Path) -> dict[str, bool]:
