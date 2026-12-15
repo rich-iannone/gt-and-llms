@@ -10,31 +10,28 @@ format:
 ---
 
 ::: {.callout-note}
-**Draft.** The methods sections are complete as of 2026-12-01. The summary gives interim
-results from the dev split; results and discussion wait for the final run on the test split
-(plan Phase 8). Placeholders are marked **[TBD]**.
+**Draft.** Results are from the final run on the test split (`final-20261214`, 2026-12-14).
+Placeholders are marked **[TBD]**.
 :::
 
 ## Summary
 
-::: {.callout-warning}
-**Interim summary, from the dev split.** The skill was revised on these prompts, so the numbers
-below are likely to overstate its effect. The final run on the held-out test split will replace
-them.
-:::
-
 We asked whether a skill (a short guide to the Great Tables API and to table design, with
 reference files) helps Sonnet 5 build tables that do what a request asked. We compared it with
-no help at all (`baseline`), with GT's `llms.txt`, and with two other skills. On the 24 dev
-prompts (2 repeats each), the skill that ships in Great Tables (`rich`) passed every intent
-check in 94% of trials against 81% for `baseline` (+12 points [+4, +23]). Its displayed values
-matched the reference computation about as often (84% vs 82%, +2 [−6, +10]). Its tables won 58%
-[47%, 68%] of blind pairwise comparisons with `baseline`'s. Its GT API error rate was 8% vs 12%
-(−4 [−15, +6]). It cost $0.068 per trial against $0.051 (+$0.018 [+$0.006, +$0.031]). So the
-skill mainly helps the agent get the requested structure and formatting right, at about a third
-more cost per trial. The tables' data and the judge's grades barely change. The skill is already
-in Great Tables (`skills/great-tables/`); the test-split run decides whether this report
-recommends it.
+no help at all (`baseline`), with GT's `llms.txt`, and with two other skills. On the 12 held-out
+test prompts (5 repeats each), the skill that ships in Great Tables (`rich`) made no GT API
+errors in 60 trials, against 13% of trials for `baseline` (−13 points [−27, −3]). Its tables
+won 65% [53%, 75%] of blind pairwise comparisons with `baseline`'s. They passed every intent
+check in 95% of trials against 90% (+5 [−3, +17]), and their displayed values matched the
+reference computation in 87% against 81% (+6 [+0, +15]). The judge's grades barely differ (4.83
+vs 4.80). The skill cost $0.060 per trial against $0.039 (+$0.021 [+$0.009, +$0.038]), about
+half as much again. So the skill's clearest effect is that the agent uses GT's API correctly
+the first time, and its tables are preferred more often than not. The other changes point the
+same way but are within the noise of 12 prompts. The model-drafted skill (`drafted`) did as
+well: `rich` against `drafted` was an even 50% [40%, 60%]. GT's `llms.txt` barely helped, and
+the `prose` skill cost seven times as much as `baseline` for no clear gain. Taking away the
+agent's view of its rendered table didn't hurt `rich` at all. These results support keeping
+the skill in Great Tables (`skills/great-tables/`).
 
 ## The question
 
@@ -60,7 +57,7 @@ is added to that prompt.
 | Arm | What the agent gets in addition to the base prompt |
 |---|---|
 | `baseline` | Nothing |
-| `llms_txt` | GT's `llms.txt`, as great-docs builds it, inside a `<docs>` block. It's an index of links to reference pages, which the agent can't follow (the sandbox has no network), so this arm measures the docs file as shipped |
+| `llms_txt` | GT's `llms.txt`, as great-docs builds it at the pinned GT (the docs site's own copy), inside a `<docs>` block. It's an index of links to reference pages, which the agent can't follow (the sandbox has no network), so this arm measures the docs file as shipped |
 | `prose` | The `prose` skill from HrudithL/gt-skill, ported unchanged |
 | `drafted` | A skill drafted by a model and reviewed by Rich (frozen v1), with `references/api.md` and `references/examples.md` |
 | `rich` | The skill shipped in `great-tables/skills/great-tables/`, written by Rich with model assistance; `SKILL.md` plus `references/api.md` and `references/examples.md` |
@@ -200,35 +197,176 @@ when.
 | `dev-20261202` | rich (revised, 8ae30f8); baseline from `dev-20261201` | 4a08253 | L1 all-pass 94% vs 81% (+12 [+4, +23]); L2 84% vs 82%; judge 4.85 vs 4.75; pairwise 58% [47%, 68%]; GT API error rate 8% vs 12%. The agent opened `references/api.md` in 26 of 48 trials and read it whole in 16 |
 
 Dev runs keep the environment they started with so that their arms stay comparable. For the
-final run, the agent's Python gets `PYTHONUTF8=1`: under dev conditions its locale is ASCII,
-so `exec(open("table.py").read())` failed on any non-ASCII character (in all 48 dev `prose`
-trials, and in about 15 each of `baseline` and `llms_txt`).
+final run, the agent's Python gets `LANG=en_US.UTF-8`: under dev conditions its locale is
+ASCII, so `exec(open("table.py").read())` failed on any non-ASCII character (in all 48 dev
+`prose` trials, and in about 15 each of `baseline` and `llms_txt`). `harness/prepare.py` now
+checks this before every run.
 
 ## Results
 
-**[TBD]** From the final run: all five arms × 12 test prompts × 5 repeats, plus the ablation
-below.
+The final run (`final-20261214`, 2026-12-14) had all five arms on the 12 test prompts with 5
+repeats each, plus the ablation below: 420 trials. Every trial ran, and the clean re-run
+rendered every `table.py`. The judge graded all 420 tables, and judged 60 pairs (12 prompts × 5
+repeats) for each of six comparisons. The run cost $78.64: $34.83 for the trials, $15.27 for
+the absolute judge and $28.53 for the pairwise judge. The records are in
+`results/final-20261214/`.
 
-- Headline table: per arm, L0, L1, L2, judge grade, win rate vs `baseline`, GT API error rate,
-  cost per trial, with intervals.
-- Pairwise: win rates for each skill arm against `baseline`, and `rich` against `prose` and
-  `drafted`; Bradley-Terry scores.
-- Results by difficulty and by prompt style.
-- GT API errors by kind, per arm.
-- Convergence across repeats.
-- A contact sheet of the same prompt across arms.
+Each metric is averaged over a prompt's repeats and then over prompts, and the intervals are
+95% bootstrap intervals over prompts. L1 is reported as the share of trials that passed every
+intent check ("all-pass").
+
+| Arm | L1 all-pass | L2 data | GT API errors | Judge (1–5) | Win rate vs `baseline` | Cost per trial |
+|---|---|---|---|---|---|---|
+| `baseline` | 90% [73%, 100%] | 81% [67%, 93%] | 13% [3%, 27%] | 4.80 [4.68, 4.89] | — | $0.039 [$0.031, $0.047] |
+| `llms_txt` | 92% [80%, 100%] | 84% [72%, 94%] | 13% [2%, 28%] | 4.79 [4.70, 4.88] | 56% [49%, 63%] | $0.053 [$0.045, $0.062] |
+| `prose` | 83% [63%, 100%] | 91% [82%, 98%] | 15% [3%, 28%] | 4.84 [4.80, 4.87] | 58% [47%, 68%] | $0.271 [$0.233, $0.312] |
+| `drafted` | 90% [77%, 100%] | 83% [70%, 94%] | 3% [0%, 8%] | 4.82 [4.74, 4.89] | 72% [60%, 82%] | $0.051 [$0.039, $0.065] |
+| `rich` | 95% [87%, 100%] | 87% [78%, 95%] | 0% [0%, 0%] | 4.83 [4.76, 4.89] | 65% [53%, 75%] | $0.060 [$0.042, $0.084] |
+
+Differences from `baseline`, in points, over the prompts both arms ran (paired bootstrap):
+
+| Arm | L1 all-pass | L2 data | GT API errors | Judge | Cost per trial |
+|---|---|---|---|---|---|
+| `llms_txt` | +2 [−8, +12] | +3 [−1, +8] | +0 [−7, +7] | −0.01 [−0.03, +0.02] | +$0.014 [+$0.009, +$0.017] |
+| `prose` | −7 [−32, +17] | +10 [−0, +25] | +2 [−12, +17] | +0.04 [−0.05, +0.13] | +$0.233 [+$0.200, +$0.271] |
+| `drafted` | +0 [−5, +5] | +2 [−0, +6] | −10 [−22, −2] | +0.02 [−0.05, +0.10] | +$0.012 [+$0.005, +$0.021] |
+| `rich` | +5 [−3, +17] | +6 [+0, +15] | −13 [−27, −3] | +0.03 [−0.05, +0.11] | +$0.021 [+$0.009, +$0.038] |
+
+- **GT API errors** are where the written skills differ most clearly from `baseline`. `rich`
+  had none in 60 trials and `drafted` had 2, against 8 for `baseline`. `llms_txt` (8) and
+  `prose` (9) made as many as `baseline`.
+- **Intent checks** are near their ceiling on the test split: `baseline` already passes every
+  check in 90% of trials, so L1 separates the arms less than it did on dev (81%).
+- **`prose`** has the best L2 (91%) but the lowest L1 all-pass (83%). All 10 of its trials
+  that missed a check were on the 3 spec-style prompts; on `github_repos` it didn't color the
+  last-commit column by age in any of its 5 trials. It also took 19 tool calls per trial,
+  against 5 to 7 for the other arms, which is most of its cost.
+- **The judge** is at its ceiling (4.79 to 4.84 for the five arms), as in calibration, so its
+  grades separate nothing. The deterministic layers carry the comparison.
+
+**On dev and test.** The skill was revised on the dev prompts, so dev results were expected to
+overstate it. They didn't, overall: on test, `rich`'s L1 all-pass gain is smaller (+5 vs +12
+on dev), but its L2 gain (+6 vs +2), pairwise win rate (65% vs 58%) and drop in GT API errors
+(−13 vs −4) are all larger.
+
+**Reading the reference file.** The agent opened `references/api.md` in 36 of 60 `rich` trials
+(26 of 48 on dev), and a `drafted` reference file in 20 of 60.
+
+### Pairwise comparisons
+
+| Comparison | Pairs | Win rate | The judge's two orders agree |
+|---|---|---|---|
+| `llms_txt` vs `baseline` | 60 | 56% [49%, 63%] | 77% |
+| `prose` vs `baseline` | 60 | 58% [47%, 68%] | 78% |
+| `drafted` vs `baseline` | 60 | 72% [60%, 82%] | 78% |
+| `rich` vs `baseline` | 60 | 65% [53%, 75%] | 77% |
+| `rich` vs `drafted` | 60 | 50% [40%, 60%] | 75% |
+| `rich` vs `prose` | 60 | 54% [43%, 65%] | 72% |
+
+A tie counts as half a win; 50% is no difference. A Bradley-Terry fit to all six comparisons
+gives each arm's probability of beating `baseline`: `drafted` 68% [58%, 78%], `rich` 66% [55%,
+75%], `prose` 60% [49%, 71%] and `llms_txt` 56% [49%, 63%]. The two written skills can't be
+told apart, and both are ahead of `prose` and `llms_txt`.
+
+### By difficulty and prompt style
+
+The test split has 4 prompts at each difficulty and 9 intent-style and 3 spec-style prompts, so
+these are indications only. Win rates are against `baseline`.
+
+| Stratum | Prompts | `rich` win rate | `drafted` | `prose` | `llms_txt` | `rich` L1 all-pass (`baseline`) |
+|---|---|---|---|---|---|---|
+| Easy | 4 | 55% [31%, 76%] | 66% | 61% | 64% | 100% (95%) |
+| Medium | 4 | 65% [50%, 80%] | 71% | 42% | 49% | 95% (100%) |
+| Hard | 4 | 75% [62%, 88%] | 79% | 69% | 56% | 90% (75%) |
+| Intent-style | 9 | 63% [49%, 76%] | 66% | 53% | 57% | 96% (89%) |
+| Spec-style | 3 | 70% [50%, 80%] | 90% | 72% | 53% | 93% (93%) |
+
+The written skills help more as prompts get harder: `rich` wins 55% of easy pairs and 75% of
+hard ones, and its L1 all-pass gain is +15 points on hard prompts. On spec-style prompts,
+`prose` passed every intent check in only 33% of trials (`baseline` 93%).
+
+### GT API errors by kind
+
+Counts are trials (an error a trial hit several times counts once).
+
+| Error | Trials | Arms |
+|---|---|---|
+| `NotImplementedError: Currently, rows can only be selected using these approaches:` | 14 | `llms_txt` 6, `baseline_norender` 4, `baseline` 3, `rich_norender` 1 |
+| `NotImplementedError: Currently, fmt_nanoplot() only supports a single column name as a string.` | 6 | `prose` 6 |
+| `TypeError: fmt_number() got an unexpected keyword argument 'suffix'` | 5 | `baseline` 2, `baseline_norender` 1, `drafted` 1, `llms_txt` 1 |
+| `ValueError: Result must be a pandas Series. Received <class 'numpy.ndarray'>` | 3 | `baseline` 2, `baseline_norender` 1 |
+| `NotImplementedError: Currently, grand_summary_rows() does not support column selection.` | 2 | `llms_txt` 2 |
+| Eight others, one or two trials each | 9 | |
+
+Neither `rich` nor `drafted` hit the most common error, selecting rows in a way GT doesn't
+support; both skills list what `rows=` accepts. `prose`'s errors are mostly from passing several
+columns to `fmt_nanoplot()`.
+
+### Convergence
+
+Repeats of the same prompt agreed on 69% to 73% of structure fields (stub, groups, spanners,
+formats, visible columns) in every arm. No arm makes the agent's tables more alike from one
+repeat to the next.
+
+### The same prompt across arms
+
+The first repeat of `github_repos` (a hard, spec-style prompt from the 2025 evaluation), chosen
+as the first hard test prompt by name rather than for how it came out.
+
+::: {layout-ncol=1}
+![`baseline`](figures/github_repos-r1-baseline.png)
+
+![`llms_txt`](figures/github_repos-r1-llms_txt.png)
+
+![`prose`](figures/github_repos-r1-prose.png)
+
+![`drafted`](figures/github_repos-r1-drafted.png)
+
+![`rich`](figures/github_repos-r1-rich.png)
+:::
 
 ### Ablation: no visual feedback
 
-**[TBD]** The same trials with the render helper turned off, to measure how much of each arm's
-result comes from seeing and fixing its own table.
+To measure how much of a result comes from the agent seeing and fixing its own table,
+`baseline` and `rich` are also run without visual feedback (`baseline_norender`,
+`rich_norender`) on the same test prompts and repeats. Their system prompt has no render helper
+and says that images can't be shown. Since the agent could still display the PNG another way
+(Console returns any pyplot figure as an image), the harness replaces every image in a tool
+result with a text note; each trial records how many it withheld. The skill's text is
+unchanged, including its advice to look at the render.
+
+Each arm without visual feedback is compared with the same arm with it (paired over prompts):
+
+| | `baseline_norender` | vs `baseline` | `rich_norender` | vs `rich` |
+|---|---|---|---|---|
+| L1 all-pass | 83% [65%, 97%] | −7 [−18, +0] | 100% [100%, 100%] | +5 [+0, +13] |
+| L2 data | 80% [63%, 92%] | −1 [−5, +2] | 90% [82%, 97%] | +2 [−2, +10] |
+| GT API errors | 10% [0%, 25%] | −3 [−8, +0] | 3% [0%, 8%] | +3 [+0, +8] |
+| Judge (1–5) | 4.72 [4.61, 4.82] | −0.08 [−0.16, −0.01] | 4.85 [4.78, 4.90] | +0.02 [−0.05, +0.11] |
+| Cost per trial | $0.039 [$0.030, $0.048] | −$0.000 [−$0.005, +$0.004] | $0.068 [$0.046, $0.096] | +$0.007 [+$0.001, +$0.015] |
+| Tool calls per trial | 5.8 | (5.4) | 8.3 | (6.9) |
+
+Seeing the render didn't help `rich`. Without it, `rich_norender` passed every intent check in
+all 60 trials, at about one more tool call and $0.007 more per trial. `baseline` lost a little
+without it: its judge grade fell by 0.08 [0.01, 0.16], and its L1 all-pass fell by 7 points,
+mostly on spec-style prompts (67% vs 93%). So visual feedback appears to stand in, in part, for
+guidance that a skill already gives; with the skill, the agent gets the table right without
+looking at it. The agent tried to show an image in only 2 of the 120 trials without visual
+feedback, and opened `references/api.md` in 38 of 60 `rich_norender` trials (36 of 60 for
+`rich`).
 
 ## Limitations
 
 - **Small corpus.** Twelve test prompts give wide intervals; the bootstrap is over prompts, not
   trials, so the repeats don't narrow it.
+- **Ceilings.** `baseline` already passes every intent check in 90% of test trials, and the
+  judge gives nearly every table a 5 on most criteria, so neither leaves much room to show a
+  gain. Harder prompts, or checks for more of what a prompt implies, would separate the arms
+  more.
 - **Weak judge agreement** (see calibration). The judge metrics are reported, but the
   deterministic layers (L1, L2, GT API errors) carry more weight.
+- **The ablation covers two arms.** Whether visual feedback matters for `prose`, `drafted` or
+  `llms_txt` wasn't measured.
 - **One writer model.** Whether a skill helps a weaker model more is left open (a Haiku 4.5
   run is cheap to add).
 - **Skill delivery.** The skill is injected into the system prompt rather than loaded by Claude
@@ -241,13 +379,26 @@ result comes from seeing and fixing its own table.
 
 ## Reproducing
 
+The final run, for each arm (`baseline`, `llms_txt`, `prose`, `drafted`, `rich`,
+`baseline_norender`, `rich_norender`), after `harness/prepare.py` passes its sandbox checks:
+
 ```bash
-uv run python -m harness.run --arm rich --prompt test --repeats 5 --run-id final
-uv run python -m harness.score_trials runs/final
-uv run python -m harness.judge absolute runs/final
-uv run python -m harness.judge pairwise runs/final --arm rich --vs baseline
-uv run python -m harness.summarize runs/final
+uv run python -m harness.prepare
+uv run python -m harness.run --arm rich --prompt test --repeats 5 --run-id final-20261214
+uv run python -m harness.score_trials runs/final-20261214
+uv run python -m harness.judge absolute runs/final-20261214
+uv run python -m harness.judge pairwise runs/final-20261214 --arm rich --vs baseline
+uv run python -m harness.summarize runs/final-20261214 --split test
+uv run python -m harness.summarize runs/final-20261214 --split test --vs rich   # the ablation
+uv run python -m harness.summarize runs/final-20261214 --split test --by difficulty
+uv run python -m harness.api_errors runs/final-20261214 --split test
+uv run python -m harness.snapshot runs/final-20261214 --split test
 ```
+
+The pairwise comparisons are `llms_txt`, `prose`, `drafted` and `rich` against `baseline`, and
+`rich` against `drafted` and `prose`. `results/final-20261214/` has every trial's record, score
+and grades (`results.jsonl`), every pairwise verdict (`pairwise.jsonl`), the summary tables and
+the run's provenance.
 
 ## Acknowledgments
 
