@@ -34,3 +34,8 @@ environment:
   NOKAP_CHROME_ARGS: --single-process
   PYTHONPATH: console/agent_site
   MPLBACKEND: agg
+  # From the final run on (plan Phase 8): the sandbox starts Python with no locale variables,
+  # so its locale is ASCII and exec(open("table.py").read()) fails on any non-ASCII character.
+  # Console applies these variables after Python starts, which is too late for PYTHONUTF8, but
+  # it then sets the locale from the environment, which picks this up. Dev runs didn't have it.
+  LANG: en_US.UTF-8
