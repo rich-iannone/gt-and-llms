@@ -123,9 +123,10 @@ Cities by region
 1      N    B  3400.5   0.25
 2      S    C   560.0   0.65
 ```"""
-    (grid,) = V.text_tables(pandas)
+    grids = V.text_tables(pandas)
+    grid = grids[0]
     assert grid.kind == "aligned" and grid.rows[0] == ["Cities by region", "", "", "", ""]
-    assert V.content_check([grid], TRUTH)["score"] == 1
+    assert V.content_check(grids, TRUTH)["score"] == 1
     # Prose, a list and code aren't tables
     not_tables = """\
 The first city is the largest, at over three thousand people, and
@@ -141,6 +142,41 @@ df = pl.read_csv("data/cities.csv")
     assert V.text_tables(not_tables) == []
     # A box table's title lines aren't one either
     assert [g.kind for g in V.text_tables(BOX)] == ["box"]
+
+
+def test_aligned_cells_of_words():
+    # Right-aligned cells with spaces in them: leaving out the header and the first row (as a
+    # title would be) splits "Four Barrel" and "Blue Bottle", so the grid that keeps every line
+    # must be tried too (dev trial baseline/term_coffee_top_rated/r1)
+    coffee = """\
+```
+       shop        drink  price
+  Stumptown    Pour Over  $4.50
+     Ritual   Cappuccino  $4.75
+Four Barrel     Espresso  $3.50
+Blue Bottle     Espresso  $3.50
+```"""
+    df = pl.DataFrame(
+        {
+            "shop": ["Stumptown", "Ritual", "Four Barrel", "Blue Bottle"],
+            "drink": ["Pour Over", "Cappuccino", "Espresso", "Espresso"],
+            "price": [4.5, 4.75, 3.5, 3.5],
+        }
+    )
+    truth = Table(GT(df).fmt_currency("price"))
+    grids = V.text_tables(coffee)
+    assert ["Four Barrel", "Espresso", "$3.50"] in grids[-1].rows
+    assert V.content_check(grids, truth)["score"] == 1
+
+
+def test_degree_sign():
+    df = pl.DataFrame({"hour": ["08:00", "10:00"], "sza": [78.3, 54.1]})
+    truth = Table(GT(df).fmt_number("sza", decimals=1))
+    for shown in ("°", " °C"):
+        reply = f"| Hour | SZA |\n|---|---|\n| 08:00 | 78.3{shown} |\n| 10:00 | 54.1{shown} |"
+        assert V.content_check(V.markdown_tables(reply), truth)["score"] == 1
+    wrong = "| Hour | SZA |\n|---|---|\n| 08:00 | 78.3° |\n| 10:00 | 55.1° |"
+    assert V.content_check(V.markdown_tables(wrong), truth)["score"] == 0.5
 
 
 def test_markdown_table():

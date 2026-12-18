@@ -9,11 +9,12 @@ group of the rows below it.
 
 The content check is L2's (score/data.py): each of the truth's visible columns (the stub and
 row groups included) must match a candidate column holding the same values, as `values_match`
-compares them. The candidate's columns are the grid's, plus the group column. Which rows are
-the header isn't always marked, so the check drops 0–3 leading rows (or the rows the table
-marks as its header) and 0–3 trailing rows (a total, a note), and keeps the best score. The
-image venue's content check is the spot check instead: Opus 5 reads the item's chosen cells
-off the image, and its answers are matched against the item's.
+compares them (reading past a degree sign after a number). The candidate's columns are the
+grid's, plus the group column. Which rows are the header isn't always marked, so the check
+drops 0–3 leading rows (or the rows the table marks as its header) and 0–3 trailing rows (a
+total, a note), and keeps the best score. The image venue's content check is the spot check
+instead: Opus 5 reads the item's chosen cells off the image, and its answers are matched
+against the item's.
 
 An item's checks.py can set:
 
@@ -33,7 +34,7 @@ import re
 import zipfile
 from collections import Counter
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from html.parser import HTMLParser
 from itertools import pairwise
 from pathlib import Path
@@ -196,11 +197,13 @@ def markdown_tables(text: str) -> list[Grid]:
 _FENCE = re.compile(r"^\s*(```|~~~)")
 
 
-def _aligned_grid(lines: list[str]) -> Grid | None:
+def _aligned_grids(lines: list[str]) -> list[Grid]:
     """Lines whose cells line up in columns, with no rules or bars (as Pandas prints a frame),
-    as a grid. The columns are split where every line has a space; up to two lines above them
-    (a title, a wide label) can be left out of that and kept whole, in the first column."""
-    best = None
+    as grids. The columns are split where every line has a space; up to two lines above them
+    (a title, a wide label) can be left out of that and kept whole, in the first column. Each
+    way of doing so gives a grid, the one with the most columns first: leaving out lines can
+    also split a cell of words ("Four Barrel") whose space the lines left out had filled."""
+    grids = []
     for lead in range(min(3, len(lines) - 1)):
         body = lines[lead:]
         width = max(map(len, body))
@@ -221,9 +224,9 @@ def _aligned_grid(lines: list[str]) -> Grid | None:
             or sum(sum(map(bool, r)) > 1 for r in rows) * 2 < len(rows)
         ):
             continue
-        if best is None or len(spans) > best.width:
-            best = Grid(_pad([[ln.strip()] for ln in lines[:lead]] + rows), None, "aligned")
-    return best
+        grids.append(Grid(_pad([[ln.strip()] for ln in lines[:lead]] + rows), None, "aligned"))
+    # Stable, so of two with as many columns the one with fewer lines left out comes first
+    return sorted(grids, key=lambda g: -g.width)
 
 
 def aligned_tables(text: str) -> list[Grid]:
@@ -235,8 +238,8 @@ def aligned_tables(text: str) -> list[Grid]:
         if plain and not any(ch in _VBARS for ch in line):
             run.append(line.rstrip())
             continue
-        if len(run) >= 2 and (g := _aligned_grid(run)):
-            out.append(g)
+        if len(run) >= 2:
+            out.extend(_aligned_grids(run))
         run = []
     return out
 
@@ -387,6 +390,17 @@ def docx_text(path: Path) -> str:
 
 # ---- Content ---------------------------------------------------------------------------
 
+# A degree sign after a number in a cell ("78.3°", "21 °C"), which parse_number doesn't read
+_DEGREES = re.compile(r"(?<=\d)\s*°\s*[CF]?$")
+
+
+def _matches(cand: Column, exp: Column) -> bool:
+    """values_match, or values_match once a degree sign is taken off the cells' numbers."""
+    if values_match(cand, exp):
+        return True
+    text = [_DEGREES.sub("", t) for t in cand.text]
+    return text != cand.text and values_match(replace(cand, text=text, raw=text), exp)
+
 
 def content_check(
     grids: Iterable[Grid], truth: Table, data_columns: Sequence[str] | None = None
@@ -410,7 +424,7 @@ def content_check(
                     continue
                 free, matched = list(cand), {}
                 for t in wanted:
-                    hit = next((c for c in free if values_match(c, t)), None)
+                    hit = next((c for c in free if _matches(c, t)), None)
                     if hit is not None:
                         matched[t.var] = hit.var
                         free.remove(hit)
