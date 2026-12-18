@@ -1,0 +1,8 @@
+{
+  "id": "ex_word_sp500",
+  "venue": "word",
+  "prompt": "Put a table of the S&P 500's last five trading days of 2015 (the date, open, close and volume) in `report.docx`, with the title \"S&P 500, end of 2015\".",
+  "data": ["sp500.csv"],
+  "size": "small, flat",
+  "source": "hand-made harness example (Phase 1), model-drafted 2026-12-18; never in a dev or test set"
+}

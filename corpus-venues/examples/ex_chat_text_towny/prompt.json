@@ -1,0 +1,8 @@
+{
+  "id": "ex_chat_text_towny",
+  "venue": "chat_text",
+  "prompt": "Reply here with a table of the five most populous municipalities in 2021, with their population and land area. Title it \"Ontario's largest municipalities\" and add the source note \"Source: Statistics Canada\". This app shows Markdown, not images.",
+  "data": ["towny.csv"],
+  "size": "small, flat",
+  "source": "hand-made harness example (Phase 1), model-drafted 2026-12-18; never in a dev or test set"
+}
