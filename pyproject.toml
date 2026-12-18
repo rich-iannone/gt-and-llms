@@ -11,10 +11,24 @@ dependencies = [
   "pillow>=12",
   "python-dotenv>=1.2",
   "pyyaml>=6.0",
+  # The venue study's checks (harness/score/venue.py): L2's value matching, which needs GT,
+  # truths built as in the venue env, Word files and Markdown tables. Not in the venue env
+  # itself: python-docx there would be a Word route the agent's prompt doesn't name
+  "great-tables",
+  "multimark==0.8.0",
+  "numpy",
+  "pandas",
+  "polars==2.1.0",
+  "pyarrow",
+  "python-docx>=1.2",
 ]
 
 [tool.uv]
 package = false
+
+[tool.uv.sources]
+# The venue env's GT (console/venue-env)
+great-tables = { git = "https://github.com/posit-dev/great-tables", rev = "4836491d43b2feb3a5d72a6561b4db36ef9f6fcb" }
 
 [tool.ruff]
 line-length = 100
