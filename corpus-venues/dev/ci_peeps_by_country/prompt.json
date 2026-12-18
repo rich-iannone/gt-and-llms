@@ -1,0 +1,10 @@
+{
+  "id": "ci_peeps_by_country",
+  "venue": "chat_image",
+  "prompt": "Send me, as an image, a table with each country in the data: how many people live there, and their average height and weight.",
+  "data": [
+    "peeps.csv"
+  ],
+  "size": "medium, aggregated",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

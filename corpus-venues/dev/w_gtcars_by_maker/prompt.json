@@ -1,0 +1,10 @@
+{
+  "id": "w_gtcars_by_maker",
+  "venue": "word",
+  "prompt": "Put a table in `report.docx` with, for each car maker, how many models the data has and the lowest and highest price among them. Title it \"Price range by maker\".",
+  "data": [
+    "gtcars.csv"
+  ],
+  "size": "medium, aggregated (19 rows)",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

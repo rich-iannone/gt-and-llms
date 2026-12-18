@@ -1,0 +1,10 @@
+{
+  "id": "ct_salaries_by_location",
+  "venue": "chat_text",
+  "prompt": "Reply here with a table of the average total compensation in each location, with how many roles it's based on. Title it \"Total compensation by location\". This app shows Markdown, not images.",
+  "data": [
+    "tech_salaries.csv"
+  ],
+  "size": "small, aggregated",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

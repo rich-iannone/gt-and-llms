@@ -1,0 +1,10 @@
+{
+  "id": "term_nuclides_isotope_counts",
+  "venue": "terminal",
+  "prompt": "For each element from hydrogen to neon, how many isotopes does the data list, and how many of them are stable? I'm in a terminal.",
+  "data": [
+    "nuclides.csv"
+  ],
+  "size": "medium, aggregated",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

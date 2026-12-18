@@ -1,0 +1,10 @@
+{
+  "id": "em_gtcars_all_by_country",
+  "venue": "email",
+  "prompt": "I'll paste this into an email: every car in the data, grouped by country of origin, with its maker, model and price. Save it as `table.html`.",
+  "data": [
+    "gtcars.csv"
+  ],
+  "size": "large, grouped (47 rows)",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

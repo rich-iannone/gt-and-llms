@@ -1,0 +1,10 @@
+{
+  "id": "w_metro_rer_stations",
+  "venue": "word",
+  "prompt": "Put a table in `report.docx` of the Metro stations that connect to the RER, with their Metro lines, their RER lines and their yearly passengers, busiest first. Title it \"Metro and RER interchanges\".",
+  "data": [
+    "metro.csv"
+  ],
+  "size": "medium, flat (26 rows)",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

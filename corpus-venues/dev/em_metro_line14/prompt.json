@@ -1,0 +1,10 @@
+{
+  "id": "em_metro_line14",
+  "venue": "email",
+  "prompt": "I'll paste this into an email: a table of the stations on Metro line 14 with their yearly passengers, busiest first. Save it as `table.html`.",
+  "data": [
+    "metro.csv"
+  ],
+  "size": "medium, flat (13 rows)",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

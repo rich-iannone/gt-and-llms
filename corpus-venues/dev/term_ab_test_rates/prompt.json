@@ -1,0 +1,10 @@
+{
+  "id": "term_ab_test_rates",
+  "venue": "terminal",
+  "prompt": "For each variant in the A/B test, show the number of users, the conversion rate (conversions over users) and the revenue per user. I'm in a terminal.",
+  "data": [
+    "ab_test_results.csv"
+  ],
+  "size": "small, derived",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

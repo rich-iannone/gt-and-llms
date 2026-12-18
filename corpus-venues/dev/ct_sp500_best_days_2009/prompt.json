@@ -1,0 +1,10 @@
+{
+  "id": "ct_sp500_best_days_2009",
+  "venue": "chat_text",
+  "prompt": "Reply here with the S&P 500's ten best days of 2009: the date, the closing price and the gain from the previous day's close, in percent. Title it \"Best days of 2009\". This app shows Markdown, not images.",
+  "data": [
+    "sp500.csv"
+  ],
+  "size": "medium, derived",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

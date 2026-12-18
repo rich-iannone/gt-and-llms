@@ -1,0 +1,10 @@
+{
+  "id": "ci_particle_masses",
+  "venue": "chat_image",
+  "prompt": "Make a table of the mass energy equivalents, in MeV, of the electron, the muon, the proton and the neutron, with each value's uncertainty, and send it to me as an image.",
+  "data": [
+    "constants.csv"
+  ],
+  "size": "small, flat",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

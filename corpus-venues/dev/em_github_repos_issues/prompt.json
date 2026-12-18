@@ -1,0 +1,10 @@
+{
+  "id": "em_github_repos_issues",
+  "venue": "email",
+  "prompt": "I'll paste this into an email: a table of the repositories with their language, stars, and open and closed issues, most stars first. Save it as `table.html`.",
+  "data": [
+    "github_repos.csv"
+  ],
+  "size": "small, flat",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

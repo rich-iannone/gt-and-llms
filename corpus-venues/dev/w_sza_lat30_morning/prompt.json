@@ -1,0 +1,10 @@
+{
+  "id": "w_sza_lat30_morning",
+  "venue": "word",
+  "prompt": "Put a table in `report.docx` of the solar zenith angle at latitude 30° at 8:00 and at 10:00 (true solar time), for each month. Title it \"Morning sun at 30°N\".",
+  "data": [
+    "sza.csv"
+  ],
+  "size": "medium, pivoted",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

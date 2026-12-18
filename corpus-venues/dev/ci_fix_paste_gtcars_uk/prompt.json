@@ -1,0 +1,9 @@
+{
+  "id": "ci_fix_paste_gtcars_uk",
+  "venue": "chat_image",
+  "prompt": "Earlier I asked for the British cars in the data, grouped by maker, with their horsepower and price, and got back this Markdown table:\n\n| Model | Horsepower* | Price |\n|---|---|---|\n| **Aston Martin** | | |\n| Vantage | 430 | $103,300 |\n| Rapide S | 552 | $205,300 |\n| DB11 | 608 | $211,195 |\n| Vanquish | 568 | $287,250 |\n| **Bentley** | | |\n| Continental GT | 500 | $198,500 |\n| **Jaguar** | | |\n| F-Type | 340 | $65,000 |\n| **Lotus** | | |\n| Evora | 400 | $91,900 |\n| **McLaren** | | |\n| 570 | 570 | $184,900 |\n| **Rolls-Royce** | | |\n| Wraith | 624 | $304,350 |\n| Dawn | 563 | $335,000 |\n\n*Prices are base MSRP, in US dollars.*\n\n\\* Peak horsepower.\n\nCan you turn it into a proper table? Send it to me as an image.",
+  "data": [],
+  "variant": "fix_paste",
+  "size": "medium, grouped (10 rows)",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}
