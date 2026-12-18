@@ -111,6 +111,9 @@ def main() -> None:
         content = r["content"]
         if content is not None and content["score"] != 1:
             problems.append(f"content {content['score']} (unmatched: {content.get('unmatched')})")
+        kept = (content or {}).get("values_kept")
+        if kept and not kept["passed"]:
+            problems.append(f"values not kept (dropped {kept['dropped']}, added {kept['added']})")
         if item.venue == "chat_image" and content is None:
             note = "spot check not run" if not a.spot else "no spot questions"
         else:
