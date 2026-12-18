@@ -58,11 +58,14 @@ the protocol is logged here with a date and a reason.
 | Item | Origin | Reviewed by Rich |
 |---|---|---|
 | `VENUE_EVALS_PLAN.md` v1.0 (the protocol); sha256 `aaa1c1e4e21091bfa690fff4f157b372869486c2777259501c5f0cc753d70a36` | Model-drafted (Claude Opus 5) 2026-12-18; decisions D1–D4 by Rich, D5–D6 accepted with the protocol | yes, 2026-12-18 ("Looks good to me"); frozen 2026-12-18 |
-| `arms/venues/base_prompt.md` (base prompt v2, §3.1) | Model-drafted 2026-12-18 from `arms/base_prompt.md`: names the installed packages without recommending one (D1), and says how a file and an image reach the person | not yet; frozen, with its hash here, before the first dev trial |
-| The skill text around the arms' skills in `harness/venue/arms.py` (`_LOADED`, the `<available_skills>` list; `_INJECTED`, the first study's wrapper) | Model-drafted 2026-12-18; `_INJECTED` is the first study's, reviewed 2026-11-05 | not yet |
-| The conditions' harness text in `harness/venue/conditions.py` (`DARK_HOST`, `IMAGES_DROPPED`) | Model-drafted 2026-12-18 | not yet |
-| The venue checks (`harness/score/venue.py`) and the spot-check prompt in it | Model-drafted 2026-12-18 (harness code); listed here because §6.1 freezes them with the base prompt | not yet; frozen, with its hash here, before the first dev trial |
-| `corpus-venues/examples/` (5 hand-made items, one per venue; the harness's own check, never in a dev or test set) | Model-drafted 2026-12-18; `ex_email_pizza`'s prompt names the four types since its first trial, which tabulated the 32 pizza names (the data has `name` and `type`) | not yet |
+| `arms/venues/base_prompt.md` (base prompt v2, §3.1) | Model-drafted 2026-12-18 from `arms/base_prompt.md`: names the installed packages without recommending one (D1), and says how a file and an image reach the person | yes, 2026-12-18 ("everything else looks good to me"); frozen, with its hash here, before the first dev trial |
+| The skill text around the arms' skills in `harness/venue/arms.py` (`_LOADED`, the `<available_skills>` list; `_INJECTED`, the first study's wrapper) | Model-drafted 2026-12-18; `_INJECTED` is the first study's, reviewed 2026-11-05 | yes, 2026-12-18 ("everything else looks good to me") |
+| The conditions' harness text in `harness/venue/conditions.py` (`DARK_HOST`, `IMAGES_DROPPED`) | Model-drafted 2026-12-18 | yes, 2026-12-18 ("everything else looks good to me") |
+| The venue checks (`harness/score/venue.py`) and the spot-check prompt in it | Model-drafted 2026-12-18 (harness code); listed here because §6.1 freezes them with the base prompt | yes, 2026-12-18 ("everything else looks good to me"); frozen, with its hash here, before the first dev trial |
+| `corpus-venues/examples/` (5 hand-made items, one per venue; the harness's own check, never in a dev or test set) | Model-drafted 2026-12-18; `ex_email_pizza`'s prompt names the four types since its first trial, which tabulated the 32 pizza names (the data has `name` and `type`) | yes, 2026-12-18 ("everything else looks good to me") |
+| The fix-paste check in `harness/score/venue.py` (`values_kept`: every number in the paste, and no others, in the reply's table) | Model-drafted 2026-12-18 (harness code), after the review above | not yet |
+| The venue corpus (`corpus-venues/unsplit/`, 30 items: 6 per venue, `ct_fix_paste_towny` and `ci_fix_paste_gtcars_uk` in the fix-paste variant) | Model-drafted 2026-12-18 (Claude Opus 5): prompts, truths and checks, from `data/` only; every truth passes its own checks (`harness/venue/check_items.py unsplit --spot`) | not yet |
+| The venue split (`harness/venue/split.py`: 4 dev / 2 test per venue) | Model-drafted 2026-12-18 (harness code); the seed is Rich's, chosen after his review of the corpus | not yet |
 
 Protocol changes: none. Clarifications:
 
@@ -71,3 +74,5 @@ Protocol changes: none. Clarifications:
   the content check. Rich's call, after the first terminal example trial replied that way.
 - 2026-12-18, §3.1: base prompt v2 doesn't name css-inline (GT's dependency for
   `as_raw_html(inline_css=True)`), as it doesn't name pyarrow. Rich's call.
+- 2026-12-18, §3.3 split: stratified by venue only, so the two fix-paste items fall wherever the
+  seed puts them (both could be in dev). Rich's call.
