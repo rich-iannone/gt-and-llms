@@ -1,6 +1,6 @@
 # Great Tables in agent venues: evals plan
 
-> Status: draft v0.2, 2026-12-18, with D1–D4 decided. Owner: Rich Iannone.
+> Status: v1.0, approved by Rich 2026-12-18 (all decisions made). Owner: Rich Iannone.
 > Phase 11 (workstream J) of great-tables' `AGENTIC_WORKFLOWS_PLAN.md`. The first study
 > ([SKILL_EVALS_PLAN.md](SKILL_EVALS_PLAN.md)) asked whether the skill helps a model build the
 > table a prompt asks for. This one asks whether the table reaches the person in a form their
@@ -223,7 +223,8 @@ The per-trial costs are taken from the first study's final run, at $0.04–0.07 
 
 ## 9. Decisions
 
-D1–D4 were decided by Rich on 2026-12-18. D5 and D6 are recommendations he hasn't ruled on yet.
+D1–D4 were decided by Rich on 2026-12-18. D5 and D6 were accepted with the protocol the same
+day.
 
 | # | Decision | Outcome |
 |---|---|---|
@@ -231,5 +232,5 @@ D1–D4 were decided by Rich on 2026-12-18. D5 and D6 are recommendations he has
 | D2 | Skill arms | **Decided:** `skills_loaded` and `skill_injected`. Q4 needs both, and `skill_injected` links back to the first study. |
 | D3 | Preference raters, and the comprehension block | **Decided:** Rich alone, and no comprehension block (too few items per condition for one rater) |
 | D4 | How the Markdown condition is shown | **Decided:** rendered as a chat host shows it, not as source |
-| D5 | Test and stimulus privacy | Recommended: hashes only, until the runs |
-| D6 | The gridwell pin | Recommended: a git SHA now, moving to the release once it's out |
+| D5 | Test and stimulus privacy | **Decided:** hashes only, until the runs |
+| D6 | The gridwell pin | **Decided:** a git SHA now, moving to the release once it's out |
