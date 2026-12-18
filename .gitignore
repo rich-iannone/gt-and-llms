@@ -211,5 +211,7 @@ __marimo__/
 runs/
 .browsers/
 # The venue study's test items stay out of the repo until the final run; only their hashes
-# are committed, in corpus-venues/split.json (VENUE_EVALS_PLAN.md D5)
+# are committed, in corpus-venues/split.json (VENUE_EVALS_PLAN.md D5). unsplit/ holds them
+# until the split, so it's never committed either.
 corpus-venues/test/
+corpus-venues/unsplit/
