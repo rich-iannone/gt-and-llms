@@ -22,6 +22,7 @@ from harness.score import venue as V  # noqa: E402
 from harness.score.intent import Table  # noqa: E402
 from harness.venue import arms, conditions, corpus, trial  # noqa: E402
 from harness.venue import score as venue_score  # noqa: E402
+from harness.venue import split as venue_split  # noqa: E402
 
 DF = pl.DataFrame(
     {
@@ -183,6 +184,38 @@ def test_rounding_is_at_the_precision_shown():
         MARKDOWN.replace("3,400.5", "3,400").replace("1,200.0", "1,200").replace("560.0", "560")
     )
     assert V.content_check(V.markdown_tables(rounded), TRUTH)["score"] == 1
+
+
+def test_fix_paste_values_kept(tmp_path):
+    paste = """\
+I asked for the cities by region, and got this:
+
+| City | Pop | Share |
+|---|---|---|
+| **N** | | |
+| A | 1,200.0 | 10% |
+| B | 3,400.5 | 25% |
+| **S** | | |
+| C | 560.0 | 65% |
+
+Can you make it a proper table?"""
+    (grid,) = V.markdown_tables(MARKDOWN)
+    assert V.values_kept(grid, paste) == {"passed": True, "dropped": [], "added": []}
+    # Rounded, dropped or added numbers all fail; separators don't matter
+    rounded = V.markdown_tables(MARKDOWN.replace("3,400.5", "3,400"))[0]
+    assert V.values_kept(rounded, paste)["dropped"] == ["3,400.5"]
+    c_row = "| C | 560.0 | 65% |"
+    total = V.markdown_tables(MARKDOWN.replace(c_row, c_row + "\n| Total | 5,160.5 | 100% |"))[0]
+    assert V.values_kept(total, paste)["added"] == ["100%", "5,160.5"]
+    bare = V.markdown_tables(MARKDOWN.replace("1,200.0", "1200.0"))[0]
+    assert V.values_kept(bare, paste)["passed"]
+    assert not V.values_kept(None, paste)["passed"]
+
+    ws = _workspace(tmp_path)
+    checks = V.Checks(required_text=["Source: made up"], paste=paste)
+    assert V.check_trial("chat_text", ws, MARKDOWN, None, TRUTH, checks)["ok"]
+    r = V.check_trial("chat_text", ws, MARKDOWN.replace("560.0", "560"), None, TRUTH, checks)
+    assert r["content"]["score"] == 1 and not r["content_ok"]
 
 
 def test_html_colspan_rowspan_and_tfoot():
@@ -377,6 +410,36 @@ def test_examples_load_and_cover_every_venue():
         checks = venue_score.checks(item)
         if item.venue == "chat_image":
             assert checks.spot
+
+
+def test_corpus_items_load():
+    # The study's items aren't all in the repo (unsplit/ and test/ are gitignored), so this
+    # runs on whichever are here
+    items = [corpus.load(i) for s in ("unsplit", "dev", "test") for i in corpus.ids(s)]
+    if not items:
+        pytest.skip("no venue corpus items here")
+    for item in items:
+        checks = venue_score.checks(item)
+        if item.venue == "chat_image":
+            assert len(checks.spot) == 5
+        if item.meta.get("variant") == "fix_paste":
+            assert item.venue in ("chat_text", "chat_image") and not item.data
+    if len(items) == 30:
+        assert sorted(i.venue for i in items) == sorted(corpus.VENUES * 6)
+        assert sum(i.meta.get("variant") == "fix_paste" for i in items) == 2
+
+
+def test_split_is_stratified_by_venue(tmp_path):
+    items = [
+        corpus.Item(f"{v}_{n}", "unsplit", v, "", [], tmp_path)
+        for v in corpus.VENUES
+        for n in range(6)
+    ]
+    split = venue_split.assign(items, seed=1)
+    for v in corpus.VENUES:
+        assert sum(split[f"{v}_{n}"] == "test" for n in range(6)) == 2
+    assert split == venue_split.assign(list(reversed(items)), seed=1)
+    assert split != venue_split.assign(items, seed=2)
 
 
 def test_user_message_and_conditions():
