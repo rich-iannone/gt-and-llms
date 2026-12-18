@@ -61,13 +61,26 @@ the protocol is logged here with a date and a reason.
 | `arms/venues/base_prompt.md` (base prompt v2, §3.1) | Model-drafted 2026-12-18 from `arms/base_prompt.md`: names the installed packages without recommending one (D1), and says how a file and an image reach the person | yes, 2026-12-18 ("everything else looks good to me"); frozen 2026-12-18, before the first dev trial: sha256 `68caa52b387f95d01fa8a26d04d2f8479c1dea9078244c097631b41ba6bc87dc` |
 | The skill text around the arms' skills in `harness/venue/arms.py` (`_LOADED`, the `<available_skills>` list; `_INJECTED`, the first study's wrapper) | Model-drafted 2026-12-18; `_INJECTED` is the first study's, reviewed 2026-11-05 | yes, 2026-12-18 ("everything else looks good to me") |
 | The conditions' harness text in `harness/venue/conditions.py` (`DARK_HOST`, `IMAGES_DROPPED`) | Model-drafted 2026-12-18 | yes, 2026-12-18 ("everything else looks good to me") |
-| The venue checks (`harness/score/venue.py`) and the spot-check prompt in it | Model-drafted 2026-12-18 (harness code); listed here because §6.1 freezes them with the base prompt | yes, 2026-12-18 ("everything else looks good to me"); frozen 2026-12-18 with the fix-paste check below, before the first dev trial: sha256 `e1a449778b93c9bb2df93156debc64de376c0f2fa6fdbc320db0ae882c2b30f9` |
+| The venue checks (`harness/score/venue.py`) and the spot-check prompt in it | Model-drafted 2026-12-18 (harness code); listed here because §6.1 freezes them with the base prompt | yes, 2026-12-18 ("everything else looks good to me"); frozen 2026-12-18 with the fix-paste check below, before the first dev trial: sha256 `e1a449778b93c9bb2df93156debc64de376c0f2fa6fdbc320db0ae882c2b30f9`; changed 2026-12-18 after the first dev run (see the protocol changes below) |
 | `corpus-venues/examples/` (5 hand-made items, one per venue; the harness's own check, never in a dev or test set) | Model-drafted 2026-12-18; `ex_email_pizza`'s prompt names the four types since its first trial, which tabulated the 32 pizza names (the data has `name` and `type`) | yes, 2026-12-18 ("everything else looks good to me") |
 | The fix-paste check in `harness/score/venue.py` (`values_kept`: every number in the paste, and no others, in the reply's table) | Model-drafted 2026-12-18 (harness code), after the review above | yes, 2026-12-18, at the freeze ("Reviewed, freeze it") |
 | The venue corpus (30 items: 6 per venue, `ct_fix_paste_towny` and `ci_fix_paste_gtcars_uk` in the fix-paste variant; 20 in `corpus-venues/dev/`, 10 in the gitignored `corpus-venues/test/`) | Model-drafted 2026-12-18 (Claude Opus 5): prompts, truths and checks, from `data/` only; every truth passes its own checks (`harness/venue/check_items.py unsplit --spot`) | yes, 2026-12-18 ("Reviewed, all good"), before the split |
 | The venue split (`harness/venue/split.py`: 4 dev / 2 test per venue) | Model-drafted 2026-12-18 (harness code); applied 2026-12-18 with Rich's seed, 20261218, chosen after his review of the corpus; `corpus-venues/split.json` sha256 `1b82b9816731bf93fb6855315cbbb82911a823f679da1ce545069126e3dde631` | not yet |
 
-Protocol changes: none. Clarifications:
+Protocol changes:
+
+- 2026-12-18, §6.1 venue checks, after the first dev run (`venue-dev-20261218`): two content
+  false negatives fixed in `harness/score/venue.py`, now sha256
+  `28d22a1e488368c7ce3ffaf8c91a96cf743c99be77a33fa41b6e768119b7e8e3`. (1) An aligned text
+  table whose right-aligned cells have spaces in them ("Four Barrel", "Test A") was split
+  mid-cell once its header was left out as a title would be; every way of leaving out lines
+  is now a candidate grid, the most columns first (so the form check is unchanged). (2) A
+  degree sign after a number ("78.3°") wasn't read as a number; a column now also matches
+  with it taken off. Reason: 8 of 120 dev trials scored content 0 with every value right (7
+  terminal, 1 Word). Re-scored with `--force`: those 8 and no others changed. Rich's call
+  ("Fix both, log it").
+
+Clarifications:
 
 - 2026-12-18, §3.2 terminal: an "ASCII" text table includes columns aligned with spaces and no
   rules or bars (as Pandas prints a frame), so they pass the form check as well as being read for
