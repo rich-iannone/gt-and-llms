@@ -77,6 +77,7 @@ def checks(item: corpus.Item) -> venue.Checks:
         required_text=list(ns.get("REQUIRED_TEXT", [])),
         spot=[tuple(s) for s in ns.get("SPOT", [])],
         data_columns=ns.get("DATA_COLUMNS"),
+        paste=item.prompt if item.meta.get("variant") == "fix_paste" else None,
     )
 
 

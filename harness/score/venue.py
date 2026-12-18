@@ -20,6 +20,10 @@ An item's checks.py can set:
     REQUIRED_TEXT = ["Fuel economy", "Source: EPA"]   # parts the request asks for, as text
     SPOT = [("The MSRP of the Ford GT", 447000), ...]  # the image venue's questions
     DATA_COLUMNS = ["mfr", "msrp"]                     # only these truth columns (L2's)
+
+A fix-a-pasted-table item's truth is the paste as a GT table. In the text chat its content
+check also needs every number in the paste to come through unchanged (`values_kept`); in the
+image venue, its spot questions ask for the paste's cells and its row count.
 """
 
 import base64
@@ -27,6 +31,7 @@ import html as html_lib
 import json
 import re
 import zipfile
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
@@ -38,7 +43,7 @@ import multimark
 import numpy as np
 from PIL import Image
 
-from harness.score.intent import Column, Table, fold, values_match
+from harness.score.intent import Column, Table, fold, parse_number, values_match
 
 # ---- Grids -----------------------------------------------------------------------------
 
@@ -423,6 +428,43 @@ def content_check(
     return best
 
 
+# A number in a cell, with its sign, currency, separators and % (not one inside a word, as
+# the 2 of "Q2" or "H2O")
+_NUMBER = re.compile(r"(?<![\w.,])\(?[-−]?[$€£]?\d[\d,]*(?:\.\d+)?%?\)?")
+
+
+def _numbers(grid: Grid) -> list[tuple[float, float, str]]:
+    """The numbers in the grid's body (below the rows it marks as its header), as
+    (value, rounding, text): "1,234.50" and "1234.50" are the same number, "1,234.5" isn't."""
+    out = []
+    for row in grid.rows[grid.header_rows or 0 :]:
+        for cell in row:
+            for tok in _NUMBER.findall(cell):
+                if parsed := parse_number(tok):
+                    out.append((round(parsed[0], 9), parsed[1], tok))
+    return out
+
+
+def values_kept(grid: Grid | None, paste: str) -> dict:
+    """The fix-a-pasted-table check (§3.2): every number in the pasted Markdown table's body
+    is in the grid's, as many times and at the same precision, and the grid has no others
+    (nothing dropped, rounded or invented). Text cells are left to the content check, which
+    compares the grid with the truth (the paste as a GT table). A footnote mark on a body cell
+    reads as part of its number, so the items put their marks on headers."""
+    pasted = markdown_tables(paste)
+    if not pasted:
+        raise ValueError("the request has no Markdown table to fix")
+    want = Counter(n[:2] for n in _numbers(pasted[0]))
+    got_all = _numbers(grid) if grid is not None else []
+    got = Counter(n[:2] for n in got_all)
+    text = {n[:2]: n[2] for n in [*_numbers(pasted[0]), *got_all]}
+    return {
+        "passed": grid is not None and want == got,
+        "dropped": sorted(text[k] for k in (want - got).elements()),
+        "added": sorted(text[k] for k in (got - want).elements()),
+    }
+
+
 def has_text(text: str, required: Sequence[str]) -> dict:
     """Which of the required parts are in the text, comparing as `fold` does."""
     hay = fold(text)
@@ -573,6 +615,8 @@ class Checks:
     required_text: list[str] = field(default_factory=list)
     spot: list[tuple[str, Any]] = field(default_factory=list)
     data_columns: list[str] | None = None
+    # The request, for a fix-a-pasted-table item (its prompt.json has "variant": "fix_paste")
+    paste: str | None = None
 
 
 _HTML_IN_TEXT = re.compile(r"<\s*(table|div|span|img|br|style|tr|td|p)\b", re.I)
@@ -615,6 +659,9 @@ def check_trial(
             "parts": has_text(reply, checks.required_text)["passed"],
         }
         content = content_check(grids, truth, checks.data_columns)
+        if checks.paste is not None:
+            best = grids[content["grid"]] if "grid" in content else None
+            content["values_kept"] = values_kept(best, checks.paste)
     elif venue == "chat_image":
         outbox = workspace / "outbox"
         images = sorted(p for p in outbox.glob("*") if p.suffix != ".json")
@@ -662,6 +709,8 @@ def check_trial(
     passed = [v for k, v in form.items() if isinstance(v, bool) and k != "has_table"]
     form_ok = bool(passed) and all(passed)
     content_ok = None if content is None or content["score"] is None else content["score"] == 1
+    if content_ok is not None and "values_kept" in content:
+        content_ok = content_ok and content["values_kept"]["passed"]
     return {
         "venue": venue,
         "form": form,
