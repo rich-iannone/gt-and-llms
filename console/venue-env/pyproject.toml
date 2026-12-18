@@ -1,0 +1,31 @@
+# The Python the agent runs inside Console in the venue study (VENUE_EVALS_PLAN.md §2). Every
+# trial records this lockfile's hash. console/agent-env stays as it was, for the first study.
+#
+# great-tables is pinned to the main SHA with the faces (as_markdown(), as_text(), as_image()),
+# the spec and the three skills; it needs nokap 0.3.0 and multimark 0.8.0. gridwell 0.1.0 on
+# PyPI has no PNG writer, so gridwell is pinned to a git SHA until it's released (D6); building
+# it needs a Rust toolchain.
+[project]
+name = "gt-eval-venue-env"
+version = "0"
+requires-python = "==3.12.*"
+dependencies = [
+  "great-tables[gridwell]",
+  "gridwell",
+  "nokap==0.3.0",
+  "multimark==0.8.0",
+  # GT's [extra] has it: as_raw_html(inline_css=True), the route to an email
+  "css-inline>=0.22.0,<0.26",
+  "polars==2.1.0",
+  "pandas",
+  "numpy",
+  "matplotlib",
+  "pyarrow",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+great-tables = { git = "https://github.com/posit-dev/great-tables", rev = "4836491d43b2feb3a5d72a6561b4db36ef9f6fcb" }
+gridwell = { git = "https://github.com/rich-iannone/gridwell", rev = "8811c677e9eefdc86e3ae27408a0b46350a5f9ac" }

@@ -1,0 +1,21 @@
+# The venue study's arms (VENUE_EVALS_PLAN.md §3.4). Every arm gets arms/venues/base_prompt.md
+# as its system prompt; an arm can add one of:
+#   skills: skill names from arms/venues/skills/, offered the way a skill loader offers them.
+#           Each skill's name and description (from its frontmatter) go in an
+#           <available_skills> list, and the skills are copied to skills/<name>/ in the
+#           workspace, where the agent reads them through Console.
+#   inject: one skill name. Its SKILL.md body (frontmatter stripped) is appended inside a
+#           <skill> block, and its directory is copied to skill/ in the workspace, as in the
+#           first study (D2).
+# The skills are frozen from one great-tables commit by `harness/freeze_skill.py --venues`.
+
+baseline:
+  description: Base prompt v2 only
+
+skills_loaded:
+  description: The three GT skills, offered by name and description and read on demand
+  skills: [great-tables, great-tables-markdown, great-tables-mcp]
+
+skill_injected:
+  description: The great-tables skill's body in the system prompt
+  inject: great-tables

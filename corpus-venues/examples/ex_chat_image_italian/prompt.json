@@ -1,0 +1,8 @@
+{
+  "id": "ex_chat_image_italian",
+  "venue": "chat_image",
+  "prompt": "Make me a table of the Italian cars, grouped by maker, with each model's horsepower and price, and send it to me as an image.",
+  "data": ["gtcars.csv"],
+  "size": "medium, grouped",
+  "source": "hand-made harness example (Phase 1), model-drafted 2026-12-18; never in a dev or test set"
+}

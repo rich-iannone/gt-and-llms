@@ -1,0 +1,8 @@
+{
+  "id": "ex_email_pizza",
+  "venue": "email",
+  "prompt": "I'll paste this into an email: a table of how many pizzas were sold, and the revenue, for each of the four pizza types (classic, chicken, supreme and veggie). Save it as `table.html`.",
+  "data": ["pizzaplace.csv"],
+  "size": "small, aggregated",
+  "source": "hand-made harness example (Phase 1), model-drafted 2026-12-18; never in a dev or test set"
+}

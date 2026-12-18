@@ -210,3 +210,6 @@ __marimo__/
 # Eval harness
 runs/
 .browsers/
+# The venue study's test items stay out of the repo until the final run; only their hashes
+# are committed, in corpus-venues/split.json (VENUE_EVALS_PLAN.md D5)
+corpus-venues/test/

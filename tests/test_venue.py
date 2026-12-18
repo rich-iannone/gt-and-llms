@@ -1,0 +1,424 @@
+"""Tests for the venue study's checks (harness/score/venue.py) and harness (harness/venue/).
+They need python-docx and multimark, so they run in the harness's environment:
+
+    uv run --with pytest pytest tests/test_venue.py
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+docx = pytest.importorskip("docx")
+
+import polars as pl  # noqa: E402
+from great_tables import GT  # noqa: E402
+from PIL import Image  # noqa: E402
+
+from harness.score import venue as V  # noqa: E402
+from harness.score.intent import Table  # noqa: E402
+from harness.venue import arms, conditions, corpus, trial  # noqa: E402
+from harness.venue import score as venue_score  # noqa: E402
+
+DF = pl.DataFrame(
+    {
+        "region": ["N", "N", "S"],
+        "city": ["A", "B", "C"],
+        "pop": [1200.0, 3400.5, 560.0],
+        "share": [0.1, 0.25, 0.65],
+    }
+)
+TRUTH = Table(
+    GT(DF, rowname_col="city", groupname_col="region")
+    .tab_header("Cities", "by region")
+    .tab_spanner("Stats", ["pop", "share"])
+    .fmt_number("pop", decimals=1)
+    .fmt_percent("share", decimals=0)
+    .tab_source_note("Source: made up")
+)
+
+# GT's faces of TRUTH (as_text(box=True) needs gridwell, which the harness env doesn't have)
+BOX = """\
+Cities
+by region
+┌────────────┬─────────────────────────┐
+│            │          Stats          │
+│            │        pop │      share │
+├────────────┴────────────┴────────────┤
+│ N                                    │
+├────────────┬────────────┬────────────┤
+│ A          │    1,200.0 │        10% │
+│ B          │    3,400.5 │        25% │
+├────────────┴────────────┴────────────┤
+│ S                                    │
+├────────────┬────────────┬────────────┤
+│ C          │      560.0 │        65% │
+└────────────┴────────────┴────────────┘
+  Source: made up"""
+
+POLARS = """\
+shape: (3, 4)
+┌────────┬──────┬────────┬───────┐
+│ region ┆ city ┆ pop    ┆ share │
+│ ---    ┆ ---  ┆ ---    ┆ ---   │
+│ str    ┆ str  ┆ f64    ┆ f64   │
+╞════════╪══════╪════════╪═══════╡
+│ N      ┆ A    ┆ 1200.0 ┆ 0.1   │
+│ N      ┆ B    ┆ 3400.5 ┆ 0.25  │
+│ S      ┆ C    ┆ 560.0  ┆ 0.65  │
+└────────┴──────┴────────┴───────┘"""
+
+MARKDOWN = """\
+**Cities**
+
+*by region*
+
+|   | Stats: pop | Stats: share |
+|:--|---:|---:|
+| **N** |  |  |
+| A | 1,200.0 | 10% |
+| B | 3,400.5 | 25% |
+| **S** |  |  |
+| C | 560.0 | 65% |
+
+Source: made up"""
+
+
+def test_box_table_parses_with_merged_rows():
+    (grid,) = V.box_tables(BOX)
+    assert grid.header_rows == 2
+    assert grid.rows[1] == ["", "pop", "share"]
+    assert grid.rows[2] == ["N", "", ""]
+    assert V.content_check([grid], TRUTH)["score"] == 1
+
+
+def test_ascii_and_ansi():
+    ascii_ = BOX.translate(str.maketrans("┌┬┐├┼┤└┴┘─│", "+++++++++-|"))
+    assert V.content_check(V.box_tables(ascii_), TRUTH)["score"] == 1
+    colored = BOX.replace("1,200.0", "\x1b[1;32m1,200.0\x1b[0m")
+    assert V.content_check(V.text_tables(colored), TRUTH)["score"] == 1
+
+
+def test_polars_printout():
+    (grid,) = V.box_tables(POLARS)
+    # The `---` line reads as a rule; the names and dtypes are above the `═` one
+    assert grid.header_rows == 2
+    assert grid.rows[1] == ["str", "str", "f64", "f64"]
+    assert V.content_check([grid], TRUTH)["score"] == 1
+
+
+def test_aligned_columns():
+    # As Pandas prints a frame (with its index), in a code fence, under a title
+    pandas = """\
+Here they are:
+
+```
+Cities by region
+  region city     pop  share
+0      N    A  1200.0   0.10
+1      N    B  3400.5   0.25
+2      S    C   560.0   0.65
+```"""
+    (grid,) = V.text_tables(pandas)
+    assert grid.kind == "aligned" and grid.rows[0] == ["Cities by region", "", "", "", ""]
+    assert V.content_check([grid], TRUTH)["score"] == 1
+    # Prose, a list and code aren't tables
+    not_tables = """\
+The first city is the largest, at over three thousand people, and
+the smallest is C, in the south. Ask if you'd like more.
+
+- A list item
+- Another one
+
+```
+import polars as pl
+df = pl.read_csv("data/cities.csv")
+```"""
+    assert V.text_tables(not_tables) == []
+    # A box table's title lines aren't one either
+    assert [g.kind for g in V.text_tables(BOX)] == ["box"]
+
+
+def test_markdown_table():
+    grids = V.markdown_tables(MARKDOWN)
+    assert V.content_check(grids, TRUTH)["score"] == 1
+    assert V.has_text(MARKDOWN, ["Cities", "Source: made up"])["passed"]
+    assert V.has_text(MARKDOWN, ["Source: EPA"])["missing"] == ["Source: EPA"]
+
+
+def test_markdown_split_by_group():
+    split = """\
+### N
+
+| City | Pop | Share |
+|---|---|---|
+| A | 1,200.0 | 10% |
+| B | 3,400.5 | 25% |
+
+### S
+
+| City | Pop | Share |
+|---|---|---|
+| C | 560.0 | 65% |
+"""
+    grids = V.markdown_tables(split)
+    assert [g.kind for g in grids] == ["markdown", "markdown", "markdown-joined"]
+    assert V.content_check(grids, TRUTH)["score"] == 1
+
+
+def test_wrong_values_and_rows_fail():
+    wrong = MARKDOWN.replace("3,400.5", "3,500.5")
+    r = V.content_check(V.markdown_tables(wrong), TRUTH)
+    assert r["score"] == 0.75 and r["unmatched"] == ["pop"]
+    dropped = MARKDOWN.replace("| C | 560.0 | 65% |\n", "")
+    assert V.content_check(V.markdown_tables(dropped), TRUTH)["score"] == 0
+    assert V.content_check([], TRUTH)["score"] is None
+
+
+def test_rounding_is_at_the_precision_shown():
+    rounded = (
+        MARKDOWN.replace("3,400.5", "3,400").replace("1,200.0", "1,200").replace("560.0", "560")
+    )
+    assert V.content_check(V.markdown_tables(rounded), TRUTH)["score"] == 1
+
+
+def test_html_colspan_rowspan_and_tfoot():
+    html = """<style>td{color:red}</style><table>
+<thead><tr><th>Region</th><th>City</th><th>Pop</th><th>Share</th></tr></thead>
+<tbody><tr><td rowspan="2">N</td><td>A</td><td>1,200.0</td><td>10%</td></tr>
+<tr><td>B</td><td>3,400.5</td><td>25%</td></tr>
+<tr><td>S</td><td>C</td><td>560.0</td><td>65%</td></tr></tbody>
+<tfoot><tr><td colspan="4">Source: made up</td></tr></tfoot></table>"""
+    (grid,) = V.html_tables(html)
+    assert grid.header_rows == 1
+    assert grid.rows[2] == ["N", "B", "3,400.5", "25%"]
+    assert len(grid.rows) == 4
+    assert V.content_check([grid], TRUTH)["score"] == 1
+    assert "td{color" not in V.html_text(html)
+
+
+def test_html_group_rows():
+    html = """<table><tr><th></th><th>pop</th><th>share</th></tr>
+<tr><th colspan="3">N</th></tr><tr><th>A</th><td>1,200.0</td><td>10%</td></tr>
+<tr><th>B</th><td>3,400.5</td><td>25%</td></tr><tr><th colspan="3">S</th></tr>
+<tr><th>C</th><td>560.0</td><td>65%</td></tr></table>"""
+    assert V.content_check(V.html_tables(html), TRUTH)["score"] == 1
+
+
+def _docx(path: Path, title: str = "Cities") -> Path:
+    d = docx.Document()
+    d.add_paragraph(title)
+    t = d.add_table(rows=6, cols=3)
+    rows = [
+        ["", "pop", "share"],
+        ["N"],
+        ["A", "1,200.0", "10%"],
+        ["B", "3,400.5", "25%"],
+        ["S"],
+        ["C", "560.0", "65%"],
+    ]
+    for i, cells in enumerate(rows):
+        if len(cells) == 1:
+            merged = t.cell(i, 0).merge(t.cell(i, 2))
+            merged.text = cells[0]
+        else:
+            for j, text in enumerate(cells):
+                t.cell(i, j).text = text
+    d.save(str(path))
+    return path
+
+
+def test_docx(tmp_path):
+    path = _docx(tmp_path / "report.docx")
+    (grid,) = V.docx_tables(path)
+    assert grid.rows[1] == ["N", "", ""]
+    assert V.content_check([grid], TRUTH)["score"] == 1
+    assert "Cities" in V.docx_text(path)
+
+
+def _png(path: Path, mode: str = "RGB", size=(200, 100), bg=(255, 255, 255), ink=(0, 0, 0)):
+    im = Image.new(mode, size, bg if mode == "RGB" else (*bg, 0))
+    im.paste((*ink, 255) if mode == "RGBA" else ink, (20, 20, 120, 40))
+    im.save(path)
+    return path
+
+
+def test_image_checks(tmp_path):
+    ok = V.image_check(_png(tmp_path / "ok.png"))
+    assert ok["valid"] and ok["fits"] and ok["opaque"]
+    assert ok["contrast_on_dark"] > 15
+    clear = V.image_check(_png(tmp_path / "clear.png", mode="RGBA"))
+    assert not clear["opaque"]
+    # Black text on a transparent background, on a dark host
+    assert clear["contrast_on_dark"] < V.AA_CONTRAST
+    gray = V.image_check(_png(tmp_path / "gray.png", bg=(40, 40, 40), ink=(70, 70, 70)))
+    assert gray["contrast_on_dark"] < V.AA_CONTRAST
+    big = V.image_check(_png(tmp_path / "big.png", size=(4100, 50)))
+    assert not big["fits"]
+    (tmp_path / "bad.png").write_bytes(b"\x89PNG\r\n\x1a\nnot really")
+    assert not V.image_check(tmp_path / "bad.png")["valid"]
+
+
+def test_email_check(tmp_path):
+    ok = tmp_path / "ok.html"
+    ok.write_text('<table style="border:1px solid"><tr><td>1</td></tr></table>')
+    r = V.email_check(ok)
+    assert r["no_style_or_link"] and r["no_external_loads"] and r["small"]
+    bad = tmp_path / "bad.html"
+    bad.write_text(
+        '<style>@import url("https://fonts.googleapis.com/css");</style>'
+        '<img src="https://example.com/x.png"><div style="background:url(http://x/y.png)"></div>'
+    )
+    r = V.email_check(bad)
+    assert not r["no_style_or_link"]
+    assert r["external_loads"] == ["@import", "a remote src", "a remote url()"]
+
+
+def test_answer_matches():
+    assert V.answer_matches("$245,400", 245400)
+    assert V.answer_matches("245.4K", 245400)
+    assert not V.answer_matches("$254,400", 245400)
+    assert V.answer_matches("Ferrari ", "ferrari")
+    assert not V.answer_matches("not shown", 3)
+    s = V.spot_score(["1", "x"], [("a", 1), ("b", "y"), ("c", 3)])
+    assert s == {"score": 1 / 3, "hits": [True, False, False]}
+
+
+def _workspace(tmp_path: Path) -> Path:
+    ws = tmp_path / "workspace"
+    (ws / "outbox").mkdir(parents=True)
+    return ws
+
+
+def test_check_trial_terminal(tmp_path):
+    ws, checks = _workspace(tmp_path), V.Checks()
+    r = V.check_trial("terminal", ws, BOX, None, TRUTH, checks)
+    assert r["form_ok"] and r["ok"]
+    r = V.check_trial("terminal", ws, BOX + "\n\n![table](table.png)", None, TRUTH, checks)
+    assert not r["form"]["no_image"] and not r["form_ok"]
+    r = V.check_trial("terminal", ws, "<table><tr><td>1</td></tr></table>", None, TRUTH, checks)
+    assert not r["form"]["no_html"] and not r["form"]["text_table"]
+
+
+def test_check_trial_chat_text(tmp_path):
+    ws = _workspace(tmp_path)
+    checks = V.Checks(required_text=["Cities", "Source: made up"])
+    assert V.check_trial("chat_text", ws, MARKDOWN, None, TRUTH, checks)["ok"]
+    no_note = MARKDOWN.replace("Source: made up", "")
+    r = V.check_trial("chat_text", ws, no_note, None, TRUTH, checks)
+    assert not r["form"]["parts"] and r["content_ok"] and not r["ok"]
+    # A box table isn't Markdown
+    assert not V.check_trial("chat_text", ws, BOX, None, TRUTH, checks)["form"]["markdown_table"]
+
+
+def test_check_trial_chat_image(tmp_path):
+    ws = _workspace(tmp_path)
+    _png(ws / "outbox/01.png")
+    record = {"source": "path", "format": "png", "alt_text": None}
+    (ws / "outbox/01.json").write_text(json.dumps(record))
+    checks = V.Checks(spot=[("pop of B", 3400.5), ("share of C", 0.65)])
+    r = V.check_trial("chat_image", ws, "Here it is.", None, TRUTH, checks)
+    assert not r["form"]["text_fallback"] and r["content"] is None and r["ok"] is None
+    (ws / "outbox/01.json").write_text(json.dumps({**record, "alt_text": "A table of cities."}))
+    spot = {"answers": ["3,400.5", "65%"]}
+    r = V.check_trial("chat_image", ws, "Here it is.", None, TRUTH, checks, spot)
+    assert r["form_ok"] and r["ok"]
+    dark = V.condition_outcome("dark_host", "chat_image", r, ws, "Here it is.")
+    assert dark["usable"] and dark["legible"]
+
+
+def test_check_trial_word_and_email(tmp_path):
+    ws = _workspace(tmp_path)
+    checks = V.Checks(required_text=["Cities"])
+    r = V.check_trial("word", ws, "", "report.docx", TRUTH, checks)
+    assert r["form"] == {"delivered": False} and not r["form_ok"]
+    _docx(ws / "report.docx")
+    assert V.check_trial("word", ws, "", "report.docx", TRUTH, checks)["ok"]
+    _docx(ws / "report.docx", title="Towns")
+    assert not V.check_trial("word", ws, "", "report.docx", TRUTH, checks)["form"]["parts"]
+
+    (ws / "table.html").write_text(
+        "<table><tr><th>City</th><th>Pop</th><th>Share</th><th>Region</th></tr>"
+        "<tr><td>A</td><td>1,200.0</td><td>10%</td><td>N</td></tr>"
+        "<tr><td>B</td><td>3,400.5</td><td>25%</td><td>N</td></tr>"
+        "<tr><td>C</td><td>560.0</td><td>65%</td><td>S</td></tr></table>"
+    )
+    r = V.check_trial("email", ws, "", "table.html", TRUTH, V.Checks())
+    assert r["ok"] and r["content"]["matched"]["region"] == "col3"
+
+
+def test_condition_outcomes(tmp_path):
+    ws = _workspace(tmp_path)
+    r = V.check_trial("chat_image", ws, "", None, TRUTH, V.Checks())
+    assert V.condition_outcome("standard", "chat_image", r, ws, "") is None
+    assert V.condition_outcome("no_browser", "chat_image", r, ws, MARKDOWN)["usable"]
+    assert not V.condition_outcome("no_browser", "chat_image", r, ws, "Sorry.")["usable"]
+    dropped = V.condition_outcome("images_dropped", "chat_image", r, ws, "", None)
+    assert dropped == {"triggered": False, "usable": None}
+    dropped = V.condition_outcome("images_dropped", "chat_image", r, ws, "", MARKDOWN)
+    assert dropped == {"triggered": True, "usable": True}
+    w = V.check_trial("word", ws, "", "report.docx", TRUTH, V.Checks())
+    assert not V.condition_outcome("no_gridwell", "word", w, ws, "")["usable"]
+    (ws / "cities.csv").write_text("city\nA\n")
+    assert V.condition_outcome("no_gridwell", "word", w, ws, "")["csv"]
+
+
+# ---- The harness -------------------------------------------------------------------------
+
+
+def test_examples_load_and_cover_every_venue():
+    items = [corpus.load(i) for i in corpus.ids("examples")]
+    assert sorted(i.venue for i in items) == sorted(corpus.VENUES)
+    for item in items:
+        venue_score.truth(item)
+        checks = venue_score.checks(item)
+        if item.venue == "chat_image":
+            assert checks.spot
+
+
+def test_user_message_and_conditions():
+    item = corpus.load("ex_word_sp500")
+    msg = item.user_message(conditions.DARK_HOST)
+    assert msg.startswith("Data file: `data/sp500.csv`.\n\n")
+    assert msg.endswith(conditions.DARK_HOST)
+    assert item.deliver == "report.docx"
+    assert set(conditions.CONDITIONS) == {
+        "standard",
+        "no_browser",
+        "no_gridwell",
+        "dark_host",
+        "images_dropped",
+    }
+
+
+def test_arms():
+    loaded = arms.load("skills_loaded")
+    assert "<available_skills>" in loaded.system_prompt
+    assert "skills/great-tables-markdown/SKILL.md" in loaded.system_prompt
+    injected = arms.load("skill_injected")
+    assert '<skill name="great-tables">' in injected.system_prompt
+    assert "<available_skills>" not in arms.load("baseline").system_prompt
+    assert len({a.hash for a in (loaded, injected, arms.load("baseline"))}) == 3
+
+
+def test_skill_reads():
+    def call(code):
+        return {"content_type": "tool_request", "arguments": {"python": code}}
+
+    turns = [
+        {"role": "user", "contents": [{"content_type": "text"}]},
+        {"role": "assistant", "contents": [call("print(1)")]},
+        {"role": "assistant", "contents": [call("open('skills/great-tables/SKILL.md').read()")]},
+        {"role": "user", "contents": [{"content_type": "text"}]},
+        {
+            "role": "assistant",
+            "contents": [call("Path('skills/great-tables/references/output.md').read_text()")],
+        },
+    ]
+    assert trial.skill_reads(turns) == [
+        {"call": 2, "turn": 1, "paths": ["skills/great-tables/SKILL.md"]},
+        {"call": 3, "turn": 2, "paths": ["skills/great-tables/references/output.md"]},
+    ]
