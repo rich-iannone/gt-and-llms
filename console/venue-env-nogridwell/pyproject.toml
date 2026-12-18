@@ -1,0 +1,25 @@
+# The venue env without gridwell, for the "no gridwell" failure mode (VENUE_EVALS_PLAN.md §3.5).
+# The same pins as console/venue-env otherwise; prepare.py checks the two locks agree on every
+# package they share.
+[project]
+name = "gt-eval-venue-env-nogridwell"
+version = "0"
+requires-python = "==3.12.*"
+dependencies = [
+  "great-tables",
+  "nokap==0.3.0",
+  "multimark==0.8.0",
+  # GT's [extra] has it: as_raw_html(inline_css=True), the route to an email
+  "css-inline>=0.22.0,<0.26",
+  "polars==2.1.0",
+  "pandas",
+  "numpy",
+  "matplotlib",
+  "pyarrow",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+great-tables = { git = "https://github.com/posit-dev/great-tables", rev = "4836491d43b2feb3a5d72a6561b4db36ef9f6fcb" }
