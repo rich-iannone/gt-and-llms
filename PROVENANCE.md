@@ -12,6 +12,9 @@ be model-assisted.
 | rich | posit-dev/great-tables@8ae30f8, `skills/great-tables/`; tree sha256 `d712ef6bbe0571e9a8614155b89305ccff1984c3b4871a8ff7f2a08994e04291` | Rich Iannone, with model assistance (Claude Opus 5) | 2026-12-01 (commit); frozen 2026-12-01 | copied unchanged by `harness/freeze_skill.py`. Written from Rich's January `feat-claude-skill` SKILL.md, table-design principles, the GT docs, the drafted skill and dev-split evidence; `corpus/test/` not read |
 | drafted | `arms/drafted/skill/` (uncommitted at sign-off; base 5eaa1d7); tree sha256 `3ef8ab84496b294e583c3c85f588f26a3cc048d91604c10de2fb832fdd7afd88` | Model-drafted (Claude Opus 5), reviewed by Rich (signed off 2026-11-30) | 2026-11-30 | Written as an exception to §4.1 as it then stood; now the frozen v1 kept for comparison with `rich`. Drafted from the prose skill, Rich's January `feat-claude-skill` SKILL.md and dev-split evidence from `runs/pilot-20261116` only (GT API errors, L1/L2 misses, judge rationales, Rich's calibration notes); `corpus/test/` not read. Files: `SKILL.md`, plus on-demand `references/api.md` (methods by task) and `references/examples.md` (six complete scripts on made-up inline data; ASCII-only, since the agent's Python has an ASCII locale). Each API claim was run against the pinned GT and every example script renders; `check_skill.py`: 0 problems |
 | prose | HrudithL/gt-skill@d1ed4e6, `.claude/skills/great-tables/`; tree sha256 `978f0dd97f92f9eff94231c31bd0465a649b260531d37038f5a913fa63a5a2e9` | Hrudith L. (HrudithL/gt-skill) | 2026-08-14 (commit); ported 2026-11-16 | ported unchanged (`diff -r` against the source is clean); MIT licence in `arms/prose/LICENSE` |
+| venues/great-tables | posit-dev/great-tables@4836491, `skills/great-tables/`; tree sha256 `f79886ca91b42925aac10343bedb357ce272461cf01559c1511caa176248d5ed` | Rich Iannone, with model assistance (Claude Opus 5) | 2026-12-17 (commit); frozen 2026-12-18 | the venue study's (VENUE_EVALS_PLAN.md §3.4); copied unchanged by `harness/freeze_skill.py --venues`; revised on the venue dev split only |
+| venues/great-tables-markdown | posit-dev/great-tables@4836491, `skills/great-tables-markdown/`; tree sha256 `a2c8a81f83f2529714ae3e6dc1889e8f1a38c9d2e21a1bd57cc0aba951b891ff` | Rich Iannone, with model assistance (Claude Opus 5) | 2026-12-17 (commit); frozen 2026-12-18 | the venue study's (VENUE_EVALS_PLAN.md §3.4); copied unchanged by `harness/freeze_skill.py --venues`; revised on the venue dev split only |
+| venues/great-tables-mcp | posit-dev/great-tables@4836491, `skills/great-tables-mcp/`; tree sha256 `8a0959d81a8e31b97e83cf697224a862df8ac935abf848ead62e5e934397a0df` | Rich Iannone, with model assistance (Claude Opus 5) | 2026-12-17 (commit); frozen 2026-12-18 | the venue study's (VENUE_EVALS_PLAN.md §3.4); copied unchanged by `harness/freeze_skill.py --venues`; revised on the venue dev split only |
 
 ## Corpus
 
@@ -45,3 +48,26 @@ truth still passes on the CSV as it is.
 
 Model-assisted (allowed by §4): `harness/` (including `score/`, the L1 assertion library),
 `tests/`, `console/agent_site/`.
+
+## Venue study
+
+The second study ([VENUE_EVALS_PLAN.md](VENUE_EVALS_PLAN.md)). Its protocol was frozen before
+any trial or stimulus was made; later edits to the plan are status notes, and any change to
+the protocol is logged here with a date and a reason.
+
+| Item | Origin | Reviewed by Rich |
+|---|---|---|
+| `VENUE_EVALS_PLAN.md` v1.0 (the protocol); sha256 `aaa1c1e4e21091bfa690fff4f157b372869486c2777259501c5f0cc753d70a36` | Model-drafted (Claude Opus 5) 2026-12-18; decisions D1–D4 by Rich, D5–D6 accepted with the protocol | yes, 2026-12-18 ("Looks good to me"); frozen 2026-12-18 |
+| `arms/venues/base_prompt.md` (base prompt v2, §3.1) | Model-drafted 2026-12-18 from `arms/base_prompt.md`: names the installed packages without recommending one (D1), and says how a file and an image reach the person | not yet; frozen, with its hash here, before the first dev trial |
+| The skill text around the arms' skills in `harness/venue/arms.py` (`_LOADED`, the `<available_skills>` list; `_INJECTED`, the first study's wrapper) | Model-drafted 2026-12-18; `_INJECTED` is the first study's, reviewed 2026-11-05 | not yet |
+| The conditions' harness text in `harness/venue/conditions.py` (`DARK_HOST`, `IMAGES_DROPPED`) | Model-drafted 2026-12-18 | not yet |
+| The venue checks (`harness/score/venue.py`) and the spot-check prompt in it | Model-drafted 2026-12-18 (harness code); listed here because §6.1 freezes them with the base prompt | not yet; frozen, with its hash here, before the first dev trial |
+| `corpus-venues/examples/` (5 hand-made items, one per venue; the harness's own check, never in a dev or test set) | Model-drafted 2026-12-18; `ex_email_pizza`'s prompt names the four types since its first trial, which tabulated the 32 pizza names (the data has `name` and `type`) | not yet |
+
+Protocol changes: none. Clarifications:
+
+- 2026-12-18, §3.2 terminal: an "ASCII" text table includes columns aligned with spaces and no
+  rules or bars (as Pandas prints a frame), so they pass the form check as well as being read for
+  the content check. Rich's call, after the first terminal example trial replied that way.
+- 2026-12-18, §3.1: base prompt v2 doesn't name css-inline (GT's dependency for
+  `as_raw_html(inline_css=True)`), as it doesn't name pyarrow. Rich's call.
