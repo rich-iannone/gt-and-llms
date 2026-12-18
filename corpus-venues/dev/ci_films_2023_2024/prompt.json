@@ -1,0 +1,10 @@
+{
+  "id": "ci_films_2023_2024",
+  "venue": "chat_image",
+  "prompt": "Send me, as an image, a table of the films from 2023 and 2024 in the data, grouped by year, with each film's director and running time.",
+  "data": [
+    "films.csv"
+  ],
+  "size": "large, grouped (43 rows)",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "ct_nordic_populations",
+  "venue": "chat_text",
+  "prompt": "Reply here with the populations of Denmark, Finland, Iceland, Norway and Sweden in 1960, 1990 and 2020, one row per country. Add the source note \"Source: World Bank\". This app shows Markdown, not images.",
+  "data": [
+    "countrypops.csv"
+  ],
+  "size": "small, pivoted",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

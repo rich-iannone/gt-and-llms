@@ -1,0 +1,10 @@
+{
+  "id": "ct_pizza_names_by_type",
+  "venue": "chat_text",
+  "prompt": "Reply here with how many of each pizza were sold in 2015, grouped by pizza type, best sellers first within each type. This app shows Markdown, not images.",
+  "data": [
+    "pizzaplace.csv"
+  ],
+  "size": "large, grouped (32 rows)",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

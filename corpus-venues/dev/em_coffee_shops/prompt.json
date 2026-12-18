@@ -1,0 +1,10 @@
+{
+  "id": "em_coffee_shops",
+  "venue": "email",
+  "prompt": "I'll paste this into an email: a table with, for each coffee shop, the number of drinks listed, their average rating and the total number of votes. Save it as `table.html`.",
+  "data": [
+    "coffee_ratings.csv"
+  ],
+  "size": "small, aggregated",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

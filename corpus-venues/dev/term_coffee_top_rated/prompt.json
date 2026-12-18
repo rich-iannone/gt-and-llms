@@ -1,0 +1,10 @@
+{
+  "id": "term_coffee_top_rated",
+  "venue": "terminal",
+  "prompt": "Show me the five highest-rated drinks, with the shop, the drink, its price and its rating. I'm in a terminal.",
+  "data": [
+    "coffee_ratings.csv"
+  ],
+  "size": "small, flat",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

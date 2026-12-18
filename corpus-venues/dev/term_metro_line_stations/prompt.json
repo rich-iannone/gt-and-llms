@@ -1,0 +1,10 @@
+{
+  "id": "term_metro_line_stations",
+  "venue": "terminal",
+  "prompt": "How many stations does each Paris Metro line serve? Show me one row per line. I'm in a terminal.",
+  "data": [
+    "metro.csv"
+  ],
+  "size": "medium, aggregated",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}
