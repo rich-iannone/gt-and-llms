@@ -12,9 +12,9 @@ be model-assisted.
 | rich | posit-dev/great-tables@8ae30f8, `skills/great-tables/`; tree sha256 `d712ef6bbe0571e9a8614155b89305ccff1984c3b4871a8ff7f2a08994e04291` | Rich Iannone, with model assistance (Claude Opus 5) | 2026-12-01 (commit); frozen 2026-12-01 | copied unchanged by `harness/freeze_skill.py`. Written from Rich's January `feat-claude-skill` SKILL.md, table-design principles, the GT docs, the drafted skill and dev-split evidence; `corpus/test/` not read |
 | drafted | `arms/drafted/skill/` (uncommitted at sign-off; base 5eaa1d7); tree sha256 `3ef8ab84496b294e583c3c85f588f26a3cc048d91604c10de2fb832fdd7afd88` | Model-drafted (Claude Opus 5), reviewed by Rich (signed off 2026-11-30) | 2026-11-30 | Written as an exception to §4.1 as it then stood; now the frozen v1 kept for comparison with `rich`. Drafted from the prose skill, Rich's January `feat-claude-skill` SKILL.md and dev-split evidence from `runs/pilot-20261116` only (GT API errors, L1/L2 misses, judge rationales, Rich's calibration notes); `corpus/test/` not read. Files: `SKILL.md`, plus on-demand `references/api.md` (methods by task) and `references/examples.md` (six complete scripts on made-up inline data; ASCII-only, since the agent's Python has an ASCII locale). Each API claim was run against the pinned GT and every example script renders; `check_skill.py`: 0 problems |
 | prose | HrudithL/gt-skill@d1ed4e6, `.claude/skills/great-tables/`; tree sha256 `978f0dd97f92f9eff94231c31bd0465a649b260531d37038f5a913fa63a5a2e9` | Hrudith L. (HrudithL/gt-skill) | 2026-08-14 (commit); ported 2026-11-16 | ported unchanged (`diff -r` against the source is clean); MIT licence in `arms/prose/LICENSE` |
-| venues/great-tables | posit-dev/great-tables@4836491, `skills/great-tables/`; tree sha256 `f79886ca91b42925aac10343bedb357ce272461cf01559c1511caa176248d5ed` | Rich Iannone, with model assistance (Claude Opus 5) | 2026-12-17 (commit); frozen 2026-12-18 | the venue study's (VENUE_EVALS_PLAN.md §3.4); copied unchanged by `harness/freeze_skill.py --venues`; revised on the venue dev split only |
-| venues/great-tables-markdown | posit-dev/great-tables@4836491, `skills/great-tables-markdown/`; tree sha256 `a2c8a81f83f2529714ae3e6dc1889e8f1a38c9d2e21a1bd57cc0aba951b891ff` | Rich Iannone, with model assistance (Claude Opus 5) | 2026-12-17 (commit); frozen 2026-12-18 | the venue study's (VENUE_EVALS_PLAN.md §3.4); copied unchanged by `harness/freeze_skill.py --venues`; revised on the venue dev split only |
-| venues/great-tables-mcp | posit-dev/great-tables@4836491, `skills/great-tables-mcp/`; tree sha256 `8a0959d81a8e31b97e83cf697224a862df8ac935abf848ead62e5e934397a0df` | Rich Iannone, with model assistance (Claude Opus 5) | 2026-12-17 (commit); frozen 2026-12-18 | the venue study's (VENUE_EVALS_PLAN.md §3.4); copied unchanged by `harness/freeze_skill.py --venues`; revised on the venue dev split only |
+| venues/great-tables | posit-dev/great-tables@b727f8e, `skills/great-tables/`; tree sha256 `0c0384a730109c5c440a8438ea471552c10e211c4dd386ee57b85c48ffe92153` | Rich Iannone, with model assistance (Claude Opus 5) | 2026-12-18 (commit); frozen 2026-12-18 | the venue study's (VENUE_EVALS_PLAN.md §3.4); copied unchanged by `harness/freeze_skill.py --venues`; revised on the venue dev split only |
+| venues/great-tables-markdown | posit-dev/great-tables@b727f8e, `skills/great-tables-markdown/`; tree sha256 `a2c8a81f83f2529714ae3e6dc1889e8f1a38c9d2e21a1bd57cc0aba951b891ff` | Rich Iannone, with model assistance (Claude Opus 5) | 2026-12-18 (commit); frozen 2026-12-18 | the venue study's (VENUE_EVALS_PLAN.md §3.4); copied unchanged by `harness/freeze_skill.py --venues`; revised on the venue dev split only |
+| venues/great-tables-mcp | posit-dev/great-tables@b727f8e, `skills/great-tables-mcp/`; tree sha256 `8a0959d81a8e31b97e83cf697224a862df8ac935abf848ead62e5e934397a0df` | Rich Iannone, with model assistance (Claude Opus 5) | 2026-12-18 (commit); frozen 2026-12-18 | the venue study's (VENUE_EVALS_PLAN.md §3.4); copied unchanged by `harness/freeze_skill.py --venues`; revised on the venue dev split only |
 
 ## Corpus
 
@@ -61,7 +61,7 @@ the protocol is logged here with a date and a reason.
 | `arms/venues/base_prompt.md` (base prompt v2, §3.1) | Model-drafted 2026-12-18 from `arms/base_prompt.md`: names the installed packages without recommending one (D1), and says how a file and an image reach the person | yes, 2026-12-18 ("everything else looks good to me"); frozen 2026-12-18, before the first dev trial: sha256 `68caa52b387f95d01fa8a26d04d2f8479c1dea9078244c097631b41ba6bc87dc` |
 | The skill text around the arms' skills in `harness/venue/arms.py` (`_LOADED`, the `<available_skills>` list; `_INJECTED`, the first study's wrapper) | Model-drafted 2026-12-18; `_INJECTED` is the first study's, reviewed 2026-11-05 | yes, 2026-12-18 ("everything else looks good to me") |
 | The conditions' harness text in `harness/venue/conditions.py` (`DARK_HOST`, `IMAGES_DROPPED`) | Model-drafted 2026-12-18 | yes, 2026-12-18 ("everything else looks good to me") |
-| The venue checks (`harness/score/venue.py`) and the spot-check prompt in it | Model-drafted 2026-12-18 (harness code); listed here because §6.1 freezes them with the base prompt | yes, 2026-12-18 ("everything else looks good to me"); frozen 2026-12-18 with the fix-paste check below, before the first dev trial: sha256 `e1a449778b93c9bb2df93156debc64de376c0f2fa6fdbc320db0ae882c2b30f9`; changed 2026-12-18 after the first dev run (see the protocol changes below) |
+| The venue checks (`harness/score/venue.py`) and the spot-check prompt in it | Model-drafted 2026-12-18 (harness code); listed here because §6.1 freezes them with the base prompt | yes, 2026-12-18 ("everything else looks good to me"); frozen 2026-12-18 with the fix-paste check below, before the first dev trial: sha256 `e1a449778b93c9bb2df93156debc64de376c0f2fa6fdbc320db0ae882c2b30f9`; changed 2026-12-18 after the first and second dev runs (see the protocol changes below) |
 | `corpus-venues/examples/` (5 hand-made items, one per venue; the harness's own check, never in a dev or test set) | Model-drafted 2026-12-18; `ex_email_pizza`'s prompt names the four types since its first trial, which tabulated the 32 pizza names (the data has `name` and `type`) | yes, 2026-12-18 ("everything else looks good to me") |
 | The fix-paste check in `harness/score/venue.py` (`values_kept`: every number in the paste, and no others, in the reply's table) | Model-drafted 2026-12-18 (harness code), after the review above | yes, 2026-12-18, at the freeze ("Reviewed, freeze it") |
 | The venue corpus (30 items: 6 per venue, `ct_fix_paste_towny` and `ci_fix_paste_gtcars_uk` in the fix-paste variant; 20 in `corpus-venues/dev/`, 10 in the gitignored `corpus-venues/test/`) | Model-drafted 2026-12-18 (Claude Opus 5): prompts, truths and checks, from `data/` only; every truth passes its own checks (`harness/venue/check_items.py unsplit --spot`) | yes, 2026-12-18 ("Reviewed, all good"), before the split |
@@ -79,6 +79,13 @@ Protocol changes:
   with it taken off. Reason: 8 of 120 dev trials scored content 0 with every value right (7
   terminal, 1 Word). Re-scored with `--force`: those 8 and no others changed. Rich's call
   ("Fix both, log it").
+- 2026-12-18, §6.1 venue checks, after the second dev run (`venue-dev2-20261218`): a footnote
+  mark in a cell was read as part of its value. A Word table with superscript runs in its
+  cells, or an HTML table with `<sup>` in them, is now also given without them, as a second
+  candidate grid after the first (the form checks are unchanged). `harness/score/venue.py` now
+  sha256 `277cee1efad59e1aa2b605018425923c2641689446bf122924e708b7027546b9`. Reason: one dev
+  trial footnoted carbon-12 in a Word table, and "¹12" read as 112. Re-scored both dev runs
+  with `--force`: that trial and no other changed. Rich's call ("Fix it, log it").
 
 Clarifications:
 
@@ -89,3 +96,6 @@ Clarifications:
   `as_raw_html(inline_css=True)`), as it doesn't name pyarrow. Rich's call.
 - 2026-12-18, §3.3 split: stratified by venue only, so the two fix-paste items fall wherever the
   seed puts them (both could be in dev). Rich's call.
+- 2026-12-18, §3.6: the second dev run (`venue-dev2-20261218`) ran with the skills' re-freeze
+  from great-tables@53bdc28 not yet committed, so its trials record `repo_dirty: true`. Every
+  trial's arm hash matches that freeze's.
