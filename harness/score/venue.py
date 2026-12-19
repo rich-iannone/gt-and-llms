@@ -12,9 +12,11 @@ row groups included) must match a candidate column holding the same values, as `
 compares them (reading past a degree sign after a number). The candidate's columns are the
 grid's, plus the group column. Which rows are the header isn't always marked, so the check
 drops 0–3 leading rows (or the rows the table marks as its header) and 0–3 trailing rows (a
-total, a note), and keeps the best score. The image venue's content check is the spot check
-instead: Opus 5 reads the item's chosen cells off the image, and its answers are matched
-against the item's.
+total, a note), and keeps the best score. A text table that can be read more than one way,
+and a Word or HTML table with superscripts (a footnote mark, "¹12"), give a grid for each
+reading, and the best is kept. The image venue's content check is the spot check instead:
+Opus 5 reads the item's chosen cells off the image, and its answers are matched against the
+item's.
 
 An item's checks.py can set:
 
@@ -260,20 +262,23 @@ def _int_attr(attrs: dict[str, str | None], name: str) -> int:
 
 class _HTMLTables(HTMLParser):
     """Each <table> as a grid. A colspan cell's text goes in its first column; a rowspan
-    cell's text is repeated in the rows it covers (as python-docx gives a vertical merge)."""
+    cell's text is repeated in the rows it covers (as python-docx gives a vertical merge).
+    `drop_sup` leaves out the text of <sup> elements."""
 
-    def __init__(self) -> None:
+    def __init__(self, drop_sup: bool = False) -> None:
         super().__init__(convert_charrefs=True)
         self.grids: list[Grid] = []
         self._stack: list[dict] = []
         self._cell: list[str] | None = None
         self._span = 1
         self._rowspan = 1
-        self._skip = 0  # inside <style> or <script>
+        self._skip = 0  # inside <style> or <script> (or <sup>, with drop_sup)
+        self._drop_sup = drop_sup
+        self._kind = "html-unmarked" if drop_sup else "html"
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         a = dict(attrs)
-        if tag in ("style", "script"):
+        if tag in ("style", "script") or (tag == "sup" and self._drop_sup):
             self._skip += 1
         elif tag == "table":
             self._stack.append({"rows": [], "section": None, "head": 0, "foot": [], "carry": {}})
@@ -301,7 +306,7 @@ class _HTMLTables(HTMLParser):
                 del t["carry"][j]
 
     def handle_endtag(self, tag: str) -> None:
-        if tag in ("style", "script"):
+        if tag in ("style", "script") or (tag == "sup" and self._drop_sup):
             self._skip = max(0, self._skip - 1)
         elif not self._stack:
             return
@@ -330,19 +335,28 @@ class _HTMLTables(HTMLParser):
             t = self._stack.pop()
             rows = [r for r in t["rows"] if r]
             if rows:
-                self.grids.append(Grid(_pad(rows), t["head"] or None, "html"))
+                self.grids.append(Grid(_pad(rows), t["head"] or None, self._kind))
 
     def handle_data(self, data: str) -> None:
         if self._cell is not None and not self._skip:
             self._cell.append(data)
 
 
-def html_tables(html: str) -> list[Grid]:
-    """The <table>s in HTML, without their <tfoot> rows (a table's notes)."""
-    p = _HTMLTables()
+def _parse_html(html: str, drop_sup: bool = False) -> list[Grid]:
+    p = _HTMLTables(drop_sup)
     p.feed(html)
     p.close()
     return p.grids
+
+
+def html_tables(html: str) -> list[Grid]:
+    """The <table>s in HTML, without their <tfoot> rows (a table's notes). A table with <sup>
+    in its cells (footnote marks, but also exponents) is also given without them, after."""
+    grids = _parse_html(html)
+    if re.search(r"(?i)<sup\b", html):
+        bare = _parse_html(html, drop_sup=True)
+        grids += [b for g, b in zip(grids, bare, strict=False) if b.rows != g.rows]
+    return grids
 
 
 def html_text(html: str) -> str:
@@ -351,21 +365,33 @@ def html_text(html: str) -> str:
     return " ".join(html_lib.unescape(s).split())
 
 
+def _unmarked(cell: Any) -> str:
+    """A Word cell's text without its superscript runs."""
+    return " ".join(
+        "".join(r.text for r in p.runs if not r.font.superscript) for p in cell.paragraphs
+    )
+
+
 def docx_tables(path: Path) -> list[Grid]:
     """The native tables (w:tbl) in a Word file, via python-docx. A cell merged across columns
-    is repeated by python-docx; it's kept once, in its first column."""
+    is repeated by python-docx; it's kept once, in its first column. A table with superscript
+    runs in its cells (footnote marks, but also exponents) is also given without them, after."""
     import docx
 
-    out = []
+    out, unmarked = [], []
     for table in docx.Document(str(path)).tables:
-        rows = []
+        rows, bare = [], []
         for row in table.rows:
-            cells, seen = [], set()
+            cells, bare_cells, seen = [], [], set()
             for cell in row.cells:
                 key = id(cell._tc)
-                cells.append("" if key in seen else " ".join(cell.text.split()))
+                first = key not in seen
+                cells.append(" ".join(cell.text.split()) if first else "")
+                has_sup = first and cell._tc.xpath(".//w:vertAlign[@w:val='superscript']")
+                bare_cells.append(" ".join(_unmarked(cell).split()) if has_sup else cells[-1])
                 seen.add(key)
             rows.append(cells)
+            bare.append(bare_cells)
         if rows:
             header = sum(
                 1
@@ -373,7 +399,9 @@ def docx_tables(path: Path) -> list[Grid]:
                 if r._tr.trPr is not None and r._tr.trPr.xpath("./w:tblHeader")
             )
             out.append(Grid(_pad(rows), header or None, "docx"))
-    return out
+            if bare != rows:
+                unmarked.append(Grid(_pad(bare), header or None, "docx-unmarked"))
+    return out + unmarked
 
 
 def docx_text(path: Path) -> str:
