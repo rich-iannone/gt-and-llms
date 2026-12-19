@@ -308,6 +308,33 @@ def test_docx(tmp_path):
     assert "Cities" in V.docx_text(path)
 
 
+def test_footnote_marks(tmp_path):
+    # A footnote mark in a cell, as superscript, is read with the number unless it's left out
+    # (dev2 trial skill_injected/w_nuclides_cno/r1 gave "112" for a marked 12)
+    path = _docx(tmp_path / "report.docx")
+    d = docx.Document(str(path))
+    cell = d.tables[0].cell(3, 1)
+    cell.text = ""
+    cell.paragraphs[0].add_run("1").font.superscript = True
+    cell.paragraphs[0].add_run("3,400.5")
+    d.save(str(path))
+    grids = V.docx_tables(path)
+    assert [g.kind for g in grids] == ["docx", "docx-unmarked"]
+    assert grids[0].rows[3][1] == "13,400.5" and grids[1].rows[3][1] == "3,400.5"
+    assert V.content_check(grids, TRUTH)["matched"]["pop"] == "col1"
+    # Without a superscript there's one grid, as before
+    assert [g.kind for g in V.docx_tables(_docx(tmp_path / "plain.docx"))] == ["docx"]
+
+    html = """<table><tr><th></th><th>pop</th><th>share</th></tr>
+<tr><th colspan="3">N</th></tr><tr><th>A</th><td>1,200.0</td><td>10%</td></tr>
+<tr><th>B</th><td><span class="gt_footnote_marks"><sup>1</sup></span>3,400.5</td><td>25%</td>
+</tr><tr><th colspan="3">S</th></tr><tr><th>C</th><td>560.0</td><td>65%</td></tr></table>"""
+    grids = V.html_tables(html)
+    assert [g.kind for g in grids] == ["html", "html-unmarked"]
+    assert V.content_check(grids, TRUTH)["score"] == 1
+    assert V.content_check(grids[:1], TRUTH)["score"] < 1
+
+
 def _png(path: Path, mode: str = "RGB", size=(200, 100), bg=(255, 255, 255), ink=(0, 0, 0)):
     im = Image.new(mode, size, bg if mode == "RGB" else (*bg, 0))
     im.paste((*ink, 255) if mode == "RGBA" else ink, (20, 20, 120, 40))
