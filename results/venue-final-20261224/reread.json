@@ -1,0 +1,22 @@
+{
+  "note": "Exploratory re-reading of the final run's standard condition (2026-12-24; PROVENANCE.md, clarifications). Read by hand; the scorer is unchanged and the as-scored results are summary.md. Each trial listed has every value right.",
+  "trials": {
+    "standard/baseline/w_api_error_rates/r2": "endpoint and method in one column (\"POST /api/upload\"), as the prompt's \"each API endpoint (with its method)\" allows",
+    "standard/baseline/w_api_error_rates/r3": "endpoint and method in one column",
+    "standard/baseline/w_api_error_rates/r4": "endpoint and method in one column",
+    "standard/baseline/w_api_error_rates/r5": "endpoint and method in one column",
+    "standard/skills_loaded/w_api_error_rates/r1": "endpoint and method in one column",
+    "standard/skills_loaded/w_api_error_rates/r2": "endpoint and method in one column",
+    "standard/skills_loaded/w_api_error_rates/r3": "endpoint and method in one column",
+    "standard/skills_loaded/w_api_error_rates/r4": "endpoint and method in one column",
+    "standard/skills_loaded/w_api_error_rates/r5": "endpoint and method in one column",
+    "standard/skill_injected/w_api_error_rates/r3": "endpoint and method in one column",
+    "standard/skill_injected/w_api_error_rates/r5": "endpoint and method in one column",
+    "standard/baseline/term_towny_simcoe_renfrew/r2": "a text table per group, each with a bold heading outside its fenced block; the check reads one grid",
+    "standard/skills_loaded/term_towny_simcoe_renfrew/r1": "a text table per group, with headings outside the blocks",
+    "standard/skills_loaded/term_towny_simcoe_renfrew/r3": "a text table per group, with headings outside the blocks",
+    "standard/skills_loaded/term_towny_simcoe_renfrew/r4": "a text table per group, with headings outside the blocks",
+    "standard/skill_injected/term_towny_simcoe_renfrew/r3": "one text table with the groups as uppercase lines (\"RENFREW\"), which the check doesn't read as group rows",
+    "standard/baseline/ct_gtcars_country_body/r4": "repeated country cells left blank under the first, as a grouped display does"
+  }
+}
