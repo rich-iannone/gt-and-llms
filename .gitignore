@@ -215,3 +215,6 @@ runs/
 # until the split, so it's never committed either.
 corpus-venues/test/
 corpus-venues/unsplit/
+# The preference study's 48 requests, likewise, until the stimuli are made; their hashes are
+# committed in corpus-preference/hashes.json (VENUE_EVALS_PLAN.md §4.1, D5).
+corpus-preference/items/

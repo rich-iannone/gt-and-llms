@@ -20,7 +20,7 @@ from PIL import Image  # noqa: E402
 
 from harness.score import venue as V  # noqa: E402
 from harness.score.intent import Table  # noqa: E402
-from harness.venue import arms, conditions, corpus, snapshot, trial  # noqa: E402
+from harness.venue import arms, conditions, corpus, preference, snapshot, trial  # noqa: E402
 from harness.venue import score as venue_score  # noqa: E402
 from harness.venue import split as venue_split  # noqa: E402
 
@@ -615,3 +615,32 @@ def test_snapshot(tmp_path):
     _, problems, _ = snapshot.load(tmp_path)
     assert "skill_injected/b/r2: run from a dirty tree" in problems[0]
     assert "1 trials scored with scorer b" in problems
+
+
+def test_preference_items(tmp_path, monkeypatch):
+    monkeypatch.setattr(preference, "ITEMS", tmp_path / "items")
+    monkeypatch.setattr(preference, "HASHES", tmp_path / "hashes.json")
+
+    def write(item_id, stratum, rows):
+        d = tmp_path / "items" / item_id
+        d.mkdir(parents=True)
+        spec = {"id": item_id, "stratum": stratum, "prompt": "Show the counts."}
+        (d / "prompt.json").write_text(json.dumps(spec))
+        (d / "data.csv").write_text("a,b\n" + "".join(f"x{i},{i}\n" for i in range(rows)))
+
+    write("p_small", "small", 6)
+    write("p_large", "large", 20)
+    item = preference.load("p_small")
+    assert item.shape == (6, 2)
+    assert item.message().startswith("Show the counts.\n\n```csv\na,b\nx0,0\n")
+    assert item.message().endswith("x5,5\n```")
+    found = preference.problems(preference.load_all())
+    assert "p_small: 6 x 2, too big for small" in found
+    assert "medium: 0 items, not 16" in found
+    assert not any(p.startswith("p_large") for p in found)
+
+    # a changed item no longer matches the committed hashes
+    preference.HASHES.write_text(json.dumps({"items": {"p_small": item.hash, "p_large": "0"}}))
+    found = preference.problems(preference.load_all())
+    assert "p_large: doesn't match hashes.json" in found
+    assert not any(p.startswith("p_small: doesn't") for p in found)
