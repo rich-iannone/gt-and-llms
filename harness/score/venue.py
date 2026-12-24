@@ -16,7 +16,7 @@ total, a note), and keeps the best score. A text table that can be read more tha
 and a Word or HTML table with superscripts (a footnote mark, "¹12"), give a grid for each
 reading, and the best is kept. The image venue's content check is the spot check instead:
 Opus 5 reads the item's chosen cells off the image, and its answers are matched against the
-item's.
+item's (a number also with a unit after it, "624 hp").
 
 An item's checks.py can set:
 
@@ -630,13 +630,20 @@ def spot_answers(images: Sequence[Path], questions: Sequence[str], client: Any) 
     return {"model": msg.model, "raw": text, "answers": answers, "usage": msg.usage.model_dump()}
 
 
+_UNIT = re.compile(r"(?<=[\d%)])\s+[^\d\s]+(?:\s+[^\d\s]+)*$")
+
+
 def answer_matches(answer: Any, expected: Any) -> bool:
     """A number at the precision the answer gives it (and at the usual scalings, as
-    `values_match` does); otherwise the text, as `fold` compares it."""
+    `values_match` does), also with a unit after it taken off ("0.511 MeV"); otherwise the
+    text, as `fold` compares it."""
     a = str(answer)
     if isinstance(expected, int | float) and not isinstance(expected, bool):
         exp = Column(var="e", raw=[expected], text=[str(expected)])
-        return values_match(Column(var="a", raw=[a], text=[a]), exp)
+        if values_match(Column(var="a", raw=[a], text=[a]), exp):
+            return True
+        bare = _UNIT.sub("", a)
+        return bare != a and values_match(Column(var="a", raw=[bare], text=[bare]), exp)
     return fold(a) == fold(expected)
 
 
