@@ -1,0 +1,368 @@
+{
+  "summary": {
+    "standard": {
+      "baseline": {
+        "trials": 50,
+        "form": {
+          "mean": 0.74,
+          "ci": [
+            0.48,
+            0.96
+          ],
+          "prompts": 10
+        },
+        "content": {
+          "mean": 0.86,
+          "ci": [
+            0.6599999999999999,
+            1.0
+          ],
+          "prompts": 10
+        },
+        "both": {
+          "mean": 0.6599999999999999,
+          "ci": [
+            0.38,
+            0.9
+          ],
+          "prompts": 10
+        },
+        "nothing": {
+          "mean": 0.04,
+          "ci": [
+            0.0,
+            0.12000000000000002
+          ],
+          "prompts": 10
+        },
+        "cost_usd": {
+          "mean": 0.029006272,
+          "ci": [
+            0.021015552,
+            0.037823264
+          ],
+          "prompts": 10
+        },
+        "by_venue": {
+          "chat_image": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.031023420000000003
+          },
+          "chat_text": {
+            "form": 0.9,
+            "content": 0.5,
+            "both": 0.5,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.016445519999999998
+          },
+          "email": {
+            "form": 0.0,
+            "content": 1.0,
+            "both": 0.0,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.03152998
+          },
+          "terminal": {
+            "form": 0.8,
+            "content": 0.8,
+            "both": 0.8,
+            "nothing": 0.2,
+            "trigger": null,
+            "cost_usd": 0.0140401
+          },
+          "word": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.051992340000000005
+          }
+        }
+      },
+      "skills_loaded": {
+        "trials": 50,
+        "form": {
+          "mean": 0.9800000000000001,
+          "ci": [
+            0.9400000000000001,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.24,
+            "ci": [
+              0.0,
+              0.5
+            ],
+            "prompts": 10
+          }
+        },
+        "content": {
+          "mean": 0.9800000000000001,
+          "ci": [
+            0.9400000000000001,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.12000000000000002,
+            "ci": [
+              0.0,
+              0.32
+            ],
+            "prompts": 10
+          }
+        },
+        "both": {
+          "mean": 0.96,
+          "ci": [
+            0.9,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.3,
+            "ci": [
+              0.06000000000000002,
+              0.58
+            ],
+            "prompts": 10
+          }
+        },
+        "nothing": {
+          "mean": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": -0.04,
+            "ci": [
+              -0.12000000000000002,
+              0.0
+            ],
+            "prompts": 10
+          }
+        },
+        "trigger": {
+          "mean": 0.8,
+          "ci": [
+            0.5,
+            1.0
+          ],
+          "prompts": 10
+        },
+        "cost_usd": {
+          "mean": 0.028960807999999998,
+          "ci": [
+            0.022297368,
+            0.035845824000000005
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": -4.546399999999992e-05,
+            "ci": [
+              -0.009399192,
+              0.007840496
+            ],
+            "prompts": 10
+          }
+        },
+        "by_venue": {
+          "chat_image": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": 1.0,
+            "cost_usd": 0.04328354
+          },
+          "chat_text": {
+            "form": 0.9,
+            "content": 1.0,
+            "both": 0.9,
+            "nothing": 0.0,
+            "trigger": 1.0,
+            "cost_usd": 0.02438696
+          },
+          "email": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": 1.0,
+            "cost_usd": 0.037159740000000004
+          },
+          "terminal": {
+            "form": 1.0,
+            "content": 0.9,
+            "both": 0.9,
+            "nothing": 0.0,
+            "trigger": 0.0,
+            "cost_usd": 0.01314736
+          },
+          "word": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": 1.0,
+            "cost_usd": 0.02682644
+          }
+        }
+      },
+      "skill_injected": {
+        "trials": 50,
+        "form": {
+          "mean": 0.9800000000000001,
+          "ci": [
+            0.9400000000000001,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.24,
+            "ci": [
+              0.0,
+              0.52
+            ],
+            "prompts": 10
+          }
+        },
+        "content": {
+          "mean": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.13999999999999999,
+            "ci": [
+              0.0,
+              0.38
+            ],
+            "prompts": 10
+          }
+        },
+        "both": {
+          "mean": 0.9800000000000001,
+          "ci": [
+            0.9400000000000001,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.32,
+            "ci": [
+              0.08,
+              0.58
+            ],
+            "prompts": 10
+          }
+        },
+        "nothing": {
+          "mean": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": -0.04,
+            "ci": [
+              -0.12000000000000002,
+              0.0
+            ],
+            "prompts": 10
+          }
+        },
+        "cost_usd": {
+          "mean": 0.027692912000000004,
+          "ci": [
+            0.023614516000000002,
+            0.032205172000000004
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": -0.0013133600000000006,
+            "ci": [
+              -0.012607648000000003,
+              0.007756068000000002
+            ],
+            "prompts": 10
+          }
+        },
+        "by_venue": {
+          "chat_image": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.03953052
+          },
+          "chat_text": {
+            "form": 0.9,
+            "content": 1.0,
+            "both": 0.9,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.02488232
+          },
+          "email": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.02827804
+          },
+          "terminal": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.026750259999999998
+          },
+          "word": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.019023420000000003
+          }
+        }
+      }
+    }
+  },
+  "reread": {
+    "standard/baseline/w_api_error_rates/r2": "endpoint and method in one column (\"POST /api/upload\"), as the prompt's \"each API endpoint (with its method)\" allows",
+    "standard/baseline/w_api_error_rates/r3": "endpoint and method in one column",
+    "standard/baseline/w_api_error_rates/r4": "endpoint and method in one column",
+    "standard/baseline/w_api_error_rates/r5": "endpoint and method in one column",
+    "standard/skills_loaded/w_api_error_rates/r1": "endpoint and method in one column",
+    "standard/skills_loaded/w_api_error_rates/r2": "endpoint and method in one column",
+    "standard/skills_loaded/w_api_error_rates/r3": "endpoint and method in one column",
+    "standard/skills_loaded/w_api_error_rates/r4": "endpoint and method in one column",
+    "standard/skills_loaded/w_api_error_rates/r5": "endpoint and method in one column",
+    "standard/skill_injected/w_api_error_rates/r3": "endpoint and method in one column",
+    "standard/skill_injected/w_api_error_rates/r5": "endpoint and method in one column",
+    "standard/baseline/term_towny_simcoe_renfrew/r2": "a text table per group, each with a bold heading outside its fenced block; the check reads one grid",
+    "standard/skills_loaded/term_towny_simcoe_renfrew/r1": "a text table per group, with headings outside the blocks",
+    "standard/skills_loaded/term_towny_simcoe_renfrew/r3": "a text table per group, with headings outside the blocks",
+    "standard/skills_loaded/term_towny_simcoe_renfrew/r4": "a text table per group, with headings outside the blocks",
+    "standard/skill_injected/term_towny_simcoe_renfrew/r3": "one text table with the groups as uppercase lines (\"RENFREW\"), which the check doesn't read as group rows",
+    "standard/baseline/ct_gtcars_country_body/r4": "repeated country cells left blank under the first, as a grouped display does"
+  }
+}
