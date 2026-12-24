@@ -20,7 +20,7 @@ from PIL import Image  # noqa: E402
 
 from harness.score import venue as V  # noqa: E402
 from harness.score.intent import Table  # noqa: E402
-from harness.venue import arms, conditions, corpus, trial  # noqa: E402
+from harness.venue import arms, conditions, corpus, snapshot, trial  # noqa: E402
 from harness.venue import score as venue_score  # noqa: E402
 from harness.venue import split as venue_split  # noqa: E402
 
@@ -555,3 +555,63 @@ def test_skill_reads():
         {"call": 2, "turn": 1, "paths": ["skills/great-tables/SKILL.md"]},
         {"call": 3, "turn": 2, "paths": ["skills/great-tables/references/output.md"]},
     ]
+
+
+def test_snapshot(tmp_path):
+    def write(cond, arm, item, rep, ok, *, dirty=False, scorer="a", form=None, content=None):
+        d = tmp_path / "venue" / cond / arm / item / f"r{rep}"
+        d.mkdir(parents=True)
+        t = {
+            "arm": arm,
+            "prompt_id": item,
+            "venue": "terminal",
+            "condition": cond,
+            "repeat": rep,
+            "error": None,
+            "cost_usd": 0.02,
+            "skill_reads": [],
+            "provenance": {"repo_sha": "x", "repo_dirty": dirty},
+        }
+        s = {
+            "venue": "terminal",
+            "form": {"text_table": ok is not None},
+            "form_ok": ok is not None if form is None else form,
+            "content_ok": ok if content is None else content,
+            "ok": ok,
+            "prompt_changed": False,
+            "scorer_sha256": scorer,
+        }
+        (d / "trial.json").write_text(json.dumps(t))
+        (d / "score.json").write_text(json.dumps(s))
+
+    write("standard", "baseline", "a", 1, True)
+    write("standard", "baseline", "a", 2, None)  # no table: content and both count as 0
+    write("standard", "baseline", "b", 1, False, form=False, content=True)
+    write("standard", "skill_injected", "a", 1, True)
+    write("standard", "skill_injected", "b", 1, True)
+    trials, problems, provenance = snapshot.load(tmp_path)
+    assert problems == []
+    assert provenance == [{"trials": 5, "provenance": {"repo_sha": "x", "repo_dirty": False}}]
+    base = [t for t in trials if t["arm"] == "baseline"]
+    assert [t["metrics"]["both"] for t in base] == [1.0, 0.0, 0.0]
+    assert [t["metrics"]["nothing"] for t in base] == [0.0, 1.0, 0.0]
+    summary = snapshot.summarize(trials)["standard"]
+    assert summary["baseline"]["both"]["mean"] == pytest.approx(0.25)
+    assert summary["baseline"]["content"]["mean"] == pytest.approx(0.75)
+    assert summary["skill_injected"]["both"]["vs_baseline"]["mean"] == pytest.approx(0.75)
+    assert "| skill_injected | 2 |" in snapshot.markdown({"standard": summary}, problems)
+
+    reread = snapshot.reread(trials, {"standard/baseline/a/r2": "x", "standard/baseline/b/r1": "y"})
+    assert [(t["metrics"]["content"], t["metrics"]["both"]) for t in reread[:3]] == [
+        (1.0, 1.0),
+        (1.0, 0.0),  # content re-read; the form still failed
+        (1.0, 0.0),
+    ]
+    assert trials[1]["metrics"]["content"] == 0.0  # the as-scored trials are unchanged
+    with pytest.raises(SystemExit):
+        snapshot.reread(trials, {"standard/baseline/c/r1": "z"})
+
+    write("standard", "skill_injected", "b", 2, True, dirty=True, scorer="b")
+    _, problems, _ = snapshot.load(tmp_path)
+    assert "skill_injected/b/r2: run from a dirty tree" in problems[0]
+    assert "1 trials scored with scorer b" in problems
