@@ -66,6 +66,7 @@ the protocol is logged here with a date and a reason.
 | The fix-paste check in `harness/score/venue.py` (`values_kept`: every number in the paste, and no others, in the reply's table) | Model-drafted 2026-12-18 (harness code), after the review above | yes, 2026-12-18, at the freeze ("Reviewed, freeze it") |
 | The venue corpus (30 items: 6 per venue, `ct_fix_paste_towny` and `ci_fix_paste_gtcars_uk` in the fix-paste variant; 20 in `corpus-venues/dev/`, 10 in the gitignored `corpus-venues/test/`) | Model-drafted 2026-12-18 (Claude Opus 5): prompts, truths and checks, from `data/` only; every truth passes its own checks (`harness/venue/check_items.py unsplit --spot`) | yes, 2026-12-18 ("Reviewed, all good"), before the split |
 | The venue split (`harness/venue/split.py`: 4 dev / 2 test per venue) | Model-drafted 2026-12-18 (harness code); applied 2026-12-18 with Rich's seed, 20261218, chosen after his review of the corpus; `corpus-venues/split.json` sha256 `1b82b9816731bf93fb6855315cbbb82911a823f679da1ce545069126e3dde631` | not yet |
+| The preference study's 48 requests (§4.1; 16 per stratum, in the gitignored `corpus-preference/items/`, made by its `make.py`, sha256 `01c07658587ff10e46d6c0157e94718801645cb470051158bc93cc508c2b145b`) | Model-drafted 2026-12-24 (Claude Opus 5): the questions and their data extracts, from `data/` only; `harness/venue/preference.py check`: 0 problems. Each item's hash (its message as sent) is in `corpus-preference/hashes.json`, sha256 `02c5d9686f42a7d54ef64f89b03eeb06162c7ceeb7a14438e5b994bdce923fc8`, committed before any stimulus was made (D5) | yes, 2026-12-24 ("Everything looks good to me"), every message read in full |
 
 Protocol changes:
 
@@ -130,3 +131,12 @@ Clarifications:
   the host. In the `no_browser` condition the trial's environment denies it, so those 40
   trials' provenance still names the host's Chrome. Every image they made was drawn by gridwell
   after "Chrome or Chromium wasn't found".
+- 2026-12-24, §4.1 stimuli: each preference request carries its data in the message, as a CSV
+  extract from `data/` (pre-aggregated, at most 50 rows), rather than naming a file. Both
+  conditions send the same message, so neither needs tools to read the data. Rich's call.
+- 2026-12-24, §4.2 blinding (a deviation): the rater is to be blind to each item's stratum and
+  to every result of this study until the ratings are done. Rich, the only rater, reviewed the
+  requests, so he has seen their strata (though a table's size shows most of it anyway), and he
+  had already read the Q1 results (`results/venue-final-20261224/`). The side stays blinded:
+  `rate.py` draws it from a seed fixed before rating and shows neither the item's id nor its
+  stratum. The report says so. Rich's call.
