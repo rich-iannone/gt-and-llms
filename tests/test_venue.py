@@ -379,6 +379,13 @@ def test_answer_matches():
     assert not V.answer_matches("$254,400", 245400)
     assert V.answer_matches("Ferrari ", "ferrari")
     assert not V.answer_matches("not shown", 3)
+    # A unit after the number is taken off; the number must still match
+    assert V.answer_matches("0.510999 MeV", 0.51099895)
+    assert V.answer_matches("624 hp", 624)
+    assert V.answer_matches("4 models", 4)
+    assert V.answer_matches("12.5 km/h", 12.5)
+    assert not V.answer_matches("608 hp", 624)
+    assert not V.answer_matches("0.512 MeV", 0.51099895)
     s = V.spot_score(["1", "x"], [("a", 1), ("b", "y"), ("c", 3)])
     assert s == {"score": 1 / 3, "hits": [True, False, False]}
 

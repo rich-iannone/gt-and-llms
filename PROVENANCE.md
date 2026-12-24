@@ -61,7 +61,7 @@ the protocol is logged here with a date and a reason.
 | `arms/venues/base_prompt.md` (base prompt v2, §3.1) | Model-drafted 2026-12-18 from `arms/base_prompt.md`: names the installed packages without recommending one (D1), and says how a file and an image reach the person | yes, 2026-12-18 ("everything else looks good to me"); frozen 2026-12-18, before the first dev trial: sha256 `68caa52b387f95d01fa8a26d04d2f8479c1dea9078244c097631b41ba6bc87dc` |
 | The skill text around the arms' skills in `harness/venue/arms.py` (`_LOADED`, the `<available_skills>` list; `_INJECTED`, the first study's wrapper) | Model-drafted 2026-12-18; `_INJECTED` is the first study's, reviewed 2026-11-05 | yes, 2026-12-18 ("everything else looks good to me") |
 | The conditions' harness text in `harness/venue/conditions.py` (`DARK_HOST`, `IMAGES_DROPPED`) | Model-drafted 2026-12-18 | yes, 2026-12-18 ("everything else looks good to me") |
-| The venue checks (`harness/score/venue.py`) and the spot-check prompt in it | Model-drafted 2026-12-18 (harness code); listed here because §6.1 freezes them with the base prompt | yes, 2026-12-18 ("everything else looks good to me"); frozen 2026-12-18 with the fix-paste check below, before the first dev trial: sha256 `e1a449778b93c9bb2df93156debc64de376c0f2fa6fdbc320db0ae882c2b30f9`; changed 2026-12-18 after the first and second dev runs (see the protocol changes below) |
+| The venue checks (`harness/score/venue.py`) and the spot-check prompt in it | Model-drafted 2026-12-18 (harness code); listed here because §6.1 freezes them with the base prompt | yes, 2026-12-18 ("everything else looks good to me"); frozen 2026-12-18 with the fix-paste check below, before the first dev trial: sha256 `e1a449778b93c9bb2df93156debc64de376c0f2fa6fdbc320db0ae882c2b30f9`; changed 2026-12-18 after the first, second and fourth dev runs (see the protocol changes below) |
 | `corpus-venues/examples/` (5 hand-made items, one per venue; the harness's own check, never in a dev or test set) | Model-drafted 2026-12-18; `ex_email_pizza`'s prompt names the four types since its first trial, which tabulated the 32 pizza names (the data has `name` and `type`) | yes, 2026-12-18 ("everything else looks good to me") |
 | The fix-paste check in `harness/score/venue.py` (`values_kept`: every number in the paste, and no others, in the reply's table) | Model-drafted 2026-12-18 (harness code), after the review above | yes, 2026-12-18, at the freeze ("Reviewed, freeze it") |
 | The venue corpus (30 items: 6 per venue, `ct_fix_paste_towny` and `ci_fix_paste_gtcars_uk` in the fix-paste variant; 20 in `corpus-venues/dev/`, 10 in the gitignored `corpus-venues/test/`) | Model-drafted 2026-12-18 (Claude Opus 5): prompts, truths and checks, from `data/` only; every truth passes its own checks (`harness/venue/check_items.py unsplit --spot`) | yes, 2026-12-18 ("Reviewed, all good"), before the split |
@@ -86,6 +86,14 @@ Protocol changes:
   sha256 `277cee1efad59e1aa2b605018425923c2641689446bf122924e708b7027546b9`. Reason: one dev
   trial footnoted carbon-12 in a Word table, and "¹12" read as 112. Re-scored both dev runs
   with `--force`: that trial and no other changed. Rich's call ("Fix it, log it").
+- 2026-12-18, §6.1 spot check, after the fourth dev run (`venue-dev4-20261218`): an answer
+  with a unit after the number ("0.510999 MeV", "624 hp") wasn't read as a number. It's now
+  also matched with the unit taken off; the number must still match at the precision given.
+  `harness/score/venue.py` now sha256
+  `4f10c6668c1b78a38314a3d18ddf6e4a69e99ad604e9a4f25d491cb61b2155c0`. Reason: one dev trial's
+  image was right and its reader's answers gave each value with "MeV", so it scored content
+  0.2. Re-scored all four dev runs with `--force` (the spot answers are cached): that trial and
+  no other changed. Rich's call ("Fix it, log it").
 
 Clarifications:
 
@@ -99,3 +107,10 @@ Clarifications:
 - 2026-12-18, §3.6: the second dev run (`venue-dev2-20261218`) ran with the skills' re-freeze
   from great-tables@53bdc28 not yet committed, so its trials record `repo_dirty: true`. Every
   trial's arm hash matches that freeze's.
+- 2026-12-18, §3.6 and §8 Phase 3: the skills are frozen at great-tables@8075c8e (the arms rows
+  above), after four dev runs and three revisions. In the fourth run both skill arms passed
+  every dev trial, once two spot-reader misreads were set aside (each image was right). Rich's
+  call ("Frozen, go to Phase 4").
+- 2026-12-24, §3.5: the failure-mode conditions run in `baseline` and `skill_injected`. The two
+  skill arms tied on the frozen skills (fourth dev run); `skill_injected` was never behind in
+  the four dev runs, and was ahead in the second and third. Rich's call.
