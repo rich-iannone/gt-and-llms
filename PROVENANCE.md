@@ -114,3 +114,19 @@ Clarifications:
 - 2026-12-24, §3.5: the failure-mode conditions run in `baseline` and `skill_injected`. The two
   skill arms tied on the frozen skills (fourth dev run); `skill_injected` was never behind in
   the four dev runs, and was ahead in the second and third. Rich's call.
+- 2026-12-24, §3.3 corpus: `w_api_error_rates` asks for "each API endpoint (with its method)",
+  which a table with the two in one column ("POST /api/upload") also answers, but its truth has
+  them as two columns. In the final run (`venue-final-20261224`) 11 trials did that and scored
+  content 0.6 with every value right. They're scored as they are, since the test items are
+  single-use and the checks frozen. The report also gives an exploratory re-reading:
+  `results/venue-final-20261224/reread.json` lists the trials, and `summary-reread.md` has the
+  numbers. Rich's call.
+- 2026-12-24, §6.1 venue checks: the text-table check reads one grid per table. So in the final
+  run, 4 terminal trials scored content 0 with every value right. They gave a table per group,
+  with its heading outside the fenced block. A fifth gave one table with its groups as
+  uppercase lines. A chat-text trial that left repeated cells blank under the first scored
+  0.75. These 6 are scored as they are and are in the re-reading above. Rich's call.
+- 2026-12-24, §3.5 no browser: a trial's provenance records the Chrome the harness finds on
+  the host. In the `no_browser` condition the trial's environment denies it, so those 40
+  trials' provenance still names the host's Chrome. Every image they made was drawn by gridwell
+  after "Chrome or Chromium wasn't found".
