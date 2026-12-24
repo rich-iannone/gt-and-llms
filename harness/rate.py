@@ -4,6 +4,12 @@ the sample's ratings.csv as it's given, so you can stop and come back.
 
     uv run harness/rate.py calibration/pilot
     uv run harness/rate.py calibration/pilot-pairs --port 8766
+    uv run harness/rate.py calibration/preference
+
+A sample is of tables (a 1-5 score per dimension), of pairs (a verdict), or, like the venue
+study's preference sample (harness/venue/stimuli.py), of pairs with both: a verdict and each
+side's scores (A_clarity, B_clarity, ...). A pair's two images are always drawn at the same
+scale, and side by side when the pair also has scores.
 
 It serves only what rate.html shows, the renders in tables/ and ratings.csv; never key.json.
 The page is at http://127.0.0.1:<port>/ and only on this machine. Keys: 1-5 score the selected
@@ -53,8 +59,8 @@ class Sample:
         self.lock = threading.Lock()
 
     def done(self, row: dict) -> bool:
-        if self.pairs:
-            return row["verdict"] in ("A", "B", "tie")
+        if self.pairs and row["verdict"] not in ("A", "B", "tie"):
+            return False
         return all(row[d] in SCORES - {""} for d in self.dimensions)
 
     def update(self, bid: str, changes: dict) -> dict:
@@ -151,7 +157,7 @@ main{flex:1;overflow:auto;padding:1em 2em}
 aside{width:380px;border-left:1px solid #ddd;overflow:auto;padding:1em;background:#fafafa}
 pre{white-space:pre-wrap;background:#f3f3f3;padding:.8em;font-size:13px}
 img{max-width:100%;border:1px solid #ddd;display:block}
-.pair.side{display:grid;grid-template-columns:1fr 1fr;gap:1em}
+.pair.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em}
 nav{display:flex;flex-wrap:wrap;gap:3px;margin:.5em 0}
 nav button{width:2.4em;padding:2px;border:1px solid #bbb;background:#fff;cursor:pointer}
 nav button.done{background:#c8e6c9}nav button.cur{outline:2px solid #1565c0}
@@ -160,6 +166,8 @@ nav button.done{background:#c8e6c9}nav button.cur{outline:2px solid #1565c0}
 .opts button{width:2.6em;height:2em;margin-right:3px;border:1px solid #999;background:#fff;
  cursor:pointer;font-size:15px}
 .opts button.on{background:#1565c0;color:#fff;border-color:#1565c0}
+.opts button.wide{width:auto;padding:0 .6em}
+.pair img{max-width:none}
 textarea{width:100%;height:6em;box-sizing:border-box}
 #status{font-size:13px;color:#555;min-height:1.2em}
 .bar{display:flex;gap:.5em;margin:.8em 0}
@@ -189,8 +197,10 @@ textarea{width:100%;height:6em;box-sizing:border-box}
 <script>
 let S, cur = 0, sel = 0;
 const $ = id => document.getElementById(id);
-const done = r => S.pairs ? ["A","B","tie"].includes(r.verdict)
-  : S.dimensions.every(d => /^[1-5]$/.test(r[d]));
+const done = r => (!S.pairs || ["A","B","tie"].includes(r.verdict))
+  && S.dimensions.every(d => /^[1-5]$/.test(r[d]));
+// A pair with scores too: "tie" is shown as no preference, and the pair is side by side
+const both = () => S.pairs && S.dimensions.length > 0;
 
 async function save(changes) {
   const it = S.items[cur];
@@ -218,12 +228,30 @@ function show(i) {
     });
     // Each table's heading and image, moved after the request
     $("item").append(wrap);
+    scale(wrap);
   }
   $("notes").value = it.row.notes || "";
   $("status").textContent = "";
   document.querySelector("main").scrollTop = 0;
   sidebar();
 }
+
+// Both of a pair's images at one scale: the wider fits its column, and neither is enlarged
+function scale(wrap) {
+  const imgs = [...wrap.querySelectorAll("img")];
+  const fit = () => {
+    if (!imgs.every(i => i.complete && i.naturalWidth)) return;
+    const col = wrap.firstElementChild.clientWidth;
+    const k = Math.min(1, col / Math.max(...imgs.map(i => i.naturalWidth)));
+    imgs.forEach(i => { i.style.width = i.naturalWidth * k + "px"; });
+  };
+  imgs.forEach(i => i.addEventListener("load", fit));
+  fit();
+}
+window.addEventListener("resize", () => {
+  const wrap = document.querySelector(".pair");
+  if (wrap) scale(wrap);
+});
 
 function sidebar() {
   const it = S.items[cur], n = S.items.filter(x => done(x.row)).length;
@@ -239,23 +267,27 @@ function sidebar() {
   const fin = $("finished");
   fin.style.display = n === S.items.length ? "block" : "none";
   fin.textContent = `All done. The ratings are in ${S.csv}`;
-  const names = S.pairs ? ["verdict"] : S.dimensions;
   $("inputs").innerHTML = "";
-  names.forEach((d, k) => {
+  const input = (d, values, k) => {
     const div = document.createElement("div");
     div.className = "dim" + (k === sel ? " sel" : "");
-    div.innerHTML = `<b>${d}</b>`;
+    div.innerHTML = `<b>${d.replace("_", " ")}</b>`;
     const opts = document.createElement("div"); opts.className = "opts";
-    (S.pairs ? ["A","B","tie"] : ["1","2","3","4","5"]).forEach(v => {
+    values.forEach(v => {
       const b = document.createElement("button");
-      b.textContent = v; b.className = it.row[d] === v ? "on" : "";
-      b.onclick = () => { sel = k; save({[d]: it.row[d] === v ? "" : v}); };
+      b.textContent = v === "tie" && both() ? "no preference" : v;
+      b.className = (it.row[d] === v ? "on " : "") + (b.textContent.length > 3 ? "wide" : "");
+      b.onclick = () => { if (k >= 0) sel = k; save({[d]: it.row[d] === v ? "" : v}); };
       opts.append(b);
     });
     div.append(opts);
-    div.onclick = e => { if (e.target === div || e.target.tagName === "B") { sel = k; sidebar(); } };
+    if (k >= 0) div.onclick = e => {
+      if (e.target === div || e.target.tagName === "B") { sel = k; sidebar(); }
+    };
     $("inputs").append(div);
-  });
+  };
+  if (S.pairs) input("verdict", ["A","B","tie"], -1);
+  S.dimensions.forEach((d, k) => input(d, ["1","2","3","4","5"], k));
 }
 
 function nextUndone() {
@@ -268,11 +300,11 @@ function nextUndone() {
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (!S.pairs && /^[1-5]$/.test(k)) {
+  if (S.dimensions.length && /^[1-5]$/.test(k)) {
     save({[S.dimensions[sel]]: k}); sel = Math.min(sel + 1, S.dimensions.length - 1); sidebar();
   } else if (S.pairs && ["a","b","t"].includes(k)) {
     save({verdict: k === "t" ? "tie" : k.toUpperCase()});
-  } else if (!S.pairs && (k === "arrowdown" || k === "arrowup")) {
+  } else if (S.dimensions.length && (k === "arrowdown" || k === "arrowup")) {
     sel = Math.max(0, Math.min(S.dimensions.length - 1, sel + (k === "arrowdown" ? 1 : -1)));
     sidebar();
   } else if (k === "n" || k === "arrowright") show(cur + 1);
@@ -291,10 +323,14 @@ $("side").onchange = () => show(cur);
 fetch("/state").then(r => r.json()).then(s => {
   S = s;
   $("sidewrap").style.display = S.pairs ? "block" : "none";
-  $("keys").textContent = S.pairs
-    ? "Keys: A, B, T (tie) give the verdict · N/→ next · P/← previous · U next not done"
-    : "Keys: 1–5 score the highlighted dimension and move down · ↑/↓ choose a dimension · "
-      + "N/→ next · P/← previous · U next not done";
+  $("side").checked = both();
+  $("keys").textContent = "Keys: " + [
+    S.pairs && (both() ? "A, B, T (no preference) give the verdict"
+      : "A, B, T (tie) give the verdict"),
+    S.dimensions.length && "1–5 score the highlighted dimension and move down · "
+      + "↑/↓ choose a dimension",
+    "N/→ next · P/← previous · U next not done",
+  ].filter(Boolean).join(" · ");
   const first = S.items.findIndex(x => !done(x.row));
   show(first < 0 ? 0 : first);
 });

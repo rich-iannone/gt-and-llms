@@ -18,9 +18,11 @@ import polars as pl  # noqa: E402
 from great_tables import GT  # noqa: E402
 from PIL import Image  # noqa: E402
 
+from harness import rate  # noqa: E402
 from harness.score import venue as V  # noqa: E402
 from harness.score.intent import Table  # noqa: E402
 from harness.venue import arms, conditions, corpus, preference, snapshot, trial  # noqa: E402
+from harness.venue import stimuli  # noqa: E402
 from harness.venue import score as venue_score  # noqa: E402
 from harness.venue import split as venue_split  # noqa: E402
 
@@ -644,3 +646,92 @@ def test_preference_items(tmp_path, monkeypatch):
     found = preference.problems(preference.load_all())
     assert "p_large: doesn't match hashes.json" in found
     assert not any(p.startswith("p_small: doesn't") for p in found)
+
+
+def _attempt(item_dir, name, error=None, text="Done.", images=()):
+    d = item_dir / name
+    (d / "workspace/outbox").mkdir(parents=True)
+    for image in images:
+        Image.new("RGB", (40, 20), "white").save(d / "workspace/outbox" / image)
+    rec = {"error": error, "final_text": text, "images_sent": list(images)}
+    (d / "trial.json").write_text(json.dumps(rec))
+    return d
+
+
+def test_stimuli_attempts(tmp_path):
+    item_dir = tmp_path / "gt/x"
+    _attempt(item_dir, "a1", error="APIError: overloaded")
+    second = _attempt(item_dir, "a2")
+    _attempt(item_dir, "a3")
+    (item_dir / "a4").mkdir()  # interrupted: no trial.json
+    assert [a.name for a in stimuli.attempts(item_dir)] == ["a1", "a2", "a3"]
+    # the first attempt that completed, not the last
+    assert stimuli.stimulus(item_dir) == second
+    assert stimuli.stimulus(tmp_path / "markdown/x") is None
+
+
+def test_stimuli_gt_side(tmp_path):
+    item = preference.Item("p", "small", "Show it.", "a,b\n1,2\n", tmp_path)
+    venue_item = stimuli.venue_item(item)
+    assert venue_item.user_message() == item.message()
+    # so the trial's prompt_sha256 is the item's committed hash
+    assert venue_item.hash == item.hash
+    arm = stimuli.gt_arm()
+    assert arm.system_prompt.endswith(stimuli.GT_VENUE)
+    assert arm.system_prompt.startswith(arms.load("skill_injected").system_prompt)
+
+
+def test_stimuli_page(tmp_path):
+    attempt = _attempt(
+        tmp_path, "a1", text="Here:\n\n| a | b |\n|---|--:|\n| x | $1 |", images=["01.png"]
+    )
+    text, images = stimuli.reply(attempt)
+    doc = stimuli.page(text, images)
+    # the sent image first, then the reply, rendered
+    assert doc.index("data:image/png;base64,") < doc.index("<table>")
+    assert '<td align="right">$1</td>' in doc
+    assert "| a |" not in doc
+
+
+def test_stimuli_sample(tmp_path, monkeypatch):
+    monkeypatch.setattr(stimuli, "REPO", tmp_path)
+    monkeypatch.setattr(stimuli, "CALIBRATION", tmp_path / "calibration")
+    items = [
+        preference.Item(f"i{n}", "small", f"Question {n}?", "a,b\n1,2\n", tmp_path)
+        for n in range(6)
+    ]
+    monkeypatch.setattr(preference, "load_all", lambda: items)
+    monkeypatch.setattr(preference, "problems", lambda _items: [])
+    run_dir = tmp_path / "runs/r"
+    for item in items:
+        for cond, color in (("gt", "red"), ("markdown", "blue")):
+            d = run_dir / "preference" / cond / item.id
+            d.mkdir(parents=True)
+            Image.new("RGB", (40, 20), color).save(d / "stimulus.png")
+
+    out = stimuli.sample(run_dir, "pref", seed=7)
+    key = json.loads((out / "key.json").read_text())
+    assert key["meta"]["seed"] == 7
+    assert sorted(v["item"] for v in key["ids"].values()) == [i.id for i in items]
+    for bid, v in key["ids"].items():
+        gt = Image.open(out / f"tables/{bid}{v['gt_side']}.png").getpixel((0, 0))
+        assert gt == (255, 0, 0)
+        assert v[v["gt_side"]].endswith(f"preference/gt/{v['item']}")
+    page = (out / "rate.html").read_text()
+    # the ids say nothing of the item, and the page nothing of the side
+    assert sorted(key["ids"]) == [f"{n:02d}" for n in range(1, 7)]
+    assert not any(i.id in page for i in items)
+    assert "preference/" not in page and "markdown" not in page.lower()
+    # the same seed, the same order and sides
+    again = stimuli.sample(run_dir, "pref2", seed=7)
+    assert json.loads((again / "key.json").read_text())["ids"] == key["ids"]
+
+    sample = rate.Sample(out)
+    assert sample.pairs
+    assert sample.dimensions == [f"{s}_{d}" for s in "AB" for d in stimuli.DIMENSIONS]
+    row = sample.update("01", {"verdict": "tie"})
+    assert not sample.done(row)
+    row = sample.update("01", dict.fromkeys(sample.dimensions, "4"))
+    assert sample.done(row)
+    with pytest.raises(ValueError):
+        sample.update("01", {"A_clarity": "6"})
