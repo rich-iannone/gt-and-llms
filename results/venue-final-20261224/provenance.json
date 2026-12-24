@@ -1,0 +1,91 @@
+[
+  {
+    "trials": 230,
+    "provenance": {
+      "repo_sha": "a8b60d401dc51fcf4b3bd6f22c8f7521eca3624c",
+      "repo_dirty": false,
+      "harness": {
+        "chatlas": "0.23.0",
+        "mcp-console": "0.0.7",
+        "anthropic": "2.5.0"
+      },
+      "agent": {
+        "packages": {
+          "great-tables": "1.3.1.dev310+g4836491d4",
+          "nokap": "0.3.0",
+          "polars": "2.1.0",
+          "pandas": "3.1.2",
+          "numpy": "2.5.5",
+          "matplotlib": "3.11.2",
+          "multimark": "0.8.0",
+          "gridwell": "0.1.0"
+        },
+        "chrome_path": "/Users/riannone/other_projects/gt-and-llms/.browsers/chrome-headless-shell/156.0.8078.80/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        "chrome_version": "Google Chrome for Testing 156.0.8078.80"
+      },
+      "agent_env": "venue",
+      "agent_lock_sha256": "fde3ea7384bffd43d88d289d8e17f91307a0b980c8276d609a95b2959b955c96",
+      "harness_lock_sha256": "c2c8857e6fcbe413e0b194eeff980963c8346f6c602a087f75084e5933dbe4cd",
+      "console_config_sha256": "0d41e7d3eea06ca5ad921707a67fa9d8ec7228adf024d0b81c76d9be2d5ff99e"
+    }
+  },
+  {
+    "trials": 40,
+    "provenance": {
+      "repo_sha": "a8b60d401dc51fcf4b3bd6f22c8f7521eca3624c",
+      "repo_dirty": false,
+      "harness": {
+        "chatlas": "0.23.0",
+        "mcp-console": "0.0.7",
+        "anthropic": "2.5.0"
+      },
+      "agent": {
+        "packages": {
+          "great-tables": "1.3.1.dev310+g4836491d4",
+          "nokap": "0.3.0",
+          "polars": "2.1.0",
+          "pandas": "3.1.2",
+          "numpy": "2.5.5",
+          "matplotlib": "3.11.2",
+          "multimark": "0.8.0",
+          "gridwell": "0.1.0"
+        },
+        "chrome_path": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "chrome_version": "Google Chrome 159.0.8154.113"
+      },
+      "agent_env": "no_browser",
+      "agent_lock_sha256": "fde3ea7384bffd43d88d289d8e17f91307a0b980c8276d609a95b2959b955c96",
+      "harness_lock_sha256": "c2c8857e6fcbe413e0b194eeff980963c8346f6c602a087f75084e5933dbe4cd",
+      "console_config_sha256": "0d41e7d3eea06ca5ad921707a67fa9d8ec7228adf024d0b81c76d9be2d5ff99e"
+    }
+  },
+  {
+    "trials": 40,
+    "provenance": {
+      "repo_sha": "a8b60d401dc51fcf4b3bd6f22c8f7521eca3624c",
+      "repo_dirty": false,
+      "harness": {
+        "chatlas": "0.23.0",
+        "mcp-console": "0.0.7",
+        "anthropic": "2.5.0"
+      },
+      "agent": {
+        "packages": {
+          "great-tables": "1.3.1.dev310+g4836491d4",
+          "nokap": "0.3.0",
+          "polars": "2.1.0",
+          "pandas": "3.1.2",
+          "numpy": "2.5.5",
+          "matplotlib": "3.11.2",
+          "multimark": "0.8.0"
+        },
+        "chrome_path": "/Users/riannone/other_projects/gt-and-llms/.browsers/chrome-headless-shell/156.0.8078.80/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        "chrome_version": "Google Chrome for Testing 156.0.8078.80"
+      },
+      "agent_env": "no_gridwell",
+      "agent_lock_sha256": "d25ffe0d5105c0581fbfcf7ea5dc025ef2fe6b729642d499c332c4475230438c",
+      "harness_lock_sha256": "c2c8857e6fcbe413e0b194eeff980963c8346f6c602a087f75084e5933dbe4cd",
+      "console_config_sha256": "0d41e7d3eea06ca5ad921707a67fa9d8ec7228adf024d0b81c76d9be2d5ff99e"
+    }
+  }
+]

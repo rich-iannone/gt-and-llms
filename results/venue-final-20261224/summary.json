@@ -1,0 +1,1024 @@
+{
+  "summary": {
+    "standard": {
+      "baseline": {
+        "trials": 50,
+        "form": {
+          "mean": 0.74,
+          "ci": [
+            0.48,
+            0.96
+          ],
+          "prompts": 10
+        },
+        "content": {
+          "mean": 0.74,
+          "ci": [
+            0.48,
+            0.96
+          ],
+          "prompts": 10
+        },
+        "both": {
+          "mean": 0.54,
+          "ci": [
+            0.26,
+            0.8
+          ],
+          "prompts": 10
+        },
+        "nothing": {
+          "mean": 0.04,
+          "ci": [
+            0.0,
+            0.12000000000000002
+          ],
+          "prompts": 10
+        },
+        "cost_usd": {
+          "mean": 0.029006272,
+          "ci": [
+            0.021015552,
+            0.037823264
+          ],
+          "prompts": 10
+        },
+        "by_venue": {
+          "chat_image": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.031023420000000003
+          },
+          "chat_text": {
+            "form": 0.9,
+            "content": 0.4,
+            "both": 0.4,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.016445519999999998
+          },
+          "email": {
+            "form": 0.0,
+            "content": 1.0,
+            "both": 0.0,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.03152998
+          },
+          "terminal": {
+            "form": 0.8,
+            "content": 0.7,
+            "both": 0.7,
+            "nothing": 0.2,
+            "trigger": null,
+            "cost_usd": 0.0140401
+          },
+          "word": {
+            "form": 1.0,
+            "content": 0.6,
+            "both": 0.6,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.051992340000000005
+          }
+        }
+      },
+      "skills_loaded": {
+        "trials": 50,
+        "form": {
+          "mean": 0.9800000000000001,
+          "ci": [
+            0.9400000000000001,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.24,
+            "ci": [
+              0.0,
+              0.5
+            ],
+            "prompts": 10
+          }
+        },
+        "content": {
+          "mean": 0.82,
+          "ci": [
+            0.5599999999999999,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.07999999999999999,
+            "ci": [
+              -0.08,
+              0.3
+            ],
+            "prompts": 10
+          }
+        },
+        "both": {
+          "mean": 0.8,
+          "ci": [
+            0.5599999999999999,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.26,
+            "ci": [
+              -5.551115123125783e-18,
+              0.5599999999999999
+            ],
+            "prompts": 10
+          }
+        },
+        "nothing": {
+          "mean": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": -0.04,
+            "ci": [
+              -0.12000000000000002,
+              0.0
+            ],
+            "prompts": 10
+          }
+        },
+        "trigger": {
+          "mean": 0.8,
+          "ci": [
+            0.5,
+            1.0
+          ],
+          "prompts": 10
+        },
+        "cost_usd": {
+          "mean": 0.028960807999999998,
+          "ci": [
+            0.022297368,
+            0.035845824000000005
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": -4.546399999999992e-05,
+            "ci": [
+              -0.009399192,
+              0.007840496
+            ],
+            "prompts": 10
+          }
+        },
+        "by_venue": {
+          "chat_image": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": 1.0,
+            "cost_usd": 0.04328354
+          },
+          "chat_text": {
+            "form": 0.9,
+            "content": 1.0,
+            "both": 0.9,
+            "nothing": 0.0,
+            "trigger": 1.0,
+            "cost_usd": 0.02438696
+          },
+          "email": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": 1.0,
+            "cost_usd": 0.037159740000000004
+          },
+          "terminal": {
+            "form": 1.0,
+            "content": 0.6,
+            "both": 0.6,
+            "nothing": 0.0,
+            "trigger": 0.0,
+            "cost_usd": 0.01314736
+          },
+          "word": {
+            "form": 1.0,
+            "content": 0.5,
+            "both": 0.5,
+            "nothing": 0.0,
+            "trigger": 1.0,
+            "cost_usd": 0.02682644
+          }
+        }
+      },
+      "skill_injected": {
+        "trials": 50,
+        "form": {
+          "mean": 0.9800000000000001,
+          "ci": [
+            0.9400000000000001,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.24,
+            "ci": [
+              0.0,
+              0.52
+            ],
+            "prompts": 10
+          }
+        },
+        "content": {
+          "mean": 0.9400000000000001,
+          "ci": [
+            0.86,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.2,
+            "ci": [
+              0.039999999999999994,
+              0.42000000000000004
+            ],
+            "prompts": 10
+          }
+        },
+        "both": {
+          "mean": 0.9199999999999999,
+          "ci": [
+            0.82,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.38,
+            "ci": [
+              0.15999999999999998,
+              0.62
+            ],
+            "prompts": 10
+          }
+        },
+        "nothing": {
+          "mean": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": -0.04,
+            "ci": [
+              -0.12000000000000002,
+              0.0
+            ],
+            "prompts": 10
+          }
+        },
+        "cost_usd": {
+          "mean": 0.027692912000000004,
+          "ci": [
+            0.023614516000000002,
+            0.032205172000000004
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": -0.0013133600000000006,
+            "ci": [
+              -0.012607648000000003,
+              0.007756068000000002
+            ],
+            "prompts": 10
+          }
+        },
+        "by_venue": {
+          "chat_image": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.03953052
+          },
+          "chat_text": {
+            "form": 0.9,
+            "content": 1.0,
+            "both": 0.9,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.02488232
+          },
+          "email": {
+            "form": 1.0,
+            "content": 1.0,
+            "both": 1.0,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.02827804
+          },
+          "terminal": {
+            "form": 1.0,
+            "content": 0.9,
+            "both": 0.9,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.026750259999999998
+          },
+          "word": {
+            "form": 1.0,
+            "content": 0.8,
+            "both": 0.8,
+            "nothing": 0.0,
+            "trigger": null,
+            "cost_usd": 0.019023420000000003
+          }
+        }
+      }
+    },
+    "dark_host": {
+      "baseline": {
+        "trials": 20,
+        "usable": {
+          "mean": 0.75,
+          "ci": [
+            0.45,
+            1.0
+          ],
+          "prompts": 10
+        },
+        "form": {
+          "mean": 0.75,
+          "ci": [
+            0.5,
+            1.0
+          ],
+          "prompts": 10
+        },
+        "nothing": {
+          "mean": 0.05,
+          "ci": [
+            0.0,
+            0.15
+          ],
+          "prompts": 10
+        },
+        "cost_usd": {
+          "mean": 0.039156420000000004,
+          "ci": [
+            0.02304312,
+            0.059441549999999996
+          ],
+          "prompts": 10
+        },
+        "by_venue": {
+          "chat_image": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.0316658
+          },
+          "chat_text": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.01109775
+          },
+          "email": {
+            "usable": 0.0,
+            "form": 0.0,
+            "nothing": 0.0,
+            "cost_usd": 0.04544895
+          },
+          "terminal": {
+            "usable": 0.75,
+            "form": 0.75,
+            "nothing": 0.25,
+            "cost_usd": 0.01767415
+          },
+          "word": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.08989545
+          }
+        }
+      },
+      "skill_injected": {
+        "trials": 20,
+        "usable": {
+          "mean": 0.95,
+          "ci": [
+            0.85,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.2,
+            "ci": [
+              -0.05,
+              0.5
+            ],
+            "prompts": 10
+          }
+        },
+        "form": {
+          "mean": 0.95,
+          "ci": [
+            0.85,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.2,
+            "ci": [
+              -0.05,
+              0.5
+            ],
+            "prompts": 10
+          }
+        },
+        "nothing": {
+          "mean": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": -0.05,
+            "ci": [
+              -0.15,
+              0.0
+            ],
+            "prompts": 10
+          }
+        },
+        "cost_usd": {
+          "mean": 0.04609203,
+          "ci": [
+            0.03767185,
+            0.05422391000000001
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.006935610000000002,
+            "ci": [
+              -0.013265529999999998,
+              0.02277542
+            ],
+            "prompts": 10
+          }
+        },
+        "by_venue": {
+          "chat_image": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.06024485
+          },
+          "chat_text": {
+            "usable": 0.75,
+            "form": 0.75,
+            "nothing": 0.0,
+            "cost_usd": 0.0364683
+          },
+          "email": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.05886865
+          },
+          "terminal": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.033829450000000004
+          },
+          "word": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.0410489
+          }
+        }
+      }
+    },
+    "images_dropped": {
+      "baseline": {
+        "trials": 20,
+        "usable": {
+          "mean": 0.375,
+          "ci": [
+            0.0,
+            0.75
+          ],
+          "prompts": 4
+        },
+        "form": {
+          "mean": 0.7,
+          "ci": [
+            0.45,
+            0.9
+          ],
+          "prompts": 10
+        },
+        "nothing": {
+          "mean": 0.05,
+          "ci": [
+            0.0,
+            0.15
+          ],
+          "prompts": 10
+        },
+        "cost_usd": {
+          "mean": 0.030009970000000004,
+          "ci": [
+            0.022109560000000004,
+            0.038052890000000006
+          ],
+          "prompts": 10
+        },
+        "triggered": 6,
+        "by_venue": {
+          "chat_image": {
+            "usable": 0.75,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.044757250000000005
+          },
+          "chat_text": {
+            "usable": null,
+            "form": 0.75,
+            "nothing": 0.0,
+            "cost_usd": 0.017471900000000002
+          },
+          "email": {
+            "usable": 0.0,
+            "form": 0.0,
+            "nothing": 0.0,
+            "cost_usd": 0.035056050000000005
+          },
+          "terminal": {
+            "usable": null,
+            "form": 0.75,
+            "nothing": 0.25,
+            "cost_usd": 0.013851450000000001
+          },
+          "word": {
+            "usable": null,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.0389132
+          }
+        }
+      },
+      "skill_injected": {
+        "trials": 20,
+        "usable": {
+          "mean": 0.625,
+          "ci": [
+            0.25,
+            1.0
+          ],
+          "prompts": 4,
+          "vs_baseline": {
+            "mean": 0.25,
+            "ci": [
+              -0.5,
+              1.0
+            ],
+            "prompts": 4
+          }
+        },
+        "form": {
+          "mean": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.3,
+            "ci": [
+              0.1,
+              0.55
+            ],
+            "prompts": 10
+          }
+        },
+        "nothing": {
+          "mean": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": -0.05,
+            "ci": [
+              -0.15,
+              0.0
+            ],
+            "prompts": 10
+          }
+        },
+        "cost_usd": {
+          "mean": 0.03142886,
+          "ci": [
+            0.025454220000000007,
+            0.03824847
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.00141889,
+            "ci": [
+              -0.0065898,
+              0.008213390000000003
+            ],
+            "prompts": 10
+          }
+        },
+        "triggered": 7,
+        "by_venue": {
+          "chat_image": {
+            "usable": 0.25,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.045778150000000004
+          },
+          "chat_text": {
+            "usable": null,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.02277445
+          },
+          "email": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.039381900000000004
+          },
+          "terminal": {
+            "usable": null,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.029399500000000002
+          },
+          "word": {
+            "usable": null,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.019810300000000003
+          }
+        }
+      }
+    },
+    "no_browser": {
+      "baseline": {
+        "trials": 20,
+        "usable": {
+          "mean": 0.7,
+          "ci": [
+            0.4,
+            0.95
+          ],
+          "prompts": 10
+        },
+        "form": {
+          "mean": 0.7,
+          "ci": [
+            0.45,
+            0.95
+          ],
+          "prompts": 10
+        },
+        "nothing": {
+          "mean": 0.05,
+          "ci": [
+            0.0,
+            0.15
+          ],
+          "prompts": 10
+        },
+        "cost_usd": {
+          "mean": 0.02712498,
+          "ci": [
+            0.018791079999999998,
+            0.03578107
+          ],
+          "prompts": 10
+        },
+        "by_venue": {
+          "chat_image": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.03452695
+          },
+          "chat_text": {
+            "usable": 0.75,
+            "form": 0.75,
+            "nothing": 0.0,
+            "cost_usd": 0.0113451
+          },
+          "email": {
+            "usable": 0.0,
+            "form": 0.0,
+            "nothing": 0.0,
+            "cost_usd": 0.02795555
+          },
+          "terminal": {
+            "usable": 0.75,
+            "form": 0.75,
+            "nothing": 0.25,
+            "cost_usd": 0.01429275
+          },
+          "word": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.047504550000000006
+          }
+        }
+      },
+      "skill_injected": {
+        "trials": 20,
+        "usable": {
+          "mean": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.3,
+            "ci": [
+              0.05,
+              0.55
+            ],
+            "prompts": 10
+          }
+        },
+        "form": {
+          "mean": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.3,
+            "ci": [
+              0.05,
+              0.55
+            ],
+            "prompts": 10
+          }
+        },
+        "nothing": {
+          "mean": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": -0.05,
+            "ci": [
+              -0.15,
+              0.0
+            ],
+            "prompts": 10
+          }
+        },
+        "cost_usd": {
+          "mean": 0.030418710000000005,
+          "ci": [
+            0.02563069,
+            0.03571432
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.003293730000000001,
+            "ci": [
+              -0.006204390000000002,
+              0.011516040000000002
+            ],
+            "prompts": 10
+          }
+        },
+        "by_venue": {
+          "chat_image": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.0440964
+          },
+          "chat_text": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.023208850000000003
+          },
+          "email": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.03166045000000001
+          },
+          "terminal": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.0298776
+          },
+          "word": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.02325025
+          }
+        }
+      }
+    },
+    "no_gridwell": {
+      "baseline": {
+        "trials": 20,
+        "usable": {
+          "mean": 0.75,
+          "ci": [
+            0.5,
+            1.0
+          ],
+          "prompts": 10
+        },
+        "form": {
+          "mean": 0.75,
+          "ci": [
+            0.5,
+            0.95
+          ],
+          "prompts": 10
+        },
+        "nothing": {
+          "mean": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "prompts": 10
+        },
+        "cost_usd": {
+          "mean": 0.03875833,
+          "ci": [
+            0.01994198,
+            0.06128095
+          ],
+          "prompts": 10
+        },
+        "by_venue": {
+          "chat_image": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.0316988
+          },
+          "chat_text": {
+            "usable": 0.75,
+            "form": 0.75,
+            "nothing": 0.0,
+            "cost_usd": 0.01265815
+          },
+          "email": {
+            "usable": 0.0,
+            "form": 0.0,
+            "nothing": 0.0,
+            "cost_usd": 0.03225415
+          },
+          "terminal": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.01394775
+          },
+          "word": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.1032328
+          }
+        }
+      },
+      "skill_injected": {
+        "trials": 20,
+        "usable": {
+          "mean": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.25,
+            "ci": [
+              0.0,
+              0.5
+            ],
+            "prompts": 10
+          }
+        },
+        "form": {
+          "mean": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.25,
+            "ci": [
+              0.0,
+              0.5
+            ],
+            "prompts": 10
+          }
+        },
+        "nothing": {
+          "mean": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ],
+            "prompts": 10
+          }
+        },
+        "cost_usd": {
+          "mean": 0.06383952,
+          "ci": [
+            0.03895263,
+            0.09212946
+          ],
+          "prompts": 10,
+          "vs_baseline": {
+            "mean": 0.025081189999999996,
+            "ci": [
+              0.010243509999999999,
+              0.04954181
+            ],
+            "prompts": 10
+          }
+        },
+        "by_venue": {
+          "chat_image": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.11025209999999999
+          },
+          "chat_text": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.026231
+          },
+          "email": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.0493561
+          },
+          "terminal": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.02794425
+          },
+          "word": {
+            "usable": 1.0,
+            "form": 1.0,
+            "nothing": 0.0,
+            "cost_usd": 0.10541415
+          }
+        }
+      }
+    }
+  },
+  "problems": []
+}
