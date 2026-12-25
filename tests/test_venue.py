@@ -4,6 +4,8 @@ They need python-docx and multimark, so they run in the harness's environment:
     uv run --with pytest pytest tests/test_venue.py
 """
 
+import asyncio
+import csv
 import json
 import sys
 from pathlib import Path
@@ -18,11 +20,11 @@ import polars as pl  # noqa: E402
 from great_tables import GT  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from harness import rate  # noqa: E402
+from harness import judge, rate  # noqa: E402
 from harness.score import venue as V  # noqa: E402
 from harness.score.intent import Table  # noqa: E402
 from harness.venue import arms, conditions, corpus, preference, snapshot, trial  # noqa: E402
-from harness.venue import stimuli  # noqa: E402
+from harness.venue import preference_judge, preference_report, stimuli  # noqa: E402
 from harness.venue import score as venue_score  # noqa: E402
 from harness.venue import split as venue_split  # noqa: E402
 
@@ -735,3 +737,126 @@ def test_stimuli_sample(tmp_path, monkeypatch):
     assert sample.done(row)
     with pytest.raises(ValueError):
         sample.update("01", {"A_clarity": "6"})
+
+
+def test_preference_judge(tmp_path, monkeypatch):
+    item = preference.Item("p", "small", "Show it.", "a,b\n1,2\n", tmp_path)
+    run_dir = tmp_path / "runs/r"
+    for cond, color in (("gt", "red"), ("markdown", "blue")):
+        d = run_dir / "preference" / cond / "p"
+        d.mkdir(parents=True)
+        Image.new("RGB", (40, 20), color).save(d / "stimulus.png")
+    asked = []
+
+    async def ask(system, content, data_model):
+        asked.append(content)
+        return {"rationale": "A reads better.", "verdict": "A"}, {"cost_usd": 0.01, "tokens": []}
+
+    monkeypatch.setattr(judge, "_ask", ask)
+    assert not preference_judge.judged(run_dir, "p")
+    rec = asyncio.run(preference_judge.judge_item(run_dir, item))
+    # both orders, with the request as sent
+    assert [(o["a"], o["b"]) for o in rec["orders"]] == [("gt", "markdown"), ("markdown", "gt")]
+    assert asked[0][0] == f"<request>\n{item.message()}\n</request>"
+    assert [c for c in asked[0] if isinstance(c, str)][1:] == ["Reply A:", "Reply B:"]
+    # always A: GT wins the first order and loses the second
+    assert rec["results"] == ["win", "loss"]
+    assert rec["gt_score"] == 0.5 and not rec["consistent"]
+    assert rec["prompt_sha256"] == item.hash
+    assert preference_judge.judged(run_dir, "p")
+
+
+def test_preference_report(tmp_path, monkeypatch):
+    for module in (stimuli, preference_report):
+        monkeypatch.setattr(module, "REPO", tmp_path)
+    monkeypatch.setattr(stimuli, "CALIBRATION", tmp_path / "calibration")
+    strata = ["small", "small", "medium", "medium", "large", "large"]
+    items = [
+        preference.Item(f"i{n}", s, f"Question {n}?", "a,b\n1,2\n", tmp_path)
+        for n, s in enumerate(strata)
+    ]
+    monkeypatch.setattr(preference, "load_all", lambda: items)
+    monkeypatch.setattr(preference, "problems", lambda _items: [])
+    run_dir = tmp_path / "runs/r"
+    for item in items:
+        for cond, color in (("gt", "red"), ("markdown", "blue")):
+            d = run_dir / "preference" / cond / item.id
+            (d / "a1").mkdir(parents=True)
+            Image.new("RGB", (40, 20), color).save(d / "stimulus.png")
+            trial = {
+                "error": None,
+                "cost_usd": 0.5,
+                "prompt_sha256": item.hash,
+                "images_sent": ["01.png"] if cond == "gt" else None,
+                "provenance": {"repo_dirty": False},
+            }
+            (d / "a1/trial.json").write_text(json.dumps(trial))
+    out = stimuli.sample(run_dir, "pref", seed=7)
+    with pytest.raises(SystemExit, match="not fully rated"):
+        preference_report.report(out, tmp_path / "results")
+
+    # GT preferred on the first four items, no preference on i4, Markdown on i5; GT rated
+    # 5 and Markdown 3 throughout
+    key = json.loads((out / "key.json").read_text())["ids"]
+    with (out / "ratings.csv").open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    for row in rows:
+        entry = key[row["id"]]
+        other = "B" if entry["gt_side"] == "A" else "A"
+        n = int(entry["item"][1:])
+        row["verdict"] = entry["gt_side"] if n < 4 else "tie" if n == 4 else other
+        for d in stimuli.DIMENSIONS:
+            row[f"{entry['gt_side']}_{d}"], row[f"{other}_{d}"] = "5", "3"
+    with (out / "ratings.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    # the judge agrees with the rater on i0 in both orders, and on neither order of i5
+    for item_id, results in (("i0", ["win", "win"]), ("i5", ["win", "tie"])):
+        stim = {}
+        for c in stimuli.CONDITIONS:
+            png = run_dir / f"preference/{c}/{item_id}/stimulus.png"
+            stim[c] = {"sha256": judge.sha256(png.read_bytes()), "parts": 1}
+        rec = {
+            "instructions_sha256": "x",
+            "prompt_sha256": items[int(item_id[1:])].hash,
+            "stimuli": stim,
+            "results": results,
+            "consistent": results[0] == results[1],
+            "gt_score": sum(judge._SCORE[r] for r in results) / 2,
+            "cost_usd": 0.2,
+        }
+        path = preference_judge.record_path(run_dir, item_id)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(rec))
+
+    md = preference_report.report(out, tmp_path / "results")
+    data = json.loads((tmp_path / "results/summary.json").read_text())
+    s = data["summary"]
+    assert data["problems"] == []
+    assert s["preference"]["overall"]["mean"] == pytest.approx(4.5 / 6)
+    assert s["preference"]["by_stratum"]["small"]["mean"] == 1.0
+    assert s["preference"]["by_stratum"]["large"]["mean"] == 0.25
+    assert s["preference"]["counts"]["all"] == {"gt": 4, "none": 1, "markdown": 1}
+    for d in stimuli.DIMENSIONS:
+        assert s["ratings"][d]["difference"]["mean"] == 2.0
+        assert s["ratings"][d]["difference"]["ci"] == [2.0, 2.0]
+    jd = s["judge"]
+    assert jd["judged"] == 2 and jd["not_judged"] == ["i1", "i2", "i3", "i4"]
+    assert jd["agreement"] == 0.5 and jd["consistent"] == 0.5
+    assert jd["crosstab"]["markdown"] == {"gt": 1, "none": 1, "markdown": 0}
+    assert data["stimuli"]["gt"] == {
+        "stimuli": 6,
+        "attempts": 6,
+        "errors": 0,
+        "no_image": 0,
+        "cost_usd": 3.0,
+    }
+    assert "| all | 6 | 4 | 1 | 1 | 75% [" in md
+    assert len((tmp_path / "results/stimuli.jsonl").read_text().splitlines()) == 12
+
+    # a rendering the rater saw that isn't the stimulus is a problem
+    Image.new("RGB", (40, 20), "green").save(run_dir / "preference/gt/i0/stimulus.png")
+    preference_report.report(out, tmp_path / "results")
+    found = json.loads((tmp_path / "results/summary.json").read_text())["problems"]
+    assert found == ["i0: the rater's gt image isn't the stimulus"]
