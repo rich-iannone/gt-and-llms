@@ -162,3 +162,15 @@ Clarifications:
   preference requests (`corpus-preference/items/`) are committed. Before that, the test items'
   hashes were checked against `corpus-venues/split.json` and the requests against
   `corpus-preference/hashes.json` (`harness/venue/preference.py check`); all of them match.
+- 2026-12-25, §5 face costs (`harness/venue/costs.py`): the ratios Q3 predicts are to a pipe
+  table, the truth's cells as a model would write them: no title, spanners or notes, and its
+  row groups as a first column (GT's faces give them as rows). The definition was fixed before
+  any count; the report also splits the ratios by whether the truth has row groups, as an
+  exploratory addition. Beyond §5's faces it counts inline-CSS HTML (the email face) and
+  `gtsave()` to Word (in bytes, since the API doesn't take Word files); text faces are
+  `as_text(width=100, color=False)`. A delivered face is read as the scorer reads it (the turn
+  before any images_dropped "didn't come through") and compared with GT's default face for its
+  venue. Tokens are `count_tokens` (claude-sonnet-5) less a 6-token message overhead. The
+  pinned GT can't draw `ci_films_2023_2024`'s text, gridwell image and Word faces (an integer
+  row-group id; fixed on great-tables main in #1375), so those five are left out and listed.
+  Rich's call.
