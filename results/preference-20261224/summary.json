@@ -1,0 +1,224 @@
+{
+  "summary": {
+    "pairs": 48,
+    "preference": {
+      "overall": {
+        "mean": 1.0,
+        "ci": [
+          1.0,
+          1.0
+        ],
+        "prompts": 48
+      },
+      "by_stratum": {
+        "small": {
+          "mean": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "prompts": 16
+        },
+        "medium": {
+          "mean": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "prompts": 16
+        },
+        "large": {
+          "mean": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "prompts": 16
+        }
+      },
+      "counts": {
+        "all": {
+          "gt": 48,
+          "none": 0,
+          "markdown": 0
+        },
+        "small": {
+          "gt": 16,
+          "none": 0,
+          "markdown": 0
+        },
+        "medium": {
+          "gt": 16,
+          "none": 0,
+          "markdown": 0
+        },
+        "large": {
+          "gt": 16,
+          "none": 0,
+          "markdown": 0
+        }
+      }
+    },
+    "ratings": {
+      "clarity": {
+        "difference": {
+          "mean": 0.4375,
+          "ci": [
+            0.22916666666666666,
+            0.6458333333333334
+          ],
+          "prompts": 48
+        },
+        "gt": {
+          "mean": 4.541666666666667,
+          "ci": [
+            4.395833333333333,
+            4.6875
+          ],
+          "prompts": 48
+        },
+        "markdown": {
+          "mean": 4.104166666666667,
+          "ci": [
+            4.0,
+            4.208333333333333
+          ],
+          "prompts": 48
+        }
+      },
+      "trust": {
+        "difference": {
+          "mean": 0.7291666666666666,
+          "ci": [
+            0.5,
+            0.9583333333333334
+          ],
+          "prompts": 48
+        },
+        "gt": {
+          "mean": 4.666666666666667,
+          "ci": [
+            4.520833333333333,
+            4.8125
+          ],
+          "prompts": 48
+        },
+        "markdown": {
+          "mean": 3.9375,
+          "ci": [
+            3.8125,
+            4.0625
+          ],
+          "prompts": 48
+        }
+      },
+      "attractiveness": {
+        "difference": {
+          "mean": 1.2083333333333333,
+          "ci": [
+            0.9375,
+            1.4583333333333333
+          ],
+          "prompts": 48
+        },
+        "gt": {
+          "mean": 4.395833333333333,
+          "ci": [
+            4.208333333333333,
+            4.583333333333333
+          ],
+          "prompts": 48
+        },
+        "markdown": {
+          "mean": 3.1875,
+          "ci": [
+            3.0625,
+            3.3125
+          ],
+          "prompts": 48
+        }
+      }
+    },
+    "judge": {
+      "judged": 48,
+      "not_judged": [],
+      "instructions_sha256": [
+        "58fb2ed4cea45b351c7f61b67db3c73352295038d49dd9f75a474fe663ded13e"
+      ],
+      "preference": {
+        "overall": {
+          "mean": 0.59375,
+          "ci": [
+            0.4583333333333333,
+            0.7291666666666666
+          ],
+          "prompts": 48
+        },
+        "by_stratum": {
+          "small": {
+            "mean": 0.53125,
+            "ci": [
+              0.296875,
+              0.765625
+            ],
+            "prompts": 16
+          },
+          "medium": {
+            "mean": 0.625,
+            "ci": [
+              0.375,
+              0.875
+            ],
+            "prompts": 16
+          },
+          "large": {
+            "mean": 0.625,
+            "ci": [
+              0.40625,
+              0.84375
+            ],
+            "prompts": 16
+          }
+        }
+      },
+      "agreement": 0.5833333333333334,
+      "verdicts": 96,
+      "consistent": 0.9166666666666666,
+      "crosstab": {
+        "gt": {
+          "gt": 56,
+          "none": 2,
+          "markdown": 38
+        },
+        "none": {
+          "gt": 0,
+          "none": 0,
+          "markdown": 0
+        },
+        "markdown": {
+          "gt": 0,
+          "none": 0,
+          "markdown": 0
+        }
+      },
+      "cost_usd": 6.046195000000001
+    }
+  },
+  "stimuli": {
+    "gt": {
+      "stimuli": 48,
+      "attempts": 48,
+      "errors": 0,
+      "no_image": 0,
+      "cost_usd": 3.1325116
+    },
+    "markdown": {
+      "stimuli": 48,
+      "attempts": 48,
+      "errors": 0,
+      "no_image": 0,
+      "cost_usd": 0.451886
+    }
+  },
+  "problems": []
+}
