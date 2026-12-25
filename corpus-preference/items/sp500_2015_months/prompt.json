@@ -1,0 +1,7 @@
+{
+  "id": "sp500_2015_months",
+  "stratum": "medium",
+  "prompt": "How did the S&P 500 do each month in 2015? Give the open, high, low and close for each month, and the volume traded.",
+  "source": "model-drafted 2026-12-24 from data/sp500.csv",
+  "extract": "r(\"sp500\").filter(pl.col(\"date\").str.starts_with(\"2015\")).sort(\"date\").group_by(month=pl.col(\"date\").str.slice(0, 7), maintain_order=True).agg(pl.col(\"open\").first(), pl.col(\"high\").max(), pl.col(\"low\").min(), pl.col(\"close\").last(), pl.col(\"volume\").sum()).with_columns(pl.col(\"open\", \"high\", \"low\", \"close\").round(2))"
+}

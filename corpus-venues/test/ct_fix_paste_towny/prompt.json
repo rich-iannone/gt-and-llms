@@ -1,0 +1,9 @@
+{
+  "id": "ct_fix_paste_towny",
+  "venue": "chat_text",
+  "prompt": "Earlier I asked for the three most populous municipalities in each of the Essex, Middlesex, Niagara and Waterloo census divisions, with their 2021 population and land area, and got back this Markdown table:\n\n| Municipality | Population¹ | Land area |\n|---|---|---|\n| **Essex** | | |\n| Windsor | 229,660 | 146.02 |\n| Lakeshore | 40,410 | 529.00 |\n| LaSalle | 32,721 | 64.96 |\n| **Middlesex** | | |\n| London | 422,324 | 420.50 |\n| Strathroy-Caradoc | 23,871 | 270.86 |\n| Middlesex Centre | 18,928 | 588.16 |\n| **Niagara** | | |\n| St. Catharines | 136,803 | 96.20 |\n| Niagara Falls | 94,415 | 210.25 |\n| Welland | 55,750 | 81.16 |\n| **Waterloo** | | |\n| Kitchener | 256,885 | 136.81 |\n| Cambridge | 138,479 | 112.99 |\n| Waterloo | 121,436 | 64.06 |\n\n*Land area in km².*\n\n¹ Population counts from the 2021 Census of Population.\n\nCan you turn it into a proper table? Reply here; this app shows Markdown, not images.",
+  "data": [],
+  "variant": "fix_paste",
+  "size": "medium, grouped (12 rows)",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "cannes_longest",
+  "stratum": "small",
+  "prompt": "Which were the three longest films in competition at Cannes in 2019?",
+  "source": "model-drafted 2026-12-24 from data/films.csv",
+  "extract": "r(\"films\").filter(pl.col(\"year\") == 2019).with_columns(run_time_min=pl.col(\"run_time\").str.extract(r\"(\\d+)h\", 1).cast(pl.Int64).fill_null(0) * 60 + pl.col(\"run_time\").str.extract(r\"(\\d+)m\", 1).cast(pl.Int64).fill_null(0)).sort(\"run_time_min\", descending=True).head(3).select(\"title\", \"director\", \"run_time\")"
+}

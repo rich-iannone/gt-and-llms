@@ -1,0 +1,7 @@
+{
+  "id": "proton_constants",
+  "stratum": "large",
+  "prompt": "List the physical constants that involve the proton, with their values, uncertainties and units.",
+  "source": "model-drafted 2026-12-24 from data/constants.csv",
+  "extract": "r(\"constants\").filter(pl.col(\"name\").str.contains(\"proton\")).select(\"name\", \"value\", \"uncert\", \"units\")"
+}

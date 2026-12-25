@@ -1,0 +1,9 @@
+cmpd_name,cmpd_formula,cmpd_mwt,OH_k298
+methane,CH4,16.04,6.36e-15
+ethane,C2H6,30.07,2.49e-13
+propane,C3H8,44.1,1.11e-12
+n-butane,C4H10,58.12,2.38e-12
+n-pentane,C5H12,72.15,3.76e-12
+n-hexane,C6H14,86.18,4.97e-12
+n-heptane,C7H16,100.2,6.23e-12
+n-octane,C8H18,114.23,8.48e-12

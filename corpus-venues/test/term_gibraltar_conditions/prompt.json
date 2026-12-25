@@ -1,0 +1,10 @@
+{
+  "id": "term_gibraltar_conditions",
+  "venue": "terminal",
+  "prompt": "For each weather condition reported at Gibraltar in May 2023, show how many observations had it and the average temperature during them, most common first. I'm in a terminal.",
+  "data": [
+    "gibraltar.csv"
+  ],
+  "size": "medium, aggregated (22 rows)",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

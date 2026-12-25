@@ -1,0 +1,7 @@
+{
+  "id": "coffee_shops",
+  "stratum": "medium",
+  "prompt": "Compare the drinks at these coffee shops: price, rating and votes, and each shop's scores for barista skill, ambiance and wifi speed.",
+  "source": "model-drafted 2026-12-24 from data/coffee_ratings.csv",
+  "extract": "r(\"coffee_ratings\").sort(\"shop\", \"rating\", descending=[False, True])"
+}

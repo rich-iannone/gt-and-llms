@@ -1,0 +1,6 @@
+repo,language,stars
+pandas,Python,38934
+polars,Rust,23456
+duckdb,C++,15234
+plotly.py,Python,13456
+quarto-cli,TypeScript,8234

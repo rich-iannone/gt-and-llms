@@ -1,0 +1,7 @@
+{
+  "id": "carbon_isotopes",
+  "stratum": "medium",
+  "prompt": "List the isotopes of carbon with their half-lives and how each one decays.",
+  "source": "model-drafted 2026-12-24 from data/nuclides.csv",
+  "extract": "r(\"nuclides\").filter(pl.col(\"element\") == \"C\").sort(\"n\").select(isotope=pl.format(\"carbon-{}\", pl.col(\"z\") + pl.col(\"n\")), half_life_s=pl.col(\"half_life\"), decay_mode=pl.col(\"decay_1\"), decay_pct=pl.col(\"decay_1_pct\"), abundance=pl.col(\"abundance\"))"
+}

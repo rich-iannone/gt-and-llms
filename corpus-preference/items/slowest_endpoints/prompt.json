@@ -1,0 +1,7 @@
+{
+  "id": "slowest_endpoints",
+  "stratum": "small",
+  "prompt": "List our five slowest API endpoints by average response time.",
+  "source": "model-drafted 2026-12-24 from data/api_latency.csv",
+  "extract": "r(\"api_latency\").sort(\"avg_ms\", descending=True).head(5).select(\"endpoint\", \"method\", \"avg_ms\")"
+}

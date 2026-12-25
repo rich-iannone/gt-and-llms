@@ -1,0 +1,7 @@
+{
+  "id": "sp500_late_2015",
+  "stratum": "large",
+  "prompt": "Show the S&P 500's daily open, high, low, close and volume for the last 30 trading days of 2015.",
+  "source": "model-drafted 2026-12-24 from data/sp500.csv",
+  "extract": "r(\"sp500\").sort(\"date\").tail(30).select(\"date\", pl.col(\"open\", \"high\", \"low\", \"close\").round(2), \"volume\")"
+}

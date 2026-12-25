@@ -1,0 +1,7 @@
+{
+  "id": "checkout_full",
+  "stratum": "medium",
+  "prompt": "Give me the full results of our checkout-page test: users, conversions and conversion rate, revenue, average session length and bounce rate for each version.",
+  "source": "model-drafted 2026-12-24 from data/ab_test_results.csv",
+  "extract": "r(\"ab_test_results\").select(\"variant\", \"users\", \"conversions\", (pl.col(\"conversions\") / pl.col(\"users\")).round(4).alias(\"conversion_rate\"), \"revenue\", \"avg_session_sec\", \"bounce_rate\")"
+}

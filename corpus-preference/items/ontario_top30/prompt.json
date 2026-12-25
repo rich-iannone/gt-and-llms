@@ -1,0 +1,7 @@
+{
+  "id": "ontario_top30",
+  "stratum": "large",
+  "prompt": "Show Ontario's 30 largest municipalities in 2021, with their type, their 2016 and 2021 populations, the change and the density.",
+  "source": "model-drafted 2026-12-24 from data/towny.csv",
+  "extract": "r(\"towny\").sort(\"population_2021\", descending=True).head(30).select(\"name\", \"csd_type\", \"population_2016\", \"population_2021\", pl.col(\"pop_change_2016_2021_pct\").mul(100).round(1), pl.col(\"density_2021\").round(1))"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "blood_counts",
+  "stratum": "medium",
+  "prompt": "Show how the patient's blood counts and liver tests changed over the stay, on days 3, 6 and 9, next to the normal range for each.",
+  "source": "model-drafted 2026-12-24 from data/illness.csv",
+  "extract": "r(\"illness\").filter(pl.col(\"test\").is_in([\"WBC\", \"Neutrophils\", \"RBC\", \"Hb\", \"PLT\", \"ALT\", \"AST\", \"TBIL\", \"DBIL\"])).select(\"test\", \"units\", \"day_3\", \"day_6\", \"day_9\", \"norm_l\", \"norm_u\")"
+}

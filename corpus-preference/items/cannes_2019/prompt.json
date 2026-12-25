@@ -1,0 +1,7 @@
+{
+  "id": "cannes_2019",
+  "stratum": "large",
+  "prompt": "List the films in competition at Cannes in 2019, with the director, the countries and the running time.",
+  "source": "model-drafted 2026-12-24 from data/films.csv",
+  "extract": "r(\"films\").filter(pl.col(\"year\") == 2019).select(\"title\", \"director\", \"countries_of_origin\", \"run_time\")"
+}

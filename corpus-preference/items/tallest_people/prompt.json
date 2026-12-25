@@ -1,0 +1,7 @@
+{
+  "id": "tallest_people",
+  "stratum": "large",
+  "prompt": "Who in our contact list is 178 cm or taller? Give their country, height and weight, tallest first.",
+  "source": "model-drafted 2026-12-24 from data/peeps.csv",
+  "extract": "r(\"peeps\").filter(pl.col(\"height_cm\") >= 178).sort(\"height_cm\", \"name_family\", descending=[True, False]).select(name=pl.format(\"{} {}\", \"name_given\", \"name_family\"), country=\"country\", height_cm=\"height_cm\", weight_kg=\"weight_kg\")"
+}

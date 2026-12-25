@@ -1,0 +1,49 @@
+name,value,uncert,units
+alpha particle-proton mass ratio,3.97259969009,2.2e-10,
+deuteron-proton mag. mom. ratio,0.30701220939,7.9e-10,
+deuteron-proton mass ratio,1.99900750139,1.1e-10,
+electron-proton mag. mom. ratio,-658.21068789,2e-07,
+electron-proton mass ratio,0.000544617021487,3.3e-14,
+electron to shielded proton mag. mom. ratio,-658.2275971,7.2e-06,
+helion-proton mass ratio,2.99315267167,1.3e-10,
+muon-proton mag. mom. ratio,-3.183345142,7.1e-08,
+muon-proton mass ratio,0.1126095264,2.5e-09,
+neutron-proton mag. mom. ratio,-0.68497934,1.6e-07,
+neutron-proton mass difference,2.30557435e-30,8.2e-37,kg
+neutron-proton mass difference energy equivalent,2.07214689e-13,7.4e-20,J
+neutron-proton mass difference energy equivalent in MeV,1.29333236,4.6e-07,MeV
+neutron-proton mass difference in u,0.00138844933,4.9e-10,u
+neutron-proton mass ratio,1.00137841931,4.9e-10,
+neutron to shielded proton mag. mom. ratio,-0.68499694,1.6e-07,
+proton charge to mass quotient,95788331.56,0.029,C kg^-1
+proton Compton wavelength,1.32140985539e-15,4e-25,m
+proton-electron mass ratio,1836.15267343,1.1e-07,
+proton g factor,5.5856946893,1.6e-09,
+proton gyromag. ratio,267522187.44,0.11,s^-1 T^-1
+proton gyromag. ratio in MHz/T,42.577478518,1.8e-08,MHz T^-1
+proton mag. mom.,1.41060679736e-26,6e-36,J T^-1
+proton mag. mom. to Bohr magneton ratio,0.0015210322023,4.6e-13,
+proton mag. mom. to nuclear magneton ratio,2.79284734463,8.2e-10,
+proton mag. shielding correction,2.5689e-05,1.1e-08,
+proton mass,1.67262192369e-27,5.1e-37,kg
+proton mass energy equivalent,1.50327761598e-10,4.6e-20,J
+proton mass energy equivalent in MeV,938.27208816,2.9e-07,MeV
+proton mass in u,1.007276466621,5.3e-11,u
+proton molar mass,0.00100727646627,3.1e-13,kg mol^-1
+proton-muon mass ratio,8.88024337,2e-07,
+proton-neutron mag. mom. ratio,-1.45989805,3.4e-07,
+proton-neutron mass ratio,0.99862347812,4.9e-10,
+proton relative atomic mass,1.007276466621,5.3e-11,
+proton rms charge radius,8.414e-16,1.9e-18,m
+proton-tau mass ratio,0.528051,3.6e-05,
+reduced proton Compton wavelength,2.10308910336e-16,6.4e-26,m
+shielded helion to proton mag. mom. ratio,-0.7617665618,8.9e-09,
+shielded helion to shielded proton mag. mom. ratio,-0.7617861313,3.3e-09,
+shielded proton gyromag. ratio,267515315.1,2.9,s^-1 T^-1
+shielded proton gyromag. ratio in MHz/T,42.57638474,4.6e-07,MHz T^-1
+shielded proton mag. mom.,1.41057056e-26,1.5e-34,J T^-1
+shielded proton mag. mom. to Bohr magneton ratio,0.001520993128,1.7e-11,
+shielded proton mag. mom. to nuclear magneton ratio,2.792775599,3e-08,
+tau-proton mass ratio,1.89376,0.00013,
+triton-proton mass ratio,2.99371703414,1.5e-10,
+triton to proton mag. mom. ratio,1.0666399191,2.1e-09,

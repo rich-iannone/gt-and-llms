@@ -1,0 +1,7 @@
+{
+  "id": "solar_zenith_morning",
+  "stratum": "large",
+  "prompt": "Show the solar zenith angle through the morning at 40°N and 50°N, in January, April, July and October.",
+  "source": "model-drafted 2026-12-24 from data/sza.csv",
+  "extract": "r(\"sza\").filter(pl.col(\"latitude\").is_in([40, 50]), pl.col(\"month\").is_in([\"jan\", \"apr\", \"jul\", \"oct\"])).with_columns(true_solar_time=pl.format(\"{}:{}\", pl.col(\"tst\").cast(pl.String).str.zfill(4).str.slice(0, 2), pl.col(\"tst\").cast(pl.String).str.zfill(4).str.slice(2, 2))).pivot(on=\"month\", index=[\"latitude\", \"true_solar_time\"], values=\"sza\").filter(pl.any_horizontal(pl.col(\"jan\", \"apr\", \"jul\", \"oct\").is_not_null()))"
+}

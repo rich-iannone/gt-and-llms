@@ -1,0 +1,7 @@
+endpoint,method,avg_ms,p95_ms,p99_ms,requests,error_rate_pct
+/api/users,GET,45,89,145,125043,0.01
+/api/posts,GET,32,67,112,89234,0.003
+/api/auth/login,POST,156,320,578,45678,0.512
+/api/search,GET,234,456,892,34521,0.258
+/api/upload,POST,1243,2456,4321,8934,5.104
+/api/analytics,GET,678,1234,2345,12456,0.185

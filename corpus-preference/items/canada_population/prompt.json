@@ -1,0 +1,7 @@
+{
+  "id": "canada_population",
+  "stratum": "large",
+  "prompt": "Show Canada's population each year from 1990 to 2022, with the change from the year before.",
+  "source": "model-drafted 2026-12-24 from data/countrypops.csv",
+  "extract": "r(\"countrypops\").filter(pl.col(\"country_name\") == \"Canada\", pl.col(\"year\") >= 1989).sort(\"year\").with_columns(change=pl.col(\"population\").diff()).filter(pl.col(\"year\") >= 1990).select(\"year\", \"population\", \"change\")"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "top_pizzas_by_type",
+  "stratum": "medium",
+  "prompt": "What were the three best-selling pizzas of each type in 2015, with the number sold and the revenue?",
+  "source": "model-drafted 2026-12-24 from data/pizzaplace.csv",
+  "extract": "r(\"pizzaplace\").group_by(\"type\", \"name\").agg(pizzas_sold=pl.len(), revenue=pl.col(\"price\").sum().round(2)).sort(\"type\", \"pizzas_sold\", descending=[False, True]).group_by(\"type\", maintain_order=True).head(3)"
+}

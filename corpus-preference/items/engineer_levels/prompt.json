@@ -1,0 +1,7 @@
+{
+  "id": "engineer_levels",
+  "stratum": "small",
+  "prompt": "What's the total compensation at each engineering level, L3 to L7?",
+  "source": "model-drafted 2026-12-24 from data/tech_salaries.csv",
+  "extract": "r(\"tech_salaries\").filter(pl.col(\"role\").str.ends_with(\" Engineer\")).select(\"level\", \"role\", \"total_comp\")"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "term_towny_simcoe_renfrew",
+  "venue": "terminal",
+  "prompt": "List every municipality in the Simcoe and Renfrew census divisions with its 2021 population, grouped by census division, largest first within each. I'm in a terminal.",
+  "data": [
+    "towny.csv"
+  ],
+  "size": "large, grouped (36 rows)",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

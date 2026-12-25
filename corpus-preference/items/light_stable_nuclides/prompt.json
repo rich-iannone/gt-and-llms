@@ -1,0 +1,7 @@
+{
+  "id": "light_stable_nuclides",
+  "stratum": "large",
+  "prompt": "List the stable nuclides of the first ten elements with their natural abundance and atomic mass.",
+  "source": "model-drafted 2026-12-24 from data/nuclides.csv",
+  "extract": "r(\"nuclides\").filter(pl.col(\"z\") <= 10, pl.col(\"is_stable\")).sort(\"z\", \"n\").select(element=pl.col(\"z\").map_elements(lambda z: ELEMENTS[z - 1], pl.String), isotope=pl.format(\"{}-{}\", \"element\", pl.col(\"z\") + pl.col(\"n\")), abundance=\"abundance\", atomic_mass_u=(pl.col(\"atomic_mass\") / 1e6).round(9))"
+}

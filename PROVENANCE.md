@@ -158,3 +158,7 @@ Clarifications:
   each stratum: with no variation to resample, it says nothing of the uncertainty. The fixed
   result stays as it is. As an exploratory addition, the exact (Clopper–Pearson) 95% interval
   is [92.6, 100] for 48 of 48 and [79.4, 100] for 16 of 16 in each stratum. Rich's call.
+- 2026-12-25, §6.3: with their runs done, the 10 test items (`corpus-venues/test/`) and the 48
+  preference requests (`corpus-preference/items/`) are committed. Before that, the test items'
+  hashes were checked against `corpus-venues/split.json` and the requests against
+  `corpus-preference/hashes.json` (`harness/venue/preference.py check`); all of them match.

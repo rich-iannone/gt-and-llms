@@ -1,0 +1,7 @@
+{
+  "id": "ontario_largest",
+  "stratum": "small",
+  "prompt": "Which five Ontario municipalities had the most people in the 2021 census?",
+  "source": "model-drafted 2026-12-24 from data/towny.csv",
+  "extract": "r(\"towny\").sort(\"population_2021\", descending=True).head(5).select(\"name\", \"population_2021\")"
+}

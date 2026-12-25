@@ -1,0 +1,35 @@
+cmpd_name,cmpd_formula,type,products,l,m,n
+ozone,O3,inorganic reactions,-> O(^1D) + O2,6.073e-05,1.743,0.474
+ozone,O3,inorganic reactions,-> O(^3P) + O2,0.0004775,0.298,0.08
+hydrogen peroxide,H2O2,inorganic reactions,-> OH + OH,1.041e-05,0.723,0.279
+nitrogen dioxide,NO2,inorganic reactions,-> NO + O(^3P),0.01165,0.244,0.267
+nitrate radical,NO3,inorganic reactions,-> NO + O2,0.02485,0.168,0.108
+nitrate radical,NO3,inorganic reactions,-> NO2 + O(^3P),0.1747,0.155,0.125
+nitrous acid,HONO,inorganic reactions,-> OH + NO,0.002644,0.261,0.288
+nitric acid,HNO3,inorganic reactions,-> OH + NO2,9.312e-07,1.23,0.307
+formaldeyde,HCHO,carbonyls,-> HCO + H,4.642e-05,0.762,0.353
+formaldeyde,HCHO,carbonyls,-> CO + H2,6.853e-05,0.477,0.323
+acetaldehyde,CH3CHO,carbonyls,-> HCO + CH3,7.344e-06,1.202,0.417
+propionaldehyde,C2H5CHO,carbonyls,-> HCO + C2H5,2.879e-05,1.067,0.358
+n-butyraldehyde,n-C3H7CHO,carbonyls,-> HCO + n-C3H7,2.792e-05,0.805,0.338
+n-butyraldehyde,n-C3H7CHO,carbonyls,-> CH3CHO + C2H4,1.675e-05,0.805,0.338
+i-butyraldehyde,i-C3H7CHO,carbonyls,-> HCO + i-C3H7,7.914e-05,0.764,0.364
+methacrolein,CH2=C(CH3)CHO,carbonyls,-> CH3C=CH2 + HCO,1.482e-06,0.396,0.298
+methacrolein,CH2=C(CH3)CHO,carbonyls,-> CH2=C(CH3)CO + H,1.482e-06,0.396,0.298
+acetone,CH3C(O)CH3,carbonyls,-> CH3CO + CH3,7.992e-07,1.578,0.271
+methyl ethyl ketone,CH3C(O)C2H5,carbonyls,-> CH3CO + C2H5,5.804e-06,1.092,0.377
+methyl vinyl ketone,CH3C(O)CH=CH2,carbonyls,-> CH3CH=CH2 + CO,2.425e-06,0.395,0.296
+methyl vinyl ketone,CH3C(O)CH=CH2,carbonyls,-> CH3CO + CH=CH2,2.425e-06,0.395,0.296
+glyoxal,(CHO)2,:alpha:-dicarbonyls,-> CO + CO + H2,6.845e-05,0.13,0.201
+glyoxal,(CHO)2,:alpha:-dicarbonyls,-> CO + HCHO,1.032e-05,0.13,0.201
+glyoxal,(CHO)2,:alpha:-dicarbonyls,-> HCO + HCO,3.802e-05,0.644,0.312
+methylglyoxal,CH3C(O)CHO,:alpha:-dicarbonyls,-> CH3CO + HCO,0.0001537,0.17,0.208
+biacetyl,CH3C(O)C(O)CH3,:alpha:-dicarbonyls,-> CH3CO + CH3CO,0.0003326,0.148,0.215
+methyl peroxide,CH3OOH,hydroperoxides,-> CH3O + OH,7.649e-06,0.682,0.279
+methyl nitrate,CH3ONO2,organic nitrates,-> CH3O + NO2,1.588e-06,1.154,0.318
+ethyl nitrate,C2H5ONO2,organic nitrates,-> C2H5O + NO2,1.907e-06,1.244,0.335
+1-propyl nitrate,n-C3H7ONO2,organic nitrates,-> n-C3H7O + NO2,2.485e-06,1.196,0.328
+isopropyl nitrate,i-C3H7ONO2,organic nitrates,-> i-C3H7O + NO2,4.095e-06,1.111,0.316
+tert-butyl nitrate,t-C4H9ONO2,organic nitrates,-> t-C4H9O  + NO2,1.135e-05,0.974,0.309
+propanone nitrate,CH3C(O)CH2ONO2,organic nitrates,-> CH3C(O)CH2O + NO2,7.549e-06,1.015,0.324
+propanone nitrate,CH3C(O)CH2ONO2,organic nitrates,-> CH3CO + HCHO + NO2,4.365e-05,1.089,0.323

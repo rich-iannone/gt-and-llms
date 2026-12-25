@@ -1,0 +1,7 @@
+{
+  "id": "pay_breakdown",
+  "stratum": "medium",
+  "prompt": "Break down the pay for each role and level: base salary, bonus and equity, and the total.",
+  "source": "model-drafted 2026-12-24 from data/tech_salaries.csv",
+  "extract": "r(\"tech_salaries\").select(\"role\", \"level\", \"location\", \"base_salary\", \"bonus\", \"equity\", \"total_comp\")"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "busiest_metro",
+  "stratum": "small",
+  "prompt": "Which five Paris Métro stations had the most passengers?",
+  "source": "model-drafted 2026-12-24 from data/metro.csv",
+  "extract": "r(\"metro\").sort(\"passengers\", descending=True, nulls_last=True).head(5).select(\"name\", \"lines\", \"passengers\")"
+}

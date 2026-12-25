@@ -1,0 +1,15 @@
+isotope,half_life_s,decay_mode,decay_pct,abundance
+carbon-8,3.50952088516451e-21,2P,1,
+carbon-9,0.1265,EC+B+,1,
+carbon-10,19.29,EC+B+,1,
+carbon-11,1221.84,EC+B+,1,
+carbon-12,,,,0.9894
+carbon-13,,,,0.0106
+carbon-14,179874478055.174,B-,1,
+carbon-15,2.449,B-,1,
+carbon-16,0.747,B-,1,
+carbon-17,0.193,B-,1,
+carbon-18,0.092,B-,1,
+carbon-19,0.0463,B-,1,
+carbon-20,0.0163,B-,1,
+carbon-22,0.0061,B-,1,

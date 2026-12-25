@@ -1,0 +1,7 @@
+repo,language,stars,forks,issues_open,issues_closed,prs_merged
+great-tables,Python,1834,67,23,234,456
+polars,Rust,23456,1234,345,5678,8934
+pandas,Python,38934,15678,2345,23456,12345
+duckdb,C++,15234,890,123,3456,5678
+quarto-cli,TypeScript,8234,456,89,1234,2345
+plotly.py,Python,13456,2345,234,4567,6789

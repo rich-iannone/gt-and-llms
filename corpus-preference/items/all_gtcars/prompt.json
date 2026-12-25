@@ -1,0 +1,7 @@
+{
+  "id": "all_gtcars",
+  "stratum": "large",
+  "prompt": "List every car in this data with its maker, year, body style, power and price.",
+  "source": "model-drafted 2026-12-24 from data/gtcars.csv",
+  "extract": "r(\"gtcars\").sort(\"mfr\", \"model\").select(\"mfr\", \"model\", \"year\", \"bdy_style\", \"hp\", \"msrp\")"
+}

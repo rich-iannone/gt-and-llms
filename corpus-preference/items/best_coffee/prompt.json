@@ -1,0 +1,7 @@
+{
+  "id": "best_coffee",
+  "stratum": "small",
+  "prompt": "Show me the five best-rated drinks, with the shop and how many votes each rating has.",
+  "source": "model-drafted 2026-12-24 from data/coffee_ratings.csv",
+  "extract": "r(\"coffee_ratings\").sort(\"rating\", \"votes\", descending=True).head(5).select(\"shop\", \"drink\", \"rating\", \"votes\")"
+}

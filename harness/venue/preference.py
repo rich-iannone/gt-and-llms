@@ -1,6 +1,6 @@
 """The preference study's requests (VENUE_EVALS_PLAN.md §4.1): corpus-preference/items/<id>/
-with prompt.json and data.csv. items/ is gitignored until the stimuli are made; hashes.json,
-committed before them, has each item's hash (D5).
+with prompt.json and data.csv. items/ was gitignored until the study was done; hashes.json,
+committed before the stimuli were made, has each item's hash (D5).
 
 prompt.json has `id`, `stratum` (small, medium or large), `prompt`, `source` and `extract`
 (the Polars code that made data.csv from data/). data.csv is pasted into the request, so the

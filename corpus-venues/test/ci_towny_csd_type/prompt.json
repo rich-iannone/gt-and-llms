@@ -1,0 +1,10 @@
+{
+  "id": "ci_towny_csd_type",
+  "venue": "chat_image",
+  "prompt": "Make a table of Ontario's municipalities by type (city, town, township, village and so on): how many there are of each, and their total population in 2021. Send it to me as an image.",
+  "data": [
+    "towny.csv"
+  ],
+  "size": "small, aggregated",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

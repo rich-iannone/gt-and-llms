@@ -1,0 +1,11 @@
+role,level,location,base_salary,bonus,equity,total_comp
+Software Engineer,L3,San Francisco,145000,15000,45000,205000
+Software Engineer,L4,San Francisco,185000,25000,95000,305000
+Senior Engineer,L5,New York,235000,40000,165000,440000
+Staff Engineer,L6,Seattle,285000,55000,285000,625000
+Principal Engineer,L7,San Francisco,340000,75000,485000,900000
+Data Scientist,L3,Austin,155000,18000,50000,223000
+Data Scientist,L4,Boston,195000,28000,105000,328000
+Product Manager,L4,San Francisco,175000,35000,85000,295000
+Product Manager,L5,New York,225000,50000,175000,450000
+Engineering Manager,L5,Seattle,245000,45000,155000,445000

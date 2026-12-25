@@ -1,0 +1,7 @@
+{
+  "id": "repo_comparison",
+  "stratum": "medium",
+  "prompt": "Compare these open-source projects: stars and forks, open and closed issues, and merged pull requests.",
+  "source": "model-drafted 2026-12-24 from data/github_repos.csv",
+  "extract": "r(\"github_repos\").select(\"repo\", \"language\", \"stars\", \"forks\", \"issues_open\", \"issues_closed\", \"prs_merged\")"
+}

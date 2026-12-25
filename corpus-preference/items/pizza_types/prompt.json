@@ -1,0 +1,7 @@
+{
+  "id": "pizza_types",
+  "stratum": "small",
+  "prompt": "How many pizzas of each type did the pizza place sell in 2015?",
+  "source": "model-drafted 2026-12-24 from data/pizzaplace.csv",
+  "extract": "r(\"pizzaplace\").group_by(\"type\").agg(pizzas_sold=pl.len()).sort(\"pizzas_sold\", descending=True)"
+}

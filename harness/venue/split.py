@@ -5,7 +5,7 @@ by venue (4 dev and 2 test of each venue's 6 items), from a seed Rich chooses.
     uv run harness/venue/split.py --seed N --apply     # move the items, write split.json
 
 Takes every item in corpus-venues/unsplit/. Dev items move to corpus-venues/dev/, test items
-to corpus-venues/test/, which is gitignored until the final run (D5). corpus-venues/split.json
+to corpus-venues/test/, which was gitignored until the final run (D5). corpus-venues/split.json
 records the seed, each dev item's hash, and the test items' hashes with no ids, so the split
 can be checked once the test items are published without their being readable before then.
 An item's hash covers its id and its prompt.json, truth.py and checks.py.

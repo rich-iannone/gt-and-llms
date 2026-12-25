@@ -1,0 +1,7 @@
+{
+  "id": "carbonyl_photolysis",
+  "stratum": "medium",
+  "prompt": "For each carbonyl compound, list its photolysis channels (the products) with the photolysis parameters l, m and n.",
+  "source": "model-drafted 2026-12-24 from data/photolysis.csv",
+  "extract": "r(\"photolysis\").filter(pl.col(\"type\") == \"carbonyls\").select(\"cmpd_name\", \"cmpd_formula\", \"products\", \"l\", \"m\", \"n\")"
+}

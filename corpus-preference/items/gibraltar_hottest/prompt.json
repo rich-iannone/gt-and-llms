@@ -1,0 +1,7 @@
+{
+  "id": "gibraltar_hottest",
+  "stratum": "small",
+  "prompt": "When were the five hottest readings at Gibraltar's weather station in May 2023?",
+  "source": "model-drafted 2026-12-24 from data/gibraltar.csv",
+  "extract": "r(\"gibraltar\").sort(\"temp\", \"date\", \"time\", descending=[True, False, False]).head(5).select(\"date\", \"time\", \"temp\")"
+}

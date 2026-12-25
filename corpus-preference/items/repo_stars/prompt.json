@@ -1,0 +1,7 @@
+{
+  "id": "repo_stars",
+  "stratum": "small",
+  "prompt": "Show me the five most-starred projects here, with their language and star count.",
+  "source": "model-drafted 2026-12-24 from data/github_repos.csv",
+  "extract": "r(\"github_repos\").sort(\"stars\", descending=True).head(5).select(\"repo\", \"language\", \"stars\")"
+}

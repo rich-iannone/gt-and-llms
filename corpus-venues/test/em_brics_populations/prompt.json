@@ -1,0 +1,10 @@
+{
+  "id": "em_brics_populations",
+  "venue": "email",
+  "prompt": "I'll paste this into an email: the populations of Brazil, Russia, India, China and South Africa in 2000, 2010 and 2020, one row per country. Save it as `table.html`.",
+  "data": [
+    "countrypops.csv"
+  ],
+  "size": "small, pivoted",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "fastest_oh",
+  "stratum": "large",
+  "prompt": "Which 30 compounds react fastest with OH at 298 K? Give the formula, the compound type and the rate constant.",
+  "source": "model-drafted 2026-12-24 from data/reactions.csv",
+  "extract": "r(\"reactions\").drop_nulls(\"OH_k298\").sort(\"OH_k298\", descending=True).head(30).select(\"cmpd_name\", \"cmpd_formula\", \"cmpd_type\", \"OH_k298\")"
+}

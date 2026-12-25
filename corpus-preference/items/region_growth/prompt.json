@@ -1,0 +1,7 @@
+{
+  "id": "region_growth",
+  "stratum": "small",
+  "prompt": "Show each sales region's revenue this quarter and its growth on the same quarter last year.",
+  "source": "model-drafted 2026-12-24 from data/sales_trends.csv",
+  "extract": "r(\"sales_trends\").select(\"region\", \"current_quarter\", \"yoy_growth\")"
+}

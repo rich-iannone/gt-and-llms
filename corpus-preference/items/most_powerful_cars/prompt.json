@@ -1,0 +1,7 @@
+{
+  "id": "most_powerful_cars",
+  "stratum": "small",
+  "prompt": "Which four cars in this list have the most horsepower?",
+  "source": "model-drafted 2026-12-24 from data/gtcars.csv",
+  "extract": "r(\"gtcars\").sort(\"hp\", descending=True).head(4).select(\"mfr\", \"model\", \"hp\")"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "em_pizza_busiest_days",
+  "venue": "email",
+  "prompt": "I'll paste this into an email: a table of the ten days in 2015 when the most pizzas were sold, with the number sold and the revenue that day. Save it as `table.html`.",
+  "data": [
+    "pizzaplace.csv"
+  ],
+  "size": "medium, aggregated",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

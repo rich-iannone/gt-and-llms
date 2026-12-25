@@ -1,0 +1,7 @@
+{
+  "id": "gibraltar_week",
+  "stratum": "medium",
+  "prompt": "Summarize the weather at Gibraltar for the first week of May 2023, day by day: the lowest and highest temperature, the average humidity and the strongest wind.",
+  "source": "model-drafted 2026-12-24 from data/gibraltar.csv",
+  "extract": "r(\"gibraltar\").filter(pl.col(\"date\") <= \"2023-05-07\").group_by(\"date\", maintain_order=True).agg(temp_min=pl.col(\"temp\").min(), temp_max=pl.col(\"temp\").max(), humidity_avg_pct=(pl.col(\"humidity\").mean() * 100).round(0).cast(pl.Int64), wind_speed_max=pl.col(\"wind_speed\").max())"
+}

@@ -1,0 +1,13 @@
+type,name,pizzas_sold,revenue
+chicken,bbq_ckn,2432,42768
+chicken,thai_ckn,2371,43434.25
+chicken,cali_ckn,2370,41409.5
+classic,classic_dlx,2453,38180.5
+classic,hawaiian,2422,32273.25
+classic,pepperoni,2418,30161.75
+supreme,sicilian,1938,30940.5
+supreme,spicy_ital,1924,34831.25
+supreme,ital_supr,1884,33476.75
+veggie,four_cheese,1902,32265.7
+veggie,veggie_veg,1526,24374.75
+veggie,mexicana,1484,26780.75

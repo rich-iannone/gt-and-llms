@@ -1,0 +1,7 @@
+{
+  "id": "all_lab_results",
+  "stratum": "large",
+  "prompt": "Show all of the patient's lab results on days 3, 5, 7 and 9, with the units and the normal range for each test.",
+  "source": "model-drafted 2026-12-24 from data/illness.csv",
+  "extract": "r(\"illness\").select(\"test\", \"units\", \"day_3\", \"day_5\", \"day_7\", \"day_9\", \"norm_l\", \"norm_u\")"
+}

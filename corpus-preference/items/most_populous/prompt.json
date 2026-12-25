@@ -1,0 +1,7 @@
+{
+  "id": "most_populous",
+  "stratum": "large",
+  "prompt": "Which were the 25 most populous countries in 2022, and how many people did each have in 2000?",
+  "source": "model-drafted 2026-12-24 from data/countrypops.csv",
+  "extract": "r(\"countrypops\").filter(pl.col(\"year\").is_in([2000, 2022])).pivot(on=\"year\", index=\"country_name\", values=\"population\").sort(\"2022\", descending=True).head(25).select(\"country_name\", population_2000=\"2000\", population_2022=\"2022\")"
+}

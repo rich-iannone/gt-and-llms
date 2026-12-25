@@ -1,0 +1,10 @@
+{
+  "id": "ct_gtcars_country_body",
+  "venue": "chat_text",
+  "prompt": "Reply here with a table of how many cars there are, and their average price, for each body style within each country of origin, grouped by country. This app shows Markdown, not images.",
+  "data": [
+    "gtcars.csv"
+  ],
+  "size": "medium, grouped (13 rows)",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

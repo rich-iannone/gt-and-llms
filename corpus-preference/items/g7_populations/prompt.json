@@ -1,0 +1,7 @@
+{
+  "id": "g7_populations",
+  "stratum": "medium",
+  "prompt": "How have the G7 countries' populations changed since 1960? Show 1960, 1990 and 2022.",
+  "source": "model-drafted 2026-12-24 from data/countrypops.csv",
+  "extract": "r(\"countrypops\").filter(pl.col(\"country_name\").is_in([\"Canada\", \"France\", \"Germany\", \"Italy\", \"Japan\", \"United Kingdom\", \"United States\"]), pl.col(\"year\").is_in([1960, 1990, 2022])).pivot(on=\"year\", index=\"country_name\", values=\"population\").rename(lambda c: c if c == \"country_name\" else f\"population_{c}\")"
+}

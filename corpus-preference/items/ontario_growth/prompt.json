@@ -1,0 +1,7 @@
+{
+  "id": "ontario_growth",
+  "stratum": "medium",
+  "prompt": "How have Ontario's ten largest municipalities grown between the 1996 and 2021 censuses?",
+  "source": "model-drafted 2026-12-24 from data/towny.csv",
+  "extract": "r(\"towny\").sort(\"population_2021\", descending=True).head(10).select(\"name\", \"population_1996\", \"population_2021\", change_pct=((pl.col(\"population_2021\") / pl.col(\"population_1996\") - 1) * 100).round(1))"
+}

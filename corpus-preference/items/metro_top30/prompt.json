@@ -1,0 +1,7 @@
+{
+  "id": "metro_top30",
+  "stratum": "large",
+  "prompt": "List the 30 busiest Paris Métro stations with their lines and passenger numbers.",
+  "source": "model-drafted 2026-12-24 from data/metro.csv",
+  "extract": "r(\"metro\").sort(\"passengers\", descending=True, nulls_last=True).head(30).select(\"name\", \"lines\", \"passengers\")"
+}

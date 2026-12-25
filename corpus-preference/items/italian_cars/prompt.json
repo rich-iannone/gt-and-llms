@@ -1,0 +1,7 @@
+{
+  "id": "italian_cars",
+  "stratum": "medium",
+  "prompt": "Show me the Italian cars in this list, by maker, with their year, power, torque and price.",
+  "source": "model-drafted 2026-12-24 from data/gtcars.csv",
+  "extract": "r(\"gtcars\").filter(pl.col(\"ctry_origin\") == \"Italy\").sort(\"mfr\", \"msrp\").select(\"mfr\", \"model\", \"year\", \"hp\", \"trq\", \"msrp\")"
+}

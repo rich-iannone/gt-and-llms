@@ -1,0 +1,7 @@
+{
+  "id": "all_pizzas",
+  "stratum": "large",
+  "prompt": "Show every pizza on the menu with its type, the number sold in 2015 and the revenue.",
+  "source": "model-drafted 2026-12-24 from data/pizzaplace.csv",
+  "extract": "r(\"pizzaplace\").group_by(\"name\", \"type\").agg(pizzas_sold=pl.len(), revenue=pl.col(\"price\").sum().round(2)).sort(\"pizzas_sold\", descending=True)"
+}

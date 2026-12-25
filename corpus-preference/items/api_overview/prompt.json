@@ -1,0 +1,7 @@
+{
+  "id": "api_overview",
+  "stratum": "medium",
+  "prompt": "Give me an overview of our API: each endpoint's average, p95 and p99 latency, its request count and its error rate.",
+  "source": "model-drafted 2026-12-24 from data/api_latency.csv",
+  "extract": "r(\"api_latency\").select(\"endpoint\", \"method\", \"avg_ms\", \"p95_ms\", \"p99_ms\", \"requests\", error_rate_pct=(pl.col(\"errors\") / pl.col(\"requests\") * 100).round(3))"
+}

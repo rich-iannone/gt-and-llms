@@ -1,0 +1,7 @@
+{
+  "id": "oxygen_isotopes",
+  "stratum": "small",
+  "prompt": "What are the stable isotopes of oxygen, and how much of natural oxygen is each?",
+  "source": "model-drafted 2026-12-24 from data/nuclides.csv",
+  "extract": "r(\"nuclides\").filter(pl.col(\"element\") == \"O\", pl.col(\"is_stable\")).select(isotope=pl.format(\"oxygen-{}\", pl.col(\"z\") + pl.col(\"n\")), abundance_pct=(pl.col(\"abundance\") * 100).round(3))"
+}

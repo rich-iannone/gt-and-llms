@@ -1,0 +1,10 @@
+{
+  "id": "ci_pizza_type_size",
+  "venue": "chat_image",
+  "prompt": "Make a table of how many small, medium and large pizzas of each type were sold, one row per type, and send it to me as an image.",
+  "data": [
+    "pizzaplace.csv"
+  ],
+  "size": "small, pivoted",
+  "source": "model-drafted 2026-12-18 (Phase 2), for Rich's review"
+}

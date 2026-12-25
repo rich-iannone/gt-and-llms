@@ -1,0 +1,7 @@
+{
+  "id": "alkane_oh_rates",
+  "stratum": "medium",
+  "prompt": "Show the OH rate constants at 298 K for the straight-chain alkanes, methane to octane, with their formula and molecular weight.",
+  "source": "model-drafted 2026-12-24 from data/reactions.csv",
+  "extract": "r(\"reactions\").filter(pl.col(\"cmpd_name\").is_in([\"methane\", \"ethane\", \"propane\", \"n-butane\", \"n-pentane\", \"n-hexane\", \"n-heptane\", \"n-octane\"])).sort(\"cmpd_mwt\").select(\"cmpd_name\", \"cmpd_formula\", \"cmpd_mwt\", \"OH_k298\")"
+}

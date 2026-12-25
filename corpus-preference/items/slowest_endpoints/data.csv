@@ -1,0 +1,6 @@
+endpoint,method,avg_ms
+/api/upload,POST,1243
+/api/analytics,GET,678
+/api/search,GET,234
+/api/auth/login,POST,156
+/api/users,GET,45

@@ -1,0 +1,48 @@
+mfr,model,year,bdy_style,hp,msrp
+Acura,NSX,2017,coupe,573,156000
+Aston Martin,DB11,2017,coupe,608,211195
+Aston Martin,Rapide S,2016,sedan,552,205300
+Aston Martin,Vanquish,2016,coupe,568,287250
+Aston Martin,Vantage,2016,coupe,430,103300
+Audi,R8,2015,coupe,430,115900
+Audi,RS 7,2016,hatchback,560,108900
+Audi,S6,2016,sedan,450,70900
+Audi,S7,2016,hatchback,450,82900
+Audi,S8,2016,sedan,520,114900
+BMW,6-Series,2016,coupe,315,77300
+BMW,M4,2016,coupe,425,65700
+BMW,M5,2016,sedan,560,94100
+BMW,M6,2016,coupe,560,113400
+BMW,i8,2016,coupe,357,140700
+Bentley,Continental GT,2016,coupe,500,198500
+Chevrolet,Corvette,2016,coupe,650,88345
+Dodge,Viper,2017,coupe,645,95895
+Ferrari,458 Italia,2014,coupe,562,233509
+Ferrari,458 Speciale,2015,coupe,597,291744
+Ferrari,458 Spider,2015,convertible,562,263553
+Ferrari,488 GTB,2016,coupe,661,245400
+Ferrari,California,2015,convertible,553,198973
+Ferrari,F12Berlinetta,2015,coupe,731,319995
+Ferrari,FF,2015,coupe,652,295000
+Ferrari,GTC4Lusso,2017,coupe,680,298000
+Ferrari,LaFerrari,2015,coupe,949,1416362
+Ford,GT,2017,coupe,647,447000
+Jaguar,F-Type,2016,coupe,340,65000
+Lamborghini,Aventador,2015,coupe,700,397500
+Lamborghini,Gallardo,2014,coupe,550,191900
+Lamborghini,Huracan,2015,coupe,610,237250
+Lotus,Evora,2017,coupe,400,91900
+Maserati,Ghibli,2016,sedan,345,70600
+Maserati,Granturismo,2016,coupe,454,132825
+Maserati,Quattroporte,2016,sedan,404,99900
+McLaren,570,2016,coupe,570,184900
+Mercedes-Benz,AMG GT,2016,coupe,503,129900
+Mercedes-Benz,SL-Class,2016,convertible,329,85050
+Nissan,GT-R,2016,coupe,545,101770
+Porsche,718 Boxster,2017,convertible,300,56000
+Porsche,718 Cayman,2017,coupe,300,53900
+Porsche,911,2016,coupe,350,84300
+Porsche,Panamera,2016,sedan,310,78100
+Rolls-Royce,Dawn,2016,convertible,563,335000
+Rolls-Royce,Wraith,2016,coupe,624,304350
+Tesla,Model S,2017,sedan,259,74500

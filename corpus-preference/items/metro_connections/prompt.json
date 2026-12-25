@@ -1,0 +1,7 @@
+{
+  "id": "metro_connections",
+  "stratum": "medium",
+  "prompt": "For the ten busiest Paris Métro stations, show their lines, their RER, tram and Transilien connections, and their passenger numbers.",
+  "source": "model-drafted 2026-12-24 from data/metro.csv",
+  "extract": "r(\"metro\").sort(\"passengers\", descending=True, nulls_last=True).head(10).select(\"name\", \"lines\", \"connect_rer\", \"connect_tramway\", \"connect_transilien\", \"passengers\")"
+}

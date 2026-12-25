@@ -1,0 +1,7 @@
+{
+  "id": "checkout_conversions",
+  "stratum": "small",
+  "prompt": "Here are the results of our checkout-page test. Show me how many users each version had and how many of them converted.",
+  "source": "model-drafted 2026-12-24 from data/ab_test_results.csv",
+  "extract": "r(\"ab_test_results\").select(\"variant\", \"users\", \"conversions\")"
+}

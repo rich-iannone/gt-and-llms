@@ -1,0 +1,7 @@
+{
+  "id": "nordic_populations",
+  "stratum": "small",
+  "prompt": "How many people lived in each of the Nordic countries in 2022?",
+  "source": "model-drafted 2026-12-24 from data/countrypops.csv",
+  "extract": "r(\"countrypops\").filter(pl.col(\"year\") == 2022, pl.col(\"country_name\").is_in([\"Denmark\", \"Finland\", \"Iceland\", \"Norway\", \"Sweden\"])).select(\"country_name\", \"population\").sort(\"population\", descending=True)"
+}

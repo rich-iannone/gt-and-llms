@@ -210,11 +210,7 @@ __marimo__/
 # Eval harness
 runs/
 .browsers/
-# The venue study's test items stay out of the repo until the final run; only their hashes
-# are committed, in corpus-venues/split.json (VENUE_EVALS_PLAN.md D5). unsplit/ holds them
-# until the split, so it's never committed either.
-corpus-venues/test/
+# The venue study's unsplit items, before the split (VENUE_EVALS_PLAN.md D5). The test items
+# and the preference requests were held back the same way until their runs were done, and are
+# now committed (§6.3).
 corpus-venues/unsplit/
-# The preference study's 48 requests, likewise, until the stimuli are made; their hashes are
-# committed in corpus-preference/hashes.json (VENUE_EVALS_PLAN.md §4.1, D5).
-corpus-preference/items/

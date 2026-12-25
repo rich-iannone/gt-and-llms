@@ -1,0 +1,7 @@
+{
+  "id": "all_photolysis",
+  "stratum": "large",
+  "prompt": "List every photolysis reaction in this data: the compound, its formula and type, the products and the parameters l, m and n.",
+  "source": "model-drafted 2026-12-24 from data/photolysis.csv",
+  "extract": "r(\"photolysis\").select(\"cmpd_name\", \"cmpd_formula\", \"type\", \"products\", \"l\", \"m\", \"n\")"
+}

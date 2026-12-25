@@ -1,0 +1,7 @@
+{
+  "id": "pizza_busy_hours",
+  "stratum": "small",
+  "prompt": "What were the pizza place's three busiest hours of the day in 2015, by pizzas sold?",
+  "source": "model-drafted 2026-12-24 from data/pizzaplace.csv",
+  "extract": "r(\"pizzaplace\").with_columns(hour=pl.col(\"time\").str.slice(0, 2).cast(pl.Int64)).group_by(\"hour\").agg(pizzas_sold=pl.len()).sort(\"pizzas_sold\", descending=True).head(3)"
+}

@@ -1,0 +1,11 @@
+name,lines,connect_rer,connect_tramway,connect_transilien,passengers
+Gare du Nord,"4, 5","B, D, E",,"H, K",34503097
+Saint-Lazare,"3, 12, 13, 14",E,,"J, L",33128384
+Gare de Lyon,"1, 14","A, D",,R,28640475
+Montparnasse—Bienvenüe,"4, 6, 12, 13",,,N,20407224
+Gare de l'Est,"4, 5, 7",,,P,15538471
+Bibliothèque François Mitterrand,14,C,T3a,,11104474
+République,"3, 5, 8, 9, 11",,,,11079708
+Les Halles,4,"A, B, D",,,10623876
+La Défense,1,"A, E",T2,"L, U",9256802
+Châtelet,"1, 4, 7, 11, 14","A, B, D",,,8350794

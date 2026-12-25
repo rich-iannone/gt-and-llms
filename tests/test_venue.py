@@ -487,8 +487,7 @@ def test_examples_load_and_cover_every_venue():
 
 
 def test_corpus_items_load():
-    # The study's items aren't all in the repo (unsplit/ and test/ are gitignored), so this
-    # runs on whichever are here
+    # unsplit/ is gitignored, so this runs on whichever items are here
     items = [corpus.load(i) for s in ("unsplit", "dev", "test") for i in corpus.ids(s)]
     if not items:
         pytest.skip("no venue corpus items here")
