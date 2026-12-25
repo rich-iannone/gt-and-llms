@@ -1,0 +1,300 @@
+{
+  "meta": {
+    "run": "runs/preference-20261224",
+    "kind": "preference",
+    "seed": 20261224,
+    "n": 48,
+    "sampled_at": "2026-12-25T00:21:42.423438+00:00",
+    "rubric_sha256": "1ccb3ec0732514ab1b962ddb47cd08588f02f355e435a00d7d93dbeef02ccb98"
+  },
+  "ids": {
+    "01": {
+      "item": "most_powerful_cars",
+      "A": "runs/preference-20261224/preference/markdown/most_powerful_cars",
+      "B": "runs/preference-20261224/preference/gt/most_powerful_cars",
+      "gt_side": "B"
+    },
+    "02": {
+      "item": "italian_cars",
+      "A": "runs/preference-20261224/preference/markdown/italian_cars",
+      "B": "runs/preference-20261224/preference/gt/italian_cars",
+      "gt_side": "B"
+    },
+    "03": {
+      "item": "gibraltar_week",
+      "A": "runs/preference-20261224/preference/gt/gibraltar_week",
+      "B": "runs/preference-20261224/preference/markdown/gibraltar_week",
+      "gt_side": "A"
+    },
+    "04": {
+      "item": "carbon_isotopes",
+      "A": "runs/preference-20261224/preference/gt/carbon_isotopes",
+      "B": "runs/preference-20261224/preference/markdown/carbon_isotopes",
+      "gt_side": "A"
+    },
+    "05": {
+      "item": "gibraltar_hottest",
+      "A": "runs/preference-20261224/preference/gt/gibraltar_hottest",
+      "B": "runs/preference-20261224/preference/markdown/gibraltar_hottest",
+      "gt_side": "A"
+    },
+    "06": {
+      "item": "checkout_full",
+      "A": "runs/preference-20261224/preference/markdown/checkout_full",
+      "B": "runs/preference-20261224/preference/gt/checkout_full",
+      "gt_side": "B"
+    },
+    "07": {
+      "item": "cannes_longest",
+      "A": "runs/preference-20261224/preference/markdown/cannes_longest",
+      "B": "runs/preference-20261224/preference/gt/cannes_longest",
+      "gt_side": "B"
+    },
+    "08": {
+      "item": "metro_top30",
+      "A": "runs/preference-20261224/preference/gt/metro_top30",
+      "B": "runs/preference-20261224/preference/markdown/metro_top30",
+      "gt_side": "A"
+    },
+    "09": {
+      "item": "metro_connections",
+      "A": "runs/preference-20261224/preference/markdown/metro_connections",
+      "B": "runs/preference-20261224/preference/gt/metro_connections",
+      "gt_side": "B"
+    },
+    "10": {
+      "item": "nordic_populations",
+      "A": "runs/preference-20261224/preference/gt/nordic_populations",
+      "B": "runs/preference-20261224/preference/markdown/nordic_populations",
+      "gt_side": "A"
+    },
+    "11": {
+      "item": "all_photolysis",
+      "A": "runs/preference-20261224/preference/markdown/all_photolysis",
+      "B": "runs/preference-20261224/preference/gt/all_photolysis",
+      "gt_side": "B"
+    },
+    "12": {
+      "item": "pizza_busy_hours",
+      "A": "runs/preference-20261224/preference/gt/pizza_busy_hours",
+      "B": "runs/preference-20261224/preference/markdown/pizza_busy_hours",
+      "gt_side": "A"
+    },
+    "13": {
+      "item": "busiest_metro",
+      "A": "runs/preference-20261224/preference/gt/busiest_metro",
+      "B": "runs/preference-20261224/preference/markdown/busiest_metro",
+      "gt_side": "A"
+    },
+    "14": {
+      "item": "region_growth",
+      "A": "runs/preference-20261224/preference/markdown/region_growth",
+      "B": "runs/preference-20261224/preference/gt/region_growth",
+      "gt_side": "B"
+    },
+    "15": {
+      "item": "all_lab_results",
+      "A": "runs/preference-20261224/preference/markdown/all_lab_results",
+      "B": "runs/preference-20261224/preference/gt/all_lab_results",
+      "gt_side": "B"
+    },
+    "16": {
+      "item": "repo_stars",
+      "A": "runs/preference-20261224/preference/gt/repo_stars",
+      "B": "runs/preference-20261224/preference/markdown/repo_stars",
+      "gt_side": "A"
+    },
+    "17": {
+      "item": "ontario_largest",
+      "A": "runs/preference-20261224/preference/gt/ontario_largest",
+      "B": "runs/preference-20261224/preference/markdown/ontario_largest",
+      "gt_side": "A"
+    },
+    "18": {
+      "item": "fastest_oh",
+      "A": "runs/preference-20261224/preference/markdown/fastest_oh",
+      "B": "runs/preference-20261224/preference/gt/fastest_oh",
+      "gt_side": "B"
+    },
+    "19": {
+      "item": "gibraltar_day",
+      "A": "runs/preference-20261224/preference/gt/gibraltar_day",
+      "B": "runs/preference-20261224/preference/markdown/gibraltar_day",
+      "gt_side": "A"
+    },
+    "20": {
+      "item": "sp500_2015_months",
+      "A": "runs/preference-20261224/preference/gt/sp500_2015_months",
+      "B": "runs/preference-20261224/preference/markdown/sp500_2015_months",
+      "gt_side": "A"
+    },
+    "21": {
+      "item": "oxygen_isotopes",
+      "A": "runs/preference-20261224/preference/gt/oxygen_isotopes",
+      "B": "runs/preference-20261224/preference/markdown/oxygen_isotopes",
+      "gt_side": "A"
+    },
+    "22": {
+      "item": "all_pizzas",
+      "A": "runs/preference-20261224/preference/gt/all_pizzas",
+      "B": "runs/preference-20261224/preference/markdown/all_pizzas",
+      "gt_side": "A"
+    },
+    "23": {
+      "item": "top_pizzas_by_type",
+      "A": "runs/preference-20261224/preference/gt/top_pizzas_by_type",
+      "B": "runs/preference-20261224/preference/markdown/top_pizzas_by_type",
+      "gt_side": "A"
+    },
+    "24": {
+      "item": "slowest_endpoints",
+      "A": "runs/preference-20261224/preference/gt/slowest_endpoints",
+      "B": "runs/preference-20261224/preference/markdown/slowest_endpoints",
+      "gt_side": "A"
+    },
+    "25": {
+      "item": "sp500_late_2015",
+      "A": "runs/preference-20261224/preference/gt/sp500_late_2015",
+      "B": "runs/preference-20261224/preference/markdown/sp500_late_2015",
+      "gt_side": "A"
+    },
+    "26": {
+      "item": "repo_comparison",
+      "A": "runs/preference-20261224/preference/gt/repo_comparison",
+      "B": "runs/preference-20261224/preference/markdown/repo_comparison",
+      "gt_side": "A"
+    },
+    "27": {
+      "item": "tallest_people",
+      "A": "runs/preference-20261224/preference/markdown/tallest_people",
+      "B": "runs/preference-20261224/preference/gt/tallest_people",
+      "gt_side": "B"
+    },
+    "28": {
+      "item": "best_coffee",
+      "A": "runs/preference-20261224/preference/markdown/best_coffee",
+      "B": "runs/preference-20261224/preference/gt/best_coffee",
+      "gt_side": "B"
+    },
+    "29": {
+      "item": "coffee_shops",
+      "A": "runs/preference-20261224/preference/gt/coffee_shops",
+      "B": "runs/preference-20261224/preference/markdown/coffee_shops",
+      "gt_side": "A"
+    },
+    "30": {
+      "item": "canada_population",
+      "A": "runs/preference-20261224/preference/markdown/canada_population",
+      "B": "runs/preference-20261224/preference/gt/canada_population",
+      "gt_side": "B"
+    },
+    "31": {
+      "item": "most_populous",
+      "A": "runs/preference-20261224/preference/gt/most_populous",
+      "B": "runs/preference-20261224/preference/markdown/most_populous",
+      "gt_side": "A"
+    },
+    "32": {
+      "item": "four_constants",
+      "A": "runs/preference-20261224/preference/markdown/four_constants",
+      "B": "runs/preference-20261224/preference/gt/four_constants",
+      "gt_side": "B"
+    },
+    "33": {
+      "item": "checkout_conversions",
+      "A": "runs/preference-20261224/preference/markdown/checkout_conversions",
+      "B": "runs/preference-20261224/preference/gt/checkout_conversions",
+      "gt_side": "B"
+    },
+    "34": {
+      "item": "api_overview",
+      "A": "runs/preference-20261224/preference/gt/api_overview",
+      "B": "runs/preference-20261224/preference/markdown/api_overview",
+      "gt_side": "A"
+    },
+    "35": {
+      "item": "carbonyl_photolysis",
+      "A": "runs/preference-20261224/preference/gt/carbonyl_photolysis",
+      "B": "runs/preference-20261224/preference/markdown/carbonyl_photolysis",
+      "gt_side": "A"
+    },
+    "36": {
+      "item": "pizza_types",
+      "A": "runs/preference-20261224/preference/markdown/pizza_types",
+      "B": "runs/preference-20261224/preference/gt/pizza_types",
+      "gt_side": "B"
+    },
+    "37": {
+      "item": "pay_breakdown",
+      "A": "runs/preference-20261224/preference/markdown/pay_breakdown",
+      "B": "runs/preference-20261224/preference/gt/pay_breakdown",
+      "gt_side": "B"
+    },
+    "38": {
+      "item": "alkane_oh_rates",
+      "A": "runs/preference-20261224/preference/markdown/alkane_oh_rates",
+      "B": "runs/preference-20261224/preference/gt/alkane_oh_rates",
+      "gt_side": "B"
+    },
+    "39": {
+      "item": "cannes_2019",
+      "A": "runs/preference-20261224/preference/gt/cannes_2019",
+      "B": "runs/preference-20261224/preference/markdown/cannes_2019",
+      "gt_side": "A"
+    },
+    "40": {
+      "item": "solar_zenith_morning",
+      "A": "runs/preference-20261224/preference/markdown/solar_zenith_morning",
+      "B": "runs/preference-20261224/preference/gt/solar_zenith_morning",
+      "gt_side": "B"
+    },
+    "41": {
+      "item": "g7_populations",
+      "A": "runs/preference-20261224/preference/markdown/g7_populations",
+      "B": "runs/preference-20261224/preference/gt/g7_populations",
+      "gt_side": "B"
+    },
+    "42": {
+      "item": "all_gtcars",
+      "A": "runs/preference-20261224/preference/markdown/all_gtcars",
+      "B": "runs/preference-20261224/preference/gt/all_gtcars",
+      "gt_side": "B"
+    },
+    "43": {
+      "item": "engineer_levels",
+      "A": "runs/preference-20261224/preference/gt/engineer_levels",
+      "B": "runs/preference-20261224/preference/markdown/engineer_levels",
+      "gt_side": "A"
+    },
+    "44": {
+      "item": "ontario_top30",
+      "A": "runs/preference-20261224/preference/gt/ontario_top30",
+      "B": "runs/preference-20261224/preference/markdown/ontario_top30",
+      "gt_side": "A"
+    },
+    "45": {
+      "item": "proton_constants",
+      "A": "runs/preference-20261224/preference/markdown/proton_constants",
+      "B": "runs/preference-20261224/preference/gt/proton_constants",
+      "gt_side": "B"
+    },
+    "46": {
+      "item": "ontario_growth",
+      "A": "runs/preference-20261224/preference/gt/ontario_growth",
+      "B": "runs/preference-20261224/preference/markdown/ontario_growth",
+      "gt_side": "A"
+    },
+    "47": {
+      "item": "light_stable_nuclides",
+      "A": "runs/preference-20261224/preference/markdown/light_stable_nuclides",
+      "B": "runs/preference-20261224/preference/gt/light_stable_nuclides",
+      "gt_side": "B"
+    },
+    "48": {
+      "item": "blood_counts",
+      "A": "runs/preference-20261224/preference/gt/blood_counts",
+      "B": "runs/preference-20261224/preference/markdown/blood_counts",
+      "gt_side": "A"
+    }
+  }
+}
