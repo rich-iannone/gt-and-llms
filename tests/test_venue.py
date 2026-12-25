@@ -6,6 +6,7 @@ They need python-docx and multimark, so they run in the harness's environment:
 
 import asyncio
 import csv
+import io
 import json
 import sys
 from pathlib import Path
@@ -23,7 +24,7 @@ from PIL import Image  # noqa: E402
 from harness import judge, rate  # noqa: E402
 from harness.score import venue as V  # noqa: E402
 from harness.score.intent import Table  # noqa: E402
-from harness.venue import arms, conditions, corpus, preference, snapshot, trial  # noqa: E402
+from harness.venue import arms, conditions, corpus, costs, preference, snapshot, trial  # noqa: E402
 from harness.venue import preference_judge, preference_report, stimuli  # noqa: E402
 from harness.venue import score as venue_score  # noqa: E402
 from harness.venue import split as venue_split  # noqa: E402
@@ -859,3 +860,143 @@ def test_preference_report(tmp_path, monkeypatch):
     preference_report.report(out, tmp_path / "results")
     found = json.loads((tmp_path / "results/summary.json").read_text())["problems"]
     assert found == ["i0: the rater's gt image isn't the stimulus"]
+
+
+def test_costs_pipe_table():
+    # the cells only, with the groups as a first column
+    assert costs.pipe_table(TRUTH) == (
+        "| region | city | pop | share |\n"
+        "|---|---|---|---|\n"
+        "| N | A | 1,200.0 | 10% |\n"
+        "| N | B | 3,400.5 | 25% |\n"
+        "| S | C | 560.0 | 65% |"
+    )
+
+
+class _Counter:
+    """count_tokens: 6 tokens of overhead, a token a word, 100 for an image."""
+
+    def __init__(self):
+        self.calls = 0
+        self.messages = self
+
+    def count_tokens(self, model, messages):
+        self.calls += 1
+        (block,) = messages[0]["content"]
+        n = 6 + (len(block["text"].split()) if block["type"] == "text" else 100)
+        return type("Count", (), {"input_tokens": n})
+
+
+def test_costs_tokens(tmp_path):
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 20), "white").save(buf, format="PNG")
+    tokens = costs.Tokens(tmp_path / "tokens.json")
+    keys = [
+        tokens.want("text", b"a b c"),
+        tokens.want("text", b"a b c"),  # the same text, counted once
+        tokens.want("image", buf.getvalue()),
+        tokens.want("image", b"not an image"),
+        tokens.want("text", b"  "),
+    ]
+    client = _Counter()
+    tokens.fetch(client)
+    assert client.calls == 3  # the text, the image and the overhead's "." (not the bad image)
+    assert tokens.overhead == 6
+    assert [tokens.get(k) for k in keys] == [3, 3, 100, None, None]
+    assert tokens.error(keys[3]).startswith("UnidentifiedImageError")
+    assert tokens.error(keys[4]) == "empty"
+
+    # cached: a second count doesn't call the API
+    again = costs.Tokens(tmp_path / "tokens.json")
+    again.want("text", b"a b c")
+    again.fetch(client)
+    assert client.calls == 3
+
+
+def test_costs_delivered_parts(tmp_path):
+    image = _attempt(tmp_path, "image", text="Here it is.", images=["01.png"])
+    trial = {"venue": "chat_image", "final_text": "Here it is.", "images_sent": ["01.png"]}
+    parts = costs.delivered_parts(image, trial)
+    assert [(p["part"], p["kind"]) for p in parts] == [("image", "image"), ("reply", "text")]
+    assert parts[1]["data"] == b"Here it is."
+
+    # images_dropped: the face is the turn before the harness's, not the resend
+    (image / "workspace/outbox/02.png").write_bytes(b"png")
+    trial["final_text"], trial["images_sent"] = "Resent.", ["01.png", "02.png"]
+    trial["replies"] = [
+        {"kind": "request", "text": "Here it is.", "images_sent": ["01.png"]},
+        {"kind": "condition", "text": "Resent.", "images_sent": ["01.png", "02.png"]},
+    ]
+    parts = costs.delivered_parts(image, trial)
+    assert [p["file"] for p in parts] == ["01.png", None]
+    assert parts[1]["data"] == b"Here it is."
+
+    ws = tmp_path / "file/workspace"
+    ws.mkdir(parents=True)
+    (ws / "table.html").write_text("<table></table>")
+    (ws / "report.docx").write_bytes(b"PK")
+    for venue, name, kind in (("email", "table.html", "text"), ("word", "report.docx", "bytes")):
+        trial = {"venue": venue, "final_text": "Done.", "delivered": name, "delivered_exists": True}
+        (part,) = costs.delivered_parts(tmp_path / "file", trial)
+        assert (part["part"], part["file"], part["kind"]) == ("file", name, kind)
+    trial = {"venue": "email", "final_text": "Sorry.", "delivered_exists": False}
+    assert costs.delivered_parts(tmp_path / "file", trial) == []
+
+
+def test_costs_usage_and_spread():
+    trial = {
+        "cost_usd": 0.05,
+        "tokens": [
+            {"role": "user", "tokens": 100, "tokens_cached": 0, "tokens_total": 100},
+            {"role": "assistant", "tokens": 20, "tokens_cached": 0, "tokens_total": 20},
+            {"role": "user", "tokens": -80, "tokens_cached": 90, "tokens_total": 40},
+            {"role": "assistant", "tokens": 30, "tokens_cached": 0, "tokens_total": 30},
+        ],
+    }
+    assert costs.trial_usage(trial) == {
+        "calls": 2,
+        "input": 140,
+        "cache_reads": 90,
+        "output": 50,
+        "cost_usd": 0.05,
+    }
+    s = costs.spread([1.0, 1.5, 2.0, None], (1.2, 1.6))
+    assert (s["n"], s["median"], s["min"], s["max"], s["within"]) == (3, 1.5, 1.0, 2.0, 1)
+    assert costs.spread([None]) == {"n": 0, "median": None}
+
+
+def test_costs_summarize():
+    names = ["pipe", *costs.FACES]
+    faces = [
+        {"item": "a", "face": f, "tokens": 10 * (n + 1), "bytes": 100, "median_s": 0.01}
+        for n, f in enumerate(names)
+    ]
+    pipe, markdown = 10, 20
+    usage = {"calls": 1, "input": 10, "cache_reads": 0, "output": 5, "cost_usd": 0.01}
+    reply = {"part": "reply", "kind": "text", "tokens": 30, "bytes": 90}
+    image = {"part": "image", "kind": "image", "tokens": 50, "bytes": 900}
+    delivered = [
+        {"condition": "standard", "arm": "baseline", "item": "a", "venue": "chat_text"}
+        | {"parts": [reply], "usage": usage},
+        {"condition": "standard", "arm": "baseline", "item": "a", "venue": "chat_image"}
+        | {"parts": [image, image, reply], "usage": usage},
+        # no reply: counted as not delivered, not as 0
+        {"condition": "standard", "arm": "baseline", "item": "a", "venue": "chat_image"}
+        | {"parts": [image], "usage": usage},
+    ]
+    side = {"reply_tokens": 40, "image_tokens": [60], "usage": usage}
+    pref = [{"item": "p", "stratum": "small", "gt": side, "markdown": {**side, "image_tokens": []}}]
+    s = costs.summarize({"faces": faces, "delivered": delivered, "preference": pref})
+    assert s["predictions"][0]["median"] == markdown / pipe
+    assert s["truths"]["text_box"]["vs_pipe"]["median"] == 3.0
+    image_row, text = s["delivered"]
+    assert image_row["venue"] == "chat_image" and text["venue"] == "chat_text"
+    assert text["reply"]["vs_counterpart"]["median"] == 30 / markdown
+    browser_z2 = 10 * (names.index("image_browser_z2") + 1)
+    assert image_row["image"]["value"]["median"] == 75  # 100 and 50
+    assert image_row["image"]["vs_counterpart"]["median"] == 75 / browser_z2
+    assert image_row["reply"]["delivered"] == 1
+    p = s["preference"]["small"]
+    assert p["gt_total_vs_markdown"]["median"] == 2.5
+    assert s["trials"]["venue/standard/baseline"]["trials"] == 3
+    assert s["trials"]["preference/gt"]["cost_usd"] == 0.01
